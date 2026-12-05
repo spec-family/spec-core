@@ -16,6 +16,13 @@
  * LICENSE goes beside them too: the tool's package carries the compiled
  * copies, so it ships that notice.
  *
+ * A script module, `mutation`, is the family's mutation gate (ADR-0010): Node
+ * scripts, not pure source, so it stands under `scripts/mutation/` rather than
+ * `src/`, takes its `.mjs` and `.d.mts` files and none of its tests, and
+ * is copied on its own, into a directory of its own:
+ *
+ *   node scripts/vendor.mjs --into ../spec-brief --modules mutation --dir scripts/vendor/spec-core
+ *
  * `--check` exits 0 when the copy matches, 1 when it names a difference, and
  * 2 for arguments it cannot read or a directory with no `VENDOR.json`, which
  * holds no copy to check: a wrong path or a copy moved elsewhere fails rather
@@ -37,6 +44,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = JSON.parse(readFileSync(join(ROOT, 'modules.json'), 'utf8'));
 const DEFAULT_DIR = 'src/vendor/spec-core';
 const SOURCE = 'https://github.com/spec-family/spec-core';
+/** The modules that are scripts, by the directory each stands in; none imports another module. */
+const SCRIPT_MODULES = { mutation: 'scripts/mutation' };
+
+const isModule = (name) => name in MANIFEST || name in SCRIPT_MODULES;
+const dependenciesOf = (name) => MANIFEST[name] ?? [];
+const sourceDir = (name) => (name in SCRIPT_MODULES ? SCRIPT_MODULES[name] : join('src', name));
 
 function fail(message) {
   process.stderr.write(`vendor: ${message}\n`);
@@ -67,9 +80,9 @@ function parseArgs(argv) {
 function closure(modules) {
   const out = [];
   const visit = (name, trail) => {
-    if (!(name in MANIFEST)) fail(`there is no module "${name}"; the modules are ${Object.keys(MANIFEST).join(', ')}`);
+    if (!isModule(name)) fail(`there is no module "${name}"; the modules are ${[...Object.keys(MANIFEST), ...Object.keys(SCRIPT_MODULES)].join(', ')}`);
     if (trail.includes(name)) fail(`modules.json has a cycle: ${[...trail, name].join(' -> ')}`);
-    for (const dependency of MANIFEST[name]) visit(dependency, [...trail, name]);
+    for (const dependency of dependenciesOf(name)) visit(dependency, [...trail, name]);
     if (!out.includes(name)) out.push(name);
   };
   for (const name of modules) visit(name, []);
@@ -81,15 +94,16 @@ function sha256(bytes) {
 }
 
 function sourceFiles(module) {
-  return readdirSync(join(ROOT, 'src', module))
-    .filter((name) => name.endsWith('.ts'))
+  const script = module in SCRIPT_MODULES;
+  return readdirSync(join(ROOT, sourceDir(module)))
+    .filter((name) => (script ? (name.endsWith('.mjs') || name.endsWith('.d.mts')) && !name.includes('.test.') : name.endsWith('.ts')))
     .sort();
 }
 
 function commitOf() {
   try {
     const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    const dirty = execFileSync('git', ['status', '--porcelain', '--', 'src', 'modules.json'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const dirty = execFileSync('git', ['status', '--porcelain', '--', 'src', 'modules.json', ...Object.values(SCRIPT_MODULES)], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     return { sha, dirty: dirty.length > 0 };
   } catch {
     return { sha: null, dirty: true };
@@ -110,13 +124,17 @@ function vendor(options) {
   const { sha, dirty } = commitOf();
   if (dirty) process.stderr.write('vendor: spec-core has uncommitted changes under src/; the copy names no commit\n');
 
-  for (const module of closure(options.modules)) {
+  const modules = closure(options.modules);
+  const scripts = modules.filter((module) => module in SCRIPT_MODULES);
+  if (scripts.length > 0 && scripts.length < modules.length) fail(`${scripts.join(', ')} is a script module, copied on its own into a directory of its own`);
+  if (scripts.length > 0 && options.dir === DEFAULT_DIR) fail(`${scripts.join(', ')} is a script module: give --dir, such as scripts/vendor/spec-core, outside the tool's sources`);
+  for (const module of modules) {
     const directory = join(target, module);
     rmSync(directory, { recursive: true, force: true });
     mkdirSync(directory, { recursive: true });
     const files = {};
     for (const name of sourceFiles(module)) {
-      const bytes = readFileSync(join(ROOT, 'src', module, name));
+      const bytes = readFileSync(join(ROOT, sourceDir(module), name));
       writeFileSync(join(directory, name), bytes);
       files[name] = sha256(bytes);
     }
@@ -156,23 +174,23 @@ function check(options) {
       const copy = join(target, module, name);
       if (!existsSync(copy)) problems.push(`${module}/${name} is missing from the tool`);
       else if (sha256(readFileSync(copy)) !== hash) problems.push(`${module}/${name} was edited in the tool`);
-      const original = join(ROOT, 'src', module, name);
+      const original = join(ROOT, sourceDir(module), name);
       if (!existsSync(original)) problems.push(`${module}/${name} no longer exists in spec-core`);
       else if (sha256(readFileSync(original)) !== hash) problems.push(`${module}/${name} has changed in spec-core since it was copied`);
     }
-    for (const name of existsSync(join(ROOT, 'src', module)) ? sourceFiles(module) : []) {
+    for (const name of existsSync(join(ROOT, sourceDir(module))) ? sourceFiles(module) : []) {
       if (!(name in files)) problems.push(`${module}/${name} is new in spec-core and not in the tool`);
     }
     // A module that gained a dependency in modules.json reaches for a module the tool never copied.
-    if (!(module in MANIFEST)) problems.push(`${module} is no longer a spec-core module; its copy is the tool's to remove`);
+    if (!isModule(module)) problems.push(`${module} is no longer a spec-core module; its copy is the tool's to remove`);
     else {
-      for (const dependency of MANIFEST[module]) {
+      for (const dependency of dependenciesOf(module)) {
         if (!(dependency in record.modules)) problems.push(`${module} may import ${dependency} (modules.json), which the tool has not copied`);
       }
     }
   }
   if (problems.length > 0) {
-    const current = Object.keys(record.modules).filter((module) => module in MANIFEST);
+    const current = Object.keys(record.modules).filter(isModule);
     if (current.length > 0) problems.push(`to copy again, in spec-core: ${copyAgain(options, current)}`);
     process.stdout.write(`${problems.join('\n')}\n`);
     process.exit(1);

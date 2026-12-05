@@ -1,0 +1,252 @@
+name: mutation
+
+# The family's mutation gate, as a workflow the tools call (docs/adr/0010-the-family-mutation-gate.md).
+# It runs in the caller's repository, on the caller's checkout, with the scripts the caller vendors
+# from spec-core's scripts/mutation/ (`node scripts/vendor.mjs --into <tool> --modules mutation
+# --dir scripts/vendor/spec-core`); each caller pins this file by the commit its copy came from,
+# and its own test holds the two together.
+#
+# Scopes:
+# - diff: the mutants that span a line changed since the merge base of `base` and the run's commit,
+#   listed with the Stryker configuration of that merge base. A pull request's gate: `gate: true`.
+# - full: every mutant. The weekly run and the release's: `baseline` and `gate-baseline: true`.
+# - list: the mutants within `mutate`'s Stryker patterns, for a rerun by hand.
+#
+# The plan job lists the mutants with Stryker's own instrumenter, starts Stryker once over the
+# scope (a dry run that its plan reporter stops when Stryker has made its plan, or `--dryRunOnly`
+# when the scope holds no mutant), so that a run of any scope, an empty one included, fails when
+# Stryker cannot start: a Dependabot update of Stryker or vitest that breaks it fails its own pull
+# request. It deals the mutants to shards by Stryker's own estimate of each one's time. Each shard
+# runs exactly its share; the report job merges them and checks them against the plan.
+#
+# What fails a run: the plan, the dry run or a shard failing; the shards not holding the plan's
+# mutants each once; a precise equivalence comment refuted. With `gate`: an unexplained mutant
+# (Survived, NoCoverage) or a Timeout of the clock. With `gate-baseline`: an undetected mutant new
+# against the baseline. A Timeout of Stryker's hit counter is a mutant that looped, caught.
+
+on:
+  workflow_call:
+    inputs:
+      scope:
+        description: 'full, diff or list'
+        type: string
+        required: true
+      base:
+        description: 'diff: the branch, tag or commit to compare with, from its merge base with the run commit'
+        type: string
+        default: ''
+      mutate:
+        description: 'list: Stryker patterns, comma-separated'
+        type: string
+        default: ''
+      gate:
+        description: 'Fail on an unexplained mutant or a Timeout of the clock'
+        type: boolean
+        default: false
+      baseline:
+        description: 'full: the baseline file to set the undetected mutants beside, relative to the root'
+        type: string
+        default: ''
+      gate-baseline:
+        description: 'full: fail when an undetected mutant is new against the baseline'
+        type: boolean
+        default: false
+      build:
+        description: 'An npm script to run before Stryker, for a tool whose tests read its build'
+        type: string
+        default: ''
+      scripts:
+        description: 'Where the caller keeps the vendored scripts'
+        type: string
+        default: scripts/vendor/spec-core/mutation
+
+permissions:
+  contents: read
+
+env:
+  # The mutants a shard runs at once, as `CONCURRENCY` in scripts/mutation/lib.mjs: a public
+  # repository's hosted runner has four vCPUs.
+  CONCURRENCY: 4
+  SCRIPTS: ${{ inputs.scripts }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      head: ${{ steps.head.outputs.head }}
+      count: ${{ steps.deal.outputs.count }}
+      shards: ${{ steps.deal.outputs.shards }}
+      stryker: ${{ steps.stryker.outputs.stryker }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The diff scope reads the history, the base branch and the tags.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build
+        if: inputs.build != ''
+        env:
+          BUILD: ${{ inputs.build }}
+        run: npm run "$BUILD"
+      - name: The commit every job runs
+        id: head
+        # A pull request's merge commit moves when its base does; the shards and the report check
+        # out this one, which the plan was made of.
+        run: echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: List the scope
+        id: scope
+        env:
+          SCOPE: ${{ inputs.scope }}
+          BASE: ${{ inputs.base }}
+          MUTATE: ${{ inputs.mutate }}
+        run: node "$SCRIPTS/plan.mjs" scope --scope "$SCOPE" --base "$BASE" --mutate "$MUTATE" --out "$RUNNER_TEMP/plan" >> "$GITHUB_OUTPUT"
+      - name: Start Stryker once, and read its plan
+        id: stryker
+        timeout-minutes: 45
+        env:
+          MUTANTS: ${{ steps.scope.outputs.mutants }}
+        # Over the scope's pieces, Stryker instruments them, runs the tests once with coverage, and
+        # makes its plan, which the plan reporter writes and then stops the run, before any mutant
+        # runs (scripts/mutation/plugins.mjs). With no mutant to plan it runs `--dryRunOnly` over the
+        # whole configuration. Either way a Stryker that cannot start fails here.
+        run: |
+          start=$(date +%s)
+          if [ "$MUTANTS" = 0 ]; then
+            if npx --no-install stryker run "$SCRIPTS/stryker.mjs" --dryRunOnly --concurrency "$CONCURRENCY"; then ok=1; else ok=0; fi
+          else
+            export MUTATION_MUTATE_FILE="$RUNNER_TEMP/plan/dry-run.json"
+            export MUTATION_PLAN_OUT="$RUNNER_TEMP/stryker-plan.json"
+            npx --no-install stryker run "$SCRIPTS/stryker.mjs" --concurrency "$CONCURRENCY" || true
+            if [ -s "$MUTATION_PLAN_OUT" ]; then ok=1; else ok=0; fi
+          fi
+          if [ "$ok" = 1 ]; then
+            echo "stryker=started" >> "$GITHUB_OUTPUT"
+            echo "Stryker started: its dry run took $(( $(date +%s) - start )) s." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "stryker=failed" >> "$GITHUB_OUTPUT"
+            echo "Stryker itself cannot start: its dry run failed before it made its plan." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Stryker itself cannot start: its dry run failed before it made its plan; this step's log says why"
+            exit 1
+          fi
+      - name: Deal the mutants to the shards their time needs
+        id: deal
+        run: |
+          node "$SCRIPTS/plan.mjs" deal --out "$RUNNER_TEMP/plan" --costs "$RUNNER_TEMP/stryker-plan.json" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/plan/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-plan
+          path: ${{ runner.temp }}/plan
+          if-no-files-found: error
+
+  mutate:
+    name: shard ${{ matrix.shard }}
+    needs: plan
+    # GitHub runs no job of an empty matrix: a plan of no mutant skips the shards.
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    # The plan sizes each shard to 30 minutes if every mutant in it survived.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.head }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build
+        if: inputs.build != ''
+        env:
+          BUILD: ${{ inputs.build }}
+        run: npm run "$BUILD"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation-plan
+          path: ${{ runner.temp }}/plan
+      - name: Mutate this shard's share
+        env:
+          SHARD: ${{ matrix.shard }}
+        # The ranges select the share's pieces; the shard ignorer, given the share, leaves what lies
+        # within them and was dealt to other shards.
+        run: |
+          case "$SHARD" in ''|*[!0-9]*) echo "::error::the shard the matrix gave is no number"; exit 1 ;; esac
+          export MUTATION_SHARD_FILE="$RUNNER_TEMP/plan/shard-$SHARD.json"
+          export MUTATION_MUTATE_FILE="$RUNNER_TEMP/plan/shard-$SHARD.mutate.json"
+          npx --no-install stryker run "$SCRIPTS/stryker.mjs" --concurrency "$CONCURRENCY"
+      - name: Keep this shard's report in a directory named for the shard
+        if: always()
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          case "$SHARD" in ''|*[!0-9]*) echo "::error::the shard the matrix gave is no number"; exit 1 ;; esac
+          mkdir -p "$RUNNER_TEMP/shard-report/mutation-shard-$SHARD"
+          if [ -d reports/mutation-run ]; then cp -R reports/mutation-run/. "$RUNNER_TEMP/shard-report/mutation-shard-$SHARD/"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard-report/
+
+  report:
+    needs: [plan, mutate]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The plan's commit, for the scripts and the baseline; the run's own where the plan failed.
+          ref: ${{ needs.plan.outputs.head || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.plan.result == 'success'
+        with:
+          name: mutation-plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.plan.result == 'success' && needs.plan.outputs.count != '0'
+        # A shard that left no report is named by the report below.
+        continue-on-error: true
+        with:
+          pattern: mutation-shard-*
+          path: ${{ runner.temp }}/reports
+          merge-multiple: true
+      - name: Merge the shards, check them against the plan, and report
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          SHARDS_RESULT: ${{ needs.mutate.result }}
+          STRYKER_RESULT: ${{ needs.plan.outputs.stryker }}
+          GATE: ${{ inputs.gate }}
+          BASELINE: ${{ inputs.baseline }}
+          GATE_BASELINE: ${{ inputs.gate-baseline }}
+        run: |
+          flags=()
+          if [ "$GATE" = true ]; then flags+=(--gate); fi
+          if [ -n "$BASELINE" ]; then flags+=(--baseline "$BASELINE"); fi
+          if [ "$GATE_BASELINE" = true ]; then flags+=(--gate-baseline); fi
+          status=0
+          node "$SCRIPTS/report.mjs" --plan "$RUNNER_TEMP/plan" --reports "$RUNNER_TEMP/reports" --out "$RUNNER_TEMP/report" --plan-result "$PLAN_RESULT" --shards-result "$SHARDS_RESULT" --stryker-result "$STRYKER_RESULT" "${flags[@]}" > /dev/null || status=$?
+          cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-report
+          path: ${{ runner.temp }}/report
+          if-no-files-found: ignore

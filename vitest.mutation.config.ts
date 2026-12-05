@@ -171,7 +171,7 @@ export class QuickestFirst extends BaseSequencer {
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
-    exclude: ['tests/mutation-shards.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**'],
+    exclude: ['tests/mutation-gate.test.ts', 'tests/mutation-shards.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**'],
     environment: 'node',
     testTimeout: 60_000,
     sequence: { sequencer: QuickestFirst },

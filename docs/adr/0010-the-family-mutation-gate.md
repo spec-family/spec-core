@@ -1,0 +1,154 @@
+---
+status: accepted
+date: 2026-12-06
+---
+
+# ADR-0010: The family mutation gate
+
+## Context
+
+Each of the five repositories ran its own mutation sweep with its own scripts: a sharded full
+sweep on every push to main, an incremental sweep on pull requests that started from the file
+main's last sweep published, and a `break` on the merged score. A score is a gate on the whole
+tree, so a pull request that left new survivors passed while the total stayed above the line. They
+piled up until a release: in round 29 spec-graph had 114 new ones and spec-guard 25, and four
+sessions did nothing but kill them. The incremental file is also why every push to main swept the
+whole tree, which for spec-harness was about 270 runner minutes a push.
+
+The maintainer adopted the diff-gate model on 2026-12-05, the one unbound-logic/logic-spec runs
+with the same Stryker, and which dev-method 1.6.0 made its optional `mutation-testing` module
+(parts 1 to 5 there). This records how the family keeps it.
+
+## Decision
+
+### The pull request's gate
+
+- Every pull request runs the mutants that span a line of mutated code it adds or changes,
+  diffed from the merge base of its base branch and GitHub's merge commit, with `--no-renames`
+  (a renamed file is all new lines) and `--text` (a `-diff` attribute hides nothing). A deletion
+  marks the lines on both sides of it, the weaker of the module's two forms.
+- It fails on an unexplained mutant (Survived or NoCoverage), on a Timeout of the clock, on a
+  refuted equivalence comment, on a planned mutant missing from the shards or reported twice, and
+  when the plan, Stryker's dry run or a shard fails.
+- The baseline below plays no part: a pull request that touches a line with a known survivor
+  kills it or records it.
+- There is no `paths:` filter, so the check always reports. A pull request that changes no
+  mutated line has no mutant and still starts Stryker once, so a Dependabot update of Stryker or
+  vitest that leaves it unable to start fails its own pull request.
+- It is required through each tool's `all green`, the one check every ruleset requires: a
+  `mutation` job in `ci.yml` calls the workflow below on pull requests only. On a push to main
+  the job is skipped, which `all green` passes; a push runs neither a diff nor the full set.
+
+### Two kinds of Timeout
+
+The tools run Stryker's vitest runner with `perTest` coverage, where logic-spec runs a command
+runner with coverage off. Under vitest a mutant that loops in synchronous code cannot be stopped by
+vitest's own test timeout, which only fires between ticks. Stryker stops it with its hit counter:
+a mutant whose code ran more than a hundred times as often as the dry run ran it is ended, and
+reported as a Timeout with the reason `Hit limit reached (n/m)`. That is a count, not a time: it
+calls the same mutant the same way on any runner, and it is the vitest equivalent of logic-spec's
+per-file kill.
+
+- **A Timeout whose reason is `Hit limit reached (n/m)` counts as caught.**
+- **Every other Timeout is the clock's, and is never caught.** It fails the gate and is undetected
+  in a full run. A tool's tests carry their own bounds below Stryker's (`testTimeout` in its
+  `vitest.mutation.config.ts` under `timeoutMS`), so an asynchronous hang fails its test, a kill.
+- The report counts the two apart in every table, so a Timeout given the wrong kind is visible.
+- Stryker's clock is `timeoutFactor × netTime + timeoutMS`, where `netTime` is the time of the
+  tests that cover the mutant. A tool raises `timeoutMS` or `timeoutFactor` where a mutant that
+  survives comes near it, and the configuration says, beside the number, the slowest test or
+  mutant measured and the factor. The plan warns when the costliest mutant has less than twice
+  its time to spare.
+
+### Equivalent mutants
+
+Each is recorded beside its line, one at a time, with its reason, in one of two forms:
+
+- `// mutation-equivalent next-line <Mutator> \`<original>\` -> \`<replacement>\`: <reason>`. The
+  mutant still runs. While it survives the report counts it Ignored with the reason; a test that
+  kills it, or a Timeout of either kind, refutes the comment and fails the run. Preferred, as it
+  cannot outlive the code it describes.
+- `// Stryker disable next-line <Mutator>: <reason>`, naming one mutator, only for a mutant that
+  cannot run. A disable with no reason, of several mutators, of `all`, or a `restore` fails the
+  plan, as does a precise comment that names no mutant.
+
+### The plan, the shards and the report
+
+- The plan lists the mutants with Stryker's own instrumenter. A pull request's are listed with
+  the Stryker configuration of its merge base, so one that widens an exclusion loses planned
+  mutants in its shards and fails the exactly-once check. The configuration may hold no
+  exclusion at all (`excludedMutations`, `ignorers`, `ignoreStatic`), no incremental file and no
+  `break`, and must use `perTest` coverage; CODEOWNERS covers it and `.github/`.
+- Stryker then starts once over the scope. Its plan reporter writes Stryker's own plan, with each
+  mutant's estimate if it survived (`netTime`: the covering tests' time in the dry run, every
+  test's for a static mutant, plus the dry run's overhead for a static mutant's fresh worker), and
+  stops the run before any mutant runs. With no mutant to plan it runs `--dryRunOnly`.
+- The plan deals pieces (every mutant within one syntax node, or the own mutants of a node too
+  large, since a `--mutate` range takes whole nodes) to shards by that estimate, the costliest
+  first, each to the shard with the least so far. The count is the total over 4 mutants at once
+  and 30 minutes a shard, at most 16; a larger plan runs longer shards and never drops a mutant.
+  Before any shard runs it instruments each shard's share as the shard will and checks every
+  mutant lies in exactly one.
+- The report merges the shards and checks every planned mutant appears once, from its shard. It
+  writes `summary.md` for the job's summary, `summary.json` for a machine (counts, both Timeout
+  kinds, every unexplained mutant, refuted comments, the reasons it accepted, the baseline's new
+  and gone), `survivors.txt`, and `merged.json`: one Stryker report, its tests merged by file,
+  name, line and column, since two tests of one name are two tests (an `it.each` table's rows
+  start where the table's call does), and each mutant's `killedBy` and `coveredBy` mapped to them.
+- The score is reported, never a gate.
+
+### Full runs and the baseline
+
+- Every mutant runs weekly, by schedule, and before each tag, from the release workflow; never on
+  a push to main and never on a tag's push. The crons are staggered an hour apart (spec-core Monday
+  02:00 UTC, brief 03:00, graph 04:00, guard 05:00, harness 06:00), so two full runs do not share
+  the organization's 60 concurrent jobs.
+- A full run is set beside `mutation-baseline.json` at the tool's root: the undetected mutants
+  (unexplained, or the clock's Timeouts) known when it was written, each keyed by file, mutator,
+  original text and replacement, never by line, with a count. The run writes `baseline.next.json`,
+  the baseline it makes, and fails when any undetected mutant is new: the red scheduled run is
+  the alarm, and it blocks no pull request. A mutant gone from the baseline (killed, or recorded
+  by a comment) is listed, and the next baseline drops it.
+- Before a release the release workflow's full run must show nothing new; a new one is killed,
+  recorded beside its line, or added to the baseline in a pull request before the tag.
+
+### Packaging
+
+- `scripts/mutation/` here holds the scripts: `plan.mjs`, `report.mjs`, `lib.mjs`, `plugins.mjs`
+  (the shard ignorer and the plan reporter) and `stryker.mjs` (the tool's own configuration with
+  the plugins and the run's `mutate` on top). They are copied into each tool as the script module
+  `mutation`: `node scripts/vendor.mjs --into <tool> --modules mutation --dir
+  scripts/vendor/spec-core`, with a `VENDOR.json` of its own, apart from the sources' copy.
+- `.github/workflows/mutation.yml` here is the workflow each tool calls, by full commit, with its
+  scope. A tool's test holds that commit to its copy's `VENDOR.json`, and its Dependabot leaves
+  that pin to a re-vendor.
+- Each tool keeps its own `stryker.config.mjs`, `vitest.mutation.config.ts` with the order of a
+  mutant's test files, and `scripts/mutation-unmeasured.mjs`, which reads a full run's
+  `merged.json`.
+- Removed from every tool as it moves: the core sweeps, `stryker.shard.config.mjs`,
+  `scripts/mutation-shards.mjs`, `mutation-compare.mjs`, `mutation-timeline.mjs` and their tests,
+  the incremental cache, the sweeps on a push to main or a tag, and every `thresholds.break`.
+
+## Consequences
+
+- A survivor fails the pull request that made it. Nothing piles up for a release, and the
+  maintainer's survivor-diff check before a release should read zero.
+- A pull request costs in proportion to what it changes: the plan and Stryker's start, a few
+  minutes, and the shards its mutants need. Main's pushes cost nothing in mutation.
+- A change that leaves unchanged code unkilled (a test weakened, a guard made unreachable) is not
+  the gate's to see. The weekly and pre-tag full runs see it, against the baseline.
+- The scripts are one copy. A fix lands here, and reaches each tool by a re-vendor that moves its
+  workflow pin with it.
+- Each tool's mutation ADR keeps its history and points here from a dated entry.
+
+## Record
+
+### 2026-12-06: the gate's first form
+
+Ported from logic-spec's `scripts/mutation/` at main 198f4e6 and its `mutation.yml` and
+`mutation-gate.yml`. What differs, and why: costs from Stryker's own plan rather than one timed
+run of the suite, since under `perTest` each mutant runs only its own tests; dealing by cost
+rather than count; the two kinds of Timeout above; the listing from the merge base's
+configuration, since a tool's `mutate` holds exclusions of whole files; the merged tests keyed by
+place, the fix spec-graph found on 2026-12-05 that its and spec-guard's merge both needed; the
+baseline, which logic-spec, with every survivor recorded, does not keep.

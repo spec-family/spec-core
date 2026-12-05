@@ -162,6 +162,32 @@ describe('vendor --check', () => {
   });
 });
 
+describe('vendor, a script module', () => {
+  const SCRIPTS = 'scripts/vendor/spec-core';
+
+  it("copies the mutation gate's scripts and their types, none of its tests, into the directory given, and checks them", () => {
+    const root = tool('mutation', SCRIPTS);
+    const record = JSON.parse(readFileSync(join(root, SCRIPTS, 'VENDOR.json'), 'utf8')) as VendorRecord;
+    const names = Object.keys(record.modules['mutation']!.files);
+    expect(names).toEqual(expect.arrayContaining(['lib.mjs', 'lib.d.mts', 'plan.mjs', 'plugins.mjs', 'report.mjs', 'stryker.mjs']));
+    expect(names.every((name) => name.endsWith(".mjs") || name.endsWith(".d.mts"))).toBe(true);
+    expect(vendor('--check', root, '--dir', SCRIPTS)).toEqual({ status: 0, lines: ['mutation: the copy matches spec-core'], stderr: '' });
+    writeFileSync(join(root, SCRIPTS, 'mutation', 'lib.mjs'), 'edited');
+    expect(vendor('--check', root, '--dir', SCRIPTS).lines).toEqual(['mutation/lib.mjs was edited in the tool', again(root, 'mutation', ` --dir ${SCRIPTS}`)]);
+  });
+
+  it("is copied on its own, and never into the sources' directory", () => {
+    const root = directory();
+    writeFileSync(join(root, 'package.json'), '{}');
+    const mixed = vendor('--into', root, '--modules', 'mutation,path', '--dir', SCRIPTS);
+    expect(mixed.status).toBe(2);
+    expect(mixed.stderr).toContain('vendor: mutation is a script module, copied on its own into a directory of its own');
+    const sources = vendor('--into', root, '--modules', 'mutation');
+    expect(sources.status).toBe(2);
+    expect(sources.stderr).toContain("mutation is a script module: give --dir");
+  });
+});
+
 describe('vendor arguments', () => {
   it('refuses what it cannot read, with exit 2 and the reason', () => {
     const root = tool('path');
