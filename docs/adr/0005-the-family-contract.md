@@ -658,6 +658,18 @@ tool's CLAUDE.md can point.
   `Status` and `State` only; `狀態` and `状态` are withdrawn with the Chinese
   status words, below the lifecycle table.
 
+  *Amended 2026-12-05*: **a `Status:` label may open a bullet list item**, as
+  MADR 2 writes it: `* Status: accepted`, `- Status: superseded by
+  [ADR-0005](0005-example.md)`. The marker is `-`, `*` or `+` followed by a
+  space or a tab, with at most three spaces before it. An ordered item
+  (`1. Status: …`) and a nested item are not read. The first label in the
+  document counts, and the value is read by the same rules as a label on a
+  line of its own. spec-graph and spec-guard read it the same way, and each
+  names, in its CHANGELOG, the release that first reads it. Until then such a
+  document read as one with an unknown status, so a document that starts
+  reading as in force or retired is a change in results, written under
+  Breaking.
+
   *Amended 2026-11-11*: **a repository can say which documents' status is not
   read.** spec-guard and spec-graph each take the configuration key
   `ignoreStatus`: `true` for every document the tool reads, or an array of
