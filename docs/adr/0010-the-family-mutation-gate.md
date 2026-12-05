@@ -70,7 +70,10 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   cannot outlive the code it describes.
 - `// Stryker disable next-line <Mutator>: <reason>`, naming one mutator, only for a mutant that
   cannot run. A disable with no reason, of several mutators, of `all`, or a `restore` fails the
-  plan, as does a precise comment that names no mutant.
+  plan, as does a precise comment that names no mutant. A disable stands right above the line it
+  reaches: Stryker's comment reaches only the line under it, so two stacked above one line leave
+  out nothing from the first (trial run 47576084850 of spec-core#89 measured it). Two equivalent
+  mutants of different mutators on one line take two precise comments, which do stack.
 
 ### The plan, the shards and the report
 

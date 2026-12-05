@@ -208,7 +208,8 @@ export async function mutatedFiles(root, patterns) {
 
 /**
  * Every comment directive in the mutated files that breaks the rule. A Stryker directive must read
- * `// Stryker disable next-line <Mutator>: <reason>`: one mutator, one line, a reason. A precise
+ * `// Stryker disable next-line <Mutator>: <reason>`: one mutator, one line, a reason, right above a
+ * line of code, since Stryker's comment reaches only the line under it and two do not stack. A precise
  * equivalence comment must read as parseEquivalentComment says and stand above a line of code.
  */
 export function directiveProblems(root, files) {
@@ -218,7 +219,10 @@ export function directiveProblems(root, files) {
     const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
     lines.forEach((line, i) => {
       if (EQUIVALENT_MENTION.test(line)) return;
-      if (/Stryker\s+(disable|restore)/i.test(line) && !strict.test(line)) problems.push(`${file}:${i + 1}: ${line.trim()}`);
+      if (!/Stryker\s+(disable|restore)/i.test(line)) return;
+      const next = (lines[i + 1] ?? '').trim();
+      if (!strict.test(line)) problems.push(`${file}:${i + 1}: ${line.trim()}`);
+      else if (next === '' || next.startsWith('//')) problems.push(`${file}:${i + 1}: a Stryker disable stands right above the line of code it reaches: ${line.trim()}`);
     });
   }
   problems.push(...equivalentDirectives(root, files).problems);

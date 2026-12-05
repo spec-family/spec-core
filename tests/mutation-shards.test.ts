@@ -747,7 +747,7 @@ describe('this repository', () => {
     expect(sources().filter((file) => holders(file)[0] === SHARD_COUNT).length).toBeGreaterThan(1);
   });
 
-  it('runs every test in every shard, and the suite npm test runs less the tests of the two scripts that read a sweep', async () => {
+  it('runs every test in every shard, and the suite npm test runs less the tests of the three scripts that read a sweep', async () => {
     // With vitest's `related` on, the tests a shard runs would depend on the
     // files it holds, and the merge would refuse the sweep - or, with a test
     // that reaches a file other than through an import, score one that is not
@@ -758,8 +758,8 @@ describe('this repository', () => {
     const suite = await mutationSuite();
     const { exclude, sequence, reporters, ...mutation } = (suite.default as { test: Test }).test;
     expect(mutation).toEqual({ include: unit.include, environment: unit.environment, testTimeout: unit.testTimeout });
-    // Neither reaches a function under src/, so neither can kill a mutant.
-    expect(exclude).toEqual(['tests/mutation-shards.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**']);
+    // None reaches a function under src/, so none can kill a mutant.
+    expect(exclude).toEqual(['tests/mutation-gate.test.ts', 'tests/mutation-shards.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**']);
     // The order is the sweep's alone: `npm test` reports every failure, and
     // runs its files side by side.
     expect(sequence).toEqual({ sequencer: suite.QuickestFirst });

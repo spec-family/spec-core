@@ -127,6 +127,9 @@ describe('the comments the plan reads', () => {
         '// Stryker disable all',
         '// Stryker restore all',
         '// mutation-equivalent next-line Regex `a` b: unreadable',
+        '// Stryker disable next-line Regex: stacked above another comment',
+        '// Stryker disable next-line StringLiteral: reaches the line under it',
+        "export const c = 'x';",
         '',
       ].join('\n'),
     });
@@ -135,6 +138,7 @@ describe('the comments the plan reads', () => {
       'src/a.ts:5: // Stryker disable next-line StringLiteral,BooleanLiteral: two at once',
       'src/a.ts:6: // Stryker disable all',
       'src/a.ts:7: // Stryker restore all',
+      'src/a.ts:9: a Stryker disable stands right above the line of code it reaches: // Stryker disable next-line Regex: stacked above another comment',
       'src/a.ts:8: the original must be followed by " -> ": // mutation-equivalent next-line Regex `a` b: unreadable',
     ]);
   });
