@@ -7,6 +7,17 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Added
 
+- **`globsApart` in `pattern`, and `globWitness` asks it first.** Two globs
+  are proved to share no path from the patterns alone: for every pair of
+  their brace alternatives, the directories each lies under are apart, or
+  the literal start and end of the last name cannot both hold. `globWitness`
+  answers `none` before any search when two globs of `include` are apart, so
+  spec-brief's matrix, spec-graph and spec-guard skip the search for such
+  pairs. A pair the search left undecided at its budget may now answer
+  `none`; no other answer changes. Never true for a glob that ignores case.
+  spec-brief's own `apart` (its `scope.ts`) moves here (ADR-0003, amended
+  2026-12-06).
+
 - **ADR-0005: a status section is read as a history, and a value as it is
   written.** A later entry that retires a document wins, a list alone is
   read to its end, a list marker and struck text that open a value are not

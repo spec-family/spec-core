@@ -205,6 +205,36 @@ an alternative, in `parseGlob`'s words, and gives one `parseGlob` refuses as
 read. What a tool does with a rooted alternative, and what a trailing `/`
 means to it, stay the tool's.
 
+*Amended 2026-12-06*: **two globs that the patterns alone prove apart answer
+`none` before any search.** The witness search tracks subsets of states,
+and two scopes as different as `src/**` and `docs/*.md` paid for it in
+spec-brief's matrix, once for every pair of patterns in a wave. spec-brief
+kept its own test, `apart`, which read the text of a pattern; it moves here
+and reads the parsed alternatives instead. `globsApart(x, y)` holds when,
+for every pair of their alternatives, one of two facts rules out a shared
+path:
+
+- **The directories.** Every match of an alternative lies under its base,
+  and two bases neither of which is the other or under it hold no path in
+  common. `''`, an alternative that matches at any depth, is under none.
+- **The last name.** Every match ends in a name that starts with the literal
+  characters before the last segment's first piece of syntax and ends with
+  those after its last, an escaped character being a literal one. Two names
+  that cannot start or cannot end as both say are different names. An
+  alternative whose path may go on below its last segment fixes no name: a
+  final `**` or `/`, every `gitignore` pattern, and a `path` literal read
+  as a directory or as either.
+
+It is a proof, read in time linear in the patterns, and `false` says
+nothing. A glob that ignores case is never apart, since a literal does not
+fix its letters. `globWitness` asks it for every two globs of `include`
+and answers `none` when any two are apart, so spec-graph and spec-guard
+are quicker with no change of their own. The answers are the search's
+except where the search met its budget: a pair once `undecided` there may
+now answer `none`, which is the answer an unbounded search would give.
+`tests/pattern/apart.test.ts` holds the proof against the search itself,
+over every pair of a few hundred patterns in each dialect and reading.
+
 ## How the differences were found
 
 `tests/pattern/differential.test.ts` runs each tool's matcher, copied
