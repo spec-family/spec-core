@@ -84,6 +84,8 @@ describe('two globs proved apart', () => {
     expect(apart('/*', '/a/b', PATH)).toBe(false);
     expect(apart('/a/**', '/a/b/**', PATH)).toBe(false);
     expect(apart('/a/**', '/b/**', PATH)).toBe(true);
+    // A rooted directory whose name another's starts with is not above it either.
+    expect(apart('/a/**', '/ab/**', PATH)).toBe(true);
     // In gitignore a leading slash only anchors.
     expect(apart('/a/**', 'a/x', GITIGNORE, FILE)).toBe(false);
   });
