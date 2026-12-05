@@ -651,6 +651,9 @@ describe('requests to the client', () => {
     client.observe({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { capabilities: { roots: {} } } });
     client.observe({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { capabilities: { sampling: true, elicitation: [] } } });
     client.observe({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { capabilities: 'roots' } });
+    // A client that declares none, or sends no capabilities at all, declares nothing and stops nothing.
+    expect(client.observe({ jsonrpc: '2.0', id: 5, method: 'initialize', params: {} })).toBe(false);
+    expect(client.observe({ jsonrpc: '2.0', id: 6, method: 'tools/list', params: { _meta: {} } })).toBe(false);
     expect(['roots', 'sampling', 'elicitation'].map((c) => client.declares(c))).toEqual([false, false, false]);
     client.observe({ jsonrpc: '2.0', id: 4, method: 'initialize', params: { capabilities: { roots: { listChanged: true } } } });
     expect(client.declares('roots')).toBe(true);
