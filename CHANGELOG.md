@@ -7,6 +7,24 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Added
 
+- **ADR-0005: a status section is read as a history, and a value as it is
+  written.** A later entry that retires a document wins, a list alone is
+  read to its end, a list marker and struck text that open a value are not
+  part of it, and a preamble table written across holds the status under its
+  key. spec-graph reads these since 0.26.0 and the list history since #182;
+  spec-guard from round 30 (#138). The unknown word in a list's last entry
+  and the template are recorded as deliberate differences. No module
+  changes.
+
+- **ADR-0005: `roots`, the family's key for the folders where module names
+  start**: a list of repository-relative folders, tried in order; a glob,
+  `.`, `..`, a backslash, an absolute path, a repeat or a missing folder is
+  exit `2`. spec-guard reads it from round 30 for Lean; spec-graph's
+  `orientation.roots` stays a narrower key of its own.
+
+- **ADR-0005: `deferred` and `postponed` keep their open items.** spec-graph's
+  `orphaned-obligation` skips them; they stay retired in every other rule.
+
 - **ADR-0005: a `Status:` label may open a bullet list item** (MADR 2's
   `* Status: accepted`): marker `-`, `*` or `+`, at most three spaces before
   it, not ordered or nested. A contract change for spec-graph and spec-guard,

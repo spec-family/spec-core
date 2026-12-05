@@ -635,6 +635,35 @@ tool's CLAUDE.md can point.
 
 - Paths are repository-relative POSIX, compared **case-sensitively on every
   host**. Globs are one of three named dialects (ADR-0003).
+- *Amended 2026-12-06*: **`roots` names the folders where module names
+  start.** A Lean import, like a Java package or a Python module, names a
+  file from a source folder and not from the repository root, so a tool that
+  resolves such names needs the folders. The family's key for them is
+  `roots`, at the top of a tool's configuration:
+
+  ```json
+  { "roots": ["src", "packages/core/src"] }
+  ```
+
+  - It is a list of folders, repository-relative POSIX, tried in the order
+    written: the first that holds a module is where it is.
+  - One string is one folder on every system. No glob, which would make a
+    root a set of folders with no order among them; no `.`, `..` or empty
+    segment, no backslash, nothing absolute; no folder twice. Each is a
+    configuration error, exit `2`, with a line that names the entry.
+  - A folder that is not there refuses the run, exit `2`, as a malformed
+    configuration does: modules would resolve nowhere, and each rule that
+    reads them would pass on names alone.
+  - No flag sets it. A project's layout is not one run's choice.
+  - What a tool does when the key is left out is its own: spec-guard looks
+    for Lean's modules beside the nearest `lakefile.toml` or `lakefile.lean`.
+
+  spec-guard reads it from round 30 (its ADR-0014, amended 2026-12-05). A
+  tool that later resolves module names takes this key, in this shape,
+  rather than one of its own. spec-graph's `orientation.roots`, the folders
+  a bare file name in an orientation document is looked up in (its
+  ADR-0029), is a narrower key inside `orientation`, about where a document
+  writes a path from, and stays as it is.
 
 ### Documents and state
 
@@ -669,6 +698,53 @@ tool's CLAUDE.md can point.
   document read as one with an unknown status, so a document that starts
   reading as in force or retired is a change in results, written under
   Breaking.
+
+  *Amended 2026-12-06*: **a status section is read as a history, and a
+  value as it is written.** spec-graph and spec-guard read these places
+  alike, each with its own words:
+
+  - A `## Status` section is read whole. A later paragraph or list entry
+    that opens with a word retiring the document is its status, and a first
+    line that already does so is kept. A sentence that only mentions such a
+    word, or a wrapped line that begins with one, is not. In spec-guard the
+    retiring words are `superseded`, `deprecated`, `rejected`, `archived` and
+    `deferred`; `draft` and `proposed` withhold a document but do not retire
+    it, and do not win from a later line.
+  - A section that holds only a list is a history read to its end: the last
+    entry that names a status is the status, and a retiring entry anywhere
+    still wins. `- Proposed`, `- Accepted` is in force in both tools, and
+    `- Accepted`, `- Superseded by ADR-2` is retired. A paragraph beside the
+    list makes the section read from its first line. A history is read as
+    written oldest first, as adr-tools and MADR append to it, so a list
+    written newest first reads as its oldest entry.
+  - A list marker (`-`, `*` or `+` and a space) and struck text (`~~...~~`)
+    that open a value are not part of it: `~~Accepted~~ Superseded by
+    ADR-2` is superseded.
+  - A table above the first `##` heading, of one row under a header that
+    names a status key and whose other headers are names and no status,
+    holds the status in that row under the key, whatever its number of
+    columns. The two-column table above is read as before.
+
+  spec-graph reads these from 0.26.0 (its ADR-0002, amended 2026-11-12), the
+  list history from its first release after 2026-12-05; spec-guard from the
+  release that names it in its CHANGELOG, in round 30 (its ADR-0010, amended
+  2026-12-06).
+
+  **Two differences are deliberate.** The first is a word a tool does not
+  know, in the last entry of a list: spec-graph passes over that entry and
+  reads the one before it, and spec-guard, for which the last entry that
+  opens with any word is the status, keeps the document in force, as it does
+  for an unknown word everywhere. Its rules then run, which errs toward
+  checking and never toward a false green. The second is a template.
+  spec-graph reads no status in a file named a template (`adr-template.md`,
+  `0000-template.md`) or in a value that offers a choice
+  (`{proposed | accepted | ...}`), since its status is a placeholder.
+  spec-guard keeps reading a template file's status, which withholds it
+  where the placeholder says `proposed` or `superseded`: in spec-guard no
+  status means in force, and a template's directives are examples, not
+  rules to run. A value in braces opens with no word, so spec-guard keeps
+  that document in force and says its status cannot be read, the warning a
+  field left unfilled should raise.
 
   *Amended 2026-11-11*: **a repository can say which documents' status is not
   read.** spec-guard and spec-graph each take the configuration key
@@ -757,6 +833,15 @@ tool's CLAUDE.md can point.
   that release in its CHANGELOG under *Changed*, with an `Upgrading:` line
   for a repository that relied on a deferred document's rules: run them with
   `--ignore-status`, or give the document another status.
+
+  *Amended 2026-12-06*: **a document set aside keeps its open items.**
+  spec-graph's `orphaned-obligation`, which reports the open items a retired
+  document still holds, does not fire on one whose status is `deferred` or
+  `postponed`: its work is paused, not dropped, and a deferred brief holds
+  its unticked items on purpose. The two words stay retired in every other
+  rule, so an item handed to such a document is still a ghost hand-over and
+  a document resting on it a stale premise (spec-graph's ADR-0003, amended
+  2026-12-06).
 
   A premise a brief asserts (the defect still exists) and a goal it asserts
   (the fix is in) are different: premises run on every build with
