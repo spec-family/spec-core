@@ -311,8 +311,7 @@ function readBrackets(layout: Layout, definitions: ReadonlyMap<string, Definitio
     const line = lines[i]!;
     return (
       !defined.has(i + 1) &&
-      // Stryker disable next-line ConditionalExpression: a blank or code line brings only characters the mask blanks.
-      // Stryker disable next-line LogicalOperator: a blank or code line brings only characters the mask blanks.
+      // Stryker disable next-line ConditionalExpression,LogicalOperator: a blank or code line brings only characters the mask blanks.
       (isMarkdown(line) && !line.blank)
     );
   };
