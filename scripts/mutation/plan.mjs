@@ -192,6 +192,8 @@ async function scope() {
     timeoutFactor: head.timeoutFactor ?? 1.5,
     planned: planned.map(strip),
     ignored: ignored.filter(inScope).map((m) => ({ ...strip(m), reason: m.reason })),
+    // Every mutant a comment ignores, in scope or not: a shard's ranges may hold one beside its share.
+    ignoredKeys: ignored.map(mutantKey),
     equivalent: planned
       .filter((m) => named.has(mutantKey(m)))
       .map((m) => {
@@ -251,7 +253,7 @@ async function deal() {
     state.planned.map(mutantKey),
     shards.flatMap((s) => s.pieces.flatMap((p) => p.mutants.map(mutantKey))),
   );
-  const ignoredKeys = new Set(state.ignored.map(mutantKey));
+  const ignoredKeys = new Set(state.ignoredKeys);
   for (const [k, s] of shares.entries()) {
     const ranges = new Map();
     for (const l of shareRanges(s)) ranges.set(l.file, [...(ranges.get(l.file) ?? []), l]);
@@ -314,7 +316,7 @@ async function deal() {
     if (slowest) {
       const allowed = state.timeoutFactor * slowest.netTime + state.timeoutMS;
       lines.push(`- Costliest mutant: ${slowest.file}:${slowest.sl}${slowest.static ? ', static,' : ''} ${(slowest.netTime / 1000).toFixed(1)} s of tests; the clock allows it ${(allowed / 1000).toFixed(1)} s.`);
-      if (allowed < 2 * slowest.netTime + overhead) console.error(`::warning::the costliest mutant, ${slowest.file}:${slowest.sl}, has less than twice its ${(slowest.netTime / 1000).toFixed(1)} s to spare before the clock; raise timeoutMS or timeoutFactor`);
+      if (allowed < 2 * slowest.netTime) console.error(`::warning::the costliest mutant, ${slowest.file}:${slowest.sl}, has less than twice its ${(slowest.netTime / 1000).toFixed(1)} s to spare before the clock; raise timeoutMS or timeoutFactor`);
     }
   }
   lines.push('');
