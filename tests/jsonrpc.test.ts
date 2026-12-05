@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   classifyRequest,
+  createClientRequester,
   createMcpServer,
   envelopeIssue,
   negotiateLegacyVersion,
@@ -565,5 +566,119 @@ describe('unknown arguments', () => {
     expect(unknownArguments({ a: 1 }, ['b', 'c', 'd'])?.text).toBe('Unknown argument "a"; this tool takes b, c and d.');
     expect(unknownArguments({ a: 1 }, [])?.text).toBe('Unknown argument "a"; this tool takes no arguments.');
     expect(unknownArguments({ b: 1 }, ['b'])).toBeUndefined();
+  });
+});
+
+describe('requests to the client', () => {
+  /** A timer a test fires by hand, which counts the timers still set. */
+  function clock(): { timer: (ms: number, fire: () => void) => () => void; set: () => number[]; fire: () => void } {
+    const pending = new Map<number, { ms: number; fire: () => void }>();
+    let made = 0;
+    return {
+      timer: (ms, fire) => {
+        made += 1;
+        const key = made;
+        pending.set(key, { ms, fire });
+        return () => pending.delete(key);
+      },
+      set: () => [...pending.values()].map((t) => t.ms),
+      fire: () => {
+        for (const [key, t] of [...pending]) {
+          pending.delete(key);
+          t.fire();
+        }
+      },
+    };
+  }
+
+  function requester(write: (line: string) => void = () => {}, time = clock()) {
+    return { time, client: createClientRequester({ write, idPrefix: 'demo-roots', limitMs: 5000, timer: time.timer }) };
+  }
+
+  it('sends a request with an id of its own, and settles it with the result its answer carries', async () => {
+    const written: JsonObject[] = [];
+    const { time, client } = requester((line) => written.push(JSON.parse(line) as JsonObject));
+    const first = client.request('roots/list');
+    const second = client.request('sampling/createMessage', { maxTokens: 1 });
+    expect(written).toEqual([
+      { jsonrpc: '2.0', id: 'demo-roots-1', method: 'roots/list' },
+      { jsonrpc: '2.0', id: 'demo-roots-2', method: 'sampling/createMessage', params: { maxTokens: 1 } },
+    ]);
+    expect(time.set()).toEqual([5000, 5000]);
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-2', result: { b: 2 } })).toBe(true);
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-1', result: { roots: [{ uri: 'file:///repo' }] } })).toBe(true);
+    expect(await first).toEqual({ roots: [{ uri: 'file:///repo' }] });
+    expect(await second).toEqual({ b: 2 });
+    // Each answer cancelled its timer, and an answer given twice is no one's the second time.
+    expect(time.set()).toEqual([]);
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-1', result: {} })).toBe(false);
+  });
+
+  it('answers null for an error, a result that is no object, no answer in time, and a write that fails', async () => {
+    const { time, client } = requester();
+    const refused = client.request('roots/list');
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-1', error: { code: METHOD_NOT_FOUND, message: 'no' } })).toBe(true);
+    expect(await refused).toBeNull();
+    const odd = client.request('roots/list');
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-2', result: [1] })).toBe(true);
+    expect(await odd).toBeNull();
+    const silent = client.request('roots/list');
+    time.fire();
+    expect(await silent).toBeNull();
+    // An answer after the limit is no one's: the server's handler passes it over.
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-3', result: {} })).toBe(false);
+    const broken = requester(() => {
+      throw new Error('closed');
+    });
+    expect(await broken.client.request('roots/list')).toBeNull();
+    expect(broken.time.set()).toEqual([]);
+  });
+
+  it('takes as an answer only a message with no method, under an id it gave', async () => {
+    const { client } = requester();
+    const pending = client.request('roots/list');
+    expect(client.observe('demo-roots-1')).toBe(false);
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-1', method: 'ping' })).toBe(false);
+    expect(client.observe({ jsonrpc: '2.0', id: 1, result: {} })).toBe(false);
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-9', result: {} })).toBe(false);
+    expect(client.observe({ jsonrpc: '2.0', id: 'demo-roots-1', result: { roots: [] } })).toBe(true);
+    expect(await pending).toEqual({ roots: [] });
+  });
+
+  it('reads the capabilities a client declares in initialize and in a request\'s _meta, and no others', () => {
+    const { client } = requester();
+    expect(client.declares('roots')).toBe(false);
+    client.observe({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { capabilities: { roots: {} } } });
+    client.observe({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { capabilities: { sampling: true, elicitation: [] } } });
+    client.observe({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { capabilities: 'roots' } });
+    // A client that declares none, or sends no capabilities at all, declares nothing and stops nothing.
+    expect(client.observe({ jsonrpc: '2.0', id: 5, method: 'initialize', params: {} })).toBe(false);
+    expect(client.observe({ jsonrpc: '2.0', id: 6, method: 'tools/list', params: { _meta: {} } })).toBe(false);
+    expect(['roots', 'sampling', 'elicitation'].map((c) => client.declares(c))).toEqual([false, false, false]);
+    client.observe({ jsonrpc: '2.0', id: 4, method: 'initialize', params: { capabilities: { roots: { listChanged: true } } } });
+    expect(client.declares('roots')).toBe(true);
+    const modern = requester().client;
+    modern.observe({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { ...MODERN_META, [CLIENT_CAPABILITIES_KEY]: { sampling: {} } } } });
+    modern.observe({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: { _meta: 'x' } });
+    modern.observe({ jsonrpc: '2.0', id: 3, method: 'tools/list', params: 'x' });
+    expect([modern.declares('sampling'), modern.declares('roots')]).toEqual([true, false]);
+  });
+
+  it('is answered on the lines it serves while a tool waits for the answer', async () => {
+    const input = source();
+    const written: string[] = [];
+    const client = createClientRequester({ write: (line) => written.push(line), idPrefix: 'demo-roots', limitMs: 5000, timer: clock().timer });
+    const handle = server({
+      tools: [{ descriptor: { name: 'where' }, call: async () => ({ text: JSON.stringify(await client.request('roots/list')) }) }],
+    });
+    const done = serveLines(input, (line) => written.push(line), (message) => (client.observe(message) ? Promise.resolve(null) : handle(message)));
+    input.push('{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"where"}}\n');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(JSON.parse(written[0]!)).toEqual({ jsonrpc: '2.0', id: 'demo-roots-1', method: 'roots/list' });
+    input.push('{"jsonrpc":"2.0","id":"demo-roots-1","result":{"roots":[{"uri":"file:///repo"}]}}\n');
+    input.end();
+    expect(await settles(done)).toBe(true);
+    expect(written).toHaveLength(2);
+    expect(JSON.parse(written[1]!)).toEqual({ jsonrpc: '2.0', id: 7, result: { content: [{ type: 'text', text: '{"roots":[{"uri":"file:///repo"}]}' }] } });
   });
 });
