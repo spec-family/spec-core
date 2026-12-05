@@ -7,6 +7,11 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Added
 
+- **ADR-0005: a `Status:` label may open a bullet list item** (MADR 2's
+  `* Status: accepted`): marker `-`, `*` or `+`, at most three spaces before
+  it, not ordered or nested. A contract change for spec-graph and spec-guard,
+  which read it from round 30; no module changes.
+
 - **`githubAnchor` on every heading, and `githubSlug` in `markdown`: the
   anchor GitHub gives a heading**, beside `slug` and `anchor`, which stay
   spec-graph's and keep its item ids where they are. GitHub keeps `_`
