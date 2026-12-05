@@ -108,7 +108,7 @@ export function overlaps(a: Location, b: Location): boolean;
 export function configProblems(config: Record<string, unknown>): string[];
 export function loadConfig(file: string): Promise<Record<string, unknown>>;
 export function loadConfigAt(root: string, commit: string): Promise<Record<string, unknown>>;
-export function mutatesWith(patterns: string[]): Promise<(file: string) => boolean>;
+export function mutatesWith(patterns: string[], root?: string): Promise<(file: string) => boolean>;
 export function mutatedFiles(root: string, patterns: string[]): Promise<string[]>;
 export function directiveProblems(root: string, files: string[]): string[];
 export function normalizeCode(text: string): string;
@@ -118,7 +118,7 @@ export function equivalentDirectives(root: string, files: string[]): { directive
 export function originalText(lines: string[], m: Location): string;
 export function matchEquivalent(root: string, mutants: Mutant[], directives: Directive[]): { named: Map<string, Directive>; unmatched: Directive[] };
 export function instrument(root: string, mutator: Record<string, unknown>, files: Map<string, true | Location[]>, ignorers?: unknown[]): Promise<Mutant[]>;
-export function changedLines(diffText: string): Map<string, Set<number>>;
+export function hunkLines(diffText: string): Set<number>;
 export function inDiff(lines: Map<string, Set<number>>, m: Location): boolean;
 export function parsePatterns(text: string, files: string[]): Map<string, true | Location[]>;
 export function pieces(all: Mutant[], inScope: (m: Mutant) => boolean, limit: number): Piece[];

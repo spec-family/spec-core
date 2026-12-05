@@ -28,8 +28,11 @@ with the same Stryker, and which dev-method 1.6.0 made its optional `mutation-te
   (a renamed file is all new lines) and `--text` (a `-diff` attribute hides nothing). A deletion
   marks the lines on both sides of it, the weaker of the module's two forms.
 - It fails on an unexplained mutant (Survived or NoCoverage), on a Timeout of the clock, on a
-  refuted equivalence comment, on a planned mutant missing from the shards or reported twice, and
-  when the plan, Stryker's dry run or a shard fails.
+  mutant that ended in an error (RuntimeError or CompileError: a vitest worker that crashed or a
+  suite that did not load leaves its mutants so, and those that would have survived must not pass),
+  on a refuted equivalence comment, on a planned mutant missing from the shards, reported twice or
+  from the wrong shard, on a mutant no plan holds, and when the plan, Stryker's dry run or a shard
+  fails.
 - The baseline below plays no part: a pull request that touches a line with a known survivor
   kills it or records it.
 - There is no `paths:` filter, so the check always reports. A pull request that changes no
@@ -54,11 +57,11 @@ per-file kill.
   in a full run. A tool's tests carry their own bounds below Stryker's (`testTimeout` in its
   `vitest.mutation.config.ts` under `timeoutMS`), so an asynchronous hang fails its test, a kill.
 - The report counts the two apart in every table, so a Timeout given the wrong kind is visible.
-- Stryker's clock is `timeoutFactor × netTime + timeoutMS`, where `netTime` is the time of the
+- Stryker's clock is `timeoutFactor × netTime + timeoutMS`, and the overhead it measured, where `netTime` is the time of the
   tests that cover the mutant. A tool raises `timeoutMS` or `timeoutFactor` where a mutant that
   survives comes near it, and the configuration says, beside the number, the slowest test or
-  mutant measured and the factor. The plan warns when the costliest mutant has less than twice
-  its time to spare.
+  mutant measured and the factor. The plan warns when the clock, without the overhead, allows the
+  costliest mutant less than twice its own time.
 
 ### Equivalent mutants
 
@@ -71,17 +74,25 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
 - `// Stryker disable next-line <Mutator>: <reason>`, naming one mutator, only for a mutant that
   cannot run. A disable with no reason, of several mutators, of `all`, or a `restore` fails the
   plan, as does a precise comment that names no mutant. A disable stands right above the line it
-  reaches: Stryker's comment reaches only the line under it, so two stacked above one line leave
-  out nothing from the first (trial run 47576084850 of spec-core#89 measured it). Two equivalent
-  mutants of different mutators on one line take two precise comments, which do stack.
+  is for, one to a line, not above a blank line or another comment. Stryker 10.1 would apply it
+  across a blank line, and would apply two stacked above one line; the rule is the family's, so
+  that a review reads each disable beside the one line it reaches. Two equivalent mutants of
+  different mutators on one line take two precise comments, which stack.
 
 ### The plan, the shards and the report
 
-- The plan lists the mutants with Stryker's own instrumenter. A pull request's are listed with
+- The plan lists the mutants with Stryker's own instrumenter, over the files git tracks that the
+  configuration's `mutate` takes as Stryker reads it (each pattern and file resolved to an
+  absolute path, no file under a dot directory), and fails when that is no file, or when two
+  mutants have one key. A pull request's are listed with
   the Stryker configuration of its merge base, so one that widens an exclusion loses planned
   mutants in its shards and fails the exactly-once check. The configuration may hold no
   exclusion at all (`excludedMutations`, `ignorers`, `ignoreStatic`), no incremental file and no
-  `break`, and must use `perTest` coverage; CODEOWNERS covers it and `.github/`.
+  `break`, and must use `perTest` coverage; CODEOWNERS covers it, `.github/` and the vendored
+  scripts.
+- A pull request's changed lines are read path by path: git names the changed paths whole
+  (`--name-only -z`), and each path's own diff is read by its hunks' headers alone, each hunk's
+  lines passed over by the count its header gives, so no line of a file is read as a header.
 - Stryker then starts once over the scope. Its plan reporter writes Stryker's own plan, with each
   mutant's estimate if it survived (`netTime`: the covering tests' time in the dry run, every
   test's for a static mutant, plus the dry run's overhead for a static mutant's fresh worker), and
@@ -155,3 +166,13 @@ rather than count; the two kinds of Timeout above; the listing from the merge ba
 configuration, since a tool's `mutate` holds exclusions of whole files; the merged tests keyed by
 place, the fix spec-graph found on 2026-12-05 that its and spec-guard's merge both needed; the
 baseline, which logic-spec, with every survivor recorded, does not keep.
+
+The review of spec-core#89 changed four things before it merged. The changed lines were read
+from one diff of every file, where an added line that began `++ ` read as a new file's header
+and a path with a space kept git's tab: both left mutants out of the plan and the report alike,
+and the gate passed. They are read path by path now. The listing matched `mutate` relative and
+with dot files, where Stryker matches absolute paths without them, so `./src/**` listed nothing
+and passed; it matches as Stryker does, and refuses a listing of nothing. A mutant that ended in
+an error passed in silence; it fails either gate. And this record said Stryker leaves out the
+first of two stacked disables, which the review's run of the 10.1.1 instrumenter refuted: the
+one-to-a-line rule stays, for review.

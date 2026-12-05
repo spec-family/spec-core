@@ -16,16 +16,17 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   baselineFile,
   baselineKey,
-  changedLines,
   compareBaseline,
   configProblems,
   countProblems,
   dealPieces,
   directiveProblems,
   equivalentDirectives,
+  hunkLines,
   inDiff,
   instrument,
   matchEquivalent,
+  mutatesWith,
   mergeTests,
   mutantKey,
   parseEquivalentComment,
@@ -130,6 +131,8 @@ describe('the comments the plan reads', () => {
         '// Stryker disable next-line Regex: stacked above another comment',
         '// Stryker disable next-line StringLiteral: reaches the line under it',
         "export const c = 'x';",
+        '// prose that mentions a Stryker disable is no directive, as Stryker reads none',
+        "export const d = 'x';",
         '',
       ].join('\n'),
     });
@@ -138,7 +141,7 @@ describe('the comments the plan reads', () => {
       'src/a.ts:5: // Stryker disable next-line StringLiteral,BooleanLiteral: two at once',
       'src/a.ts:6: // Stryker disable all',
       'src/a.ts:7: // Stryker restore all',
-      'src/a.ts:9: a Stryker disable stands right above the line of code it reaches: // Stryker disable next-line Regex: stacked above another comment',
+      'src/a.ts:9: a Stryker disable stands right above the line of code it is for, one to a line: // Stryker disable next-line Regex: stacked above another comment',
       'src/a.ts:8: the original must be followed by " -> ": // mutation-equivalent next-line Regex `a` b: unreadable',
     ]);
   });
@@ -172,24 +175,109 @@ describe('the two kinds of Timeout', () => {
   });
 });
 
+/** A git repository holding these files on `main`, committed. */
+function repository(files: Record<string, string>): string {
+  const root = tree(files);
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'base');
+  return root;
+}
+function git(root: string, ...args: string[]): string {
+  const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
+  return result.stdout;
+}
+
 describe('the diff scope', () => {
   it('takes the added and changed lines, and both sides of a deletion', () => {
-    const diff = [
-      'diff --git a/src/a.ts b/src/a.ts',
-      '--- a/src/a.ts',
-      '+++ b/src/a.ts',
-      '@@ -3 +3,2 @@',
-      '@@ -10,2 +11,0 @@',
-      'diff --git a/src/gone.ts b/src/gone.ts',
-      '--- a/src/gone.ts',
-      '+++ /dev/null',
-      '@@ -1,5 +0,0 @@',
-    ].join('\n');
-    const lines = changedLines(diff);
+    const diff = ['diff --git a/src/a.ts b/src/a.ts', '--- a/src/a.ts', '+++ b/src/a.ts', '@@ -3 +3,2 @@', '-c', '+C', '+C2', '@@ -10,2 +11,0 @@', '-j', '-k', ''].join('\n');
+    const lines = new Map([['src/a.ts', hunkLines(diff)]]);
     expect([...lines.get('src/a.ts')!].sort((a, b) => a - b)).toEqual([3, 4, 11, 12]);
-    expect(lines.has('src/gone.ts')).toBe(false);
     const at = (sl: number, el: number): Location => ({ file: 'src/a.ts', sl, sc: 0, el, ec: 1 });
     expect([inDiff(lines, at(1, 2)), inDiff(lines, at(2, 3)), inDiff(lines, at(12, 12)), inDiff(lines, at(13, 20))]).toEqual([false, true, true, false]);
+  });
+
+  it("never reads a line of the file as a header, in git's own output: an added line that starts `++ ` or `@@ ` is a line", () => {
+    const root = repository({ 'src/z.ts': ['const a = 1;', 'const b = `', 'c', 'const d = 4;', ''].join('\n') });
+    writeFileSync(join(root, 'src/z.ts'), ['const a = 1;', '++ x', '@@ -9 +99 @@', 'const b = `', 'C', 'const d = 4;', ''].join('\n'));
+    const diff = git(root, 'diff', '-U0', '--no-renames', '--', 'src/z.ts');
+    // git writes the added lines as `+++ x` and `+@@ -9 +99 @@`.
+    expect(diff).toContain('\n+++ x\n');
+    expect([...hunkLines(diff)].sort((a, b) => a - b)).toEqual([2, 3, 5]);
+    expect(() => hunkLines('@@ -1,2 +1,2 @@\n-a\n+b\n')).toThrow('a hunk of the diff ends before the lines its header counts');
+  });
+});
+
+describe('the listing', () => {
+  it("takes the files Stryker's mutate patterns take, read as Stryker reads them: absolute, in order, and no dot directory", async () => {
+    const root = directory();
+    const takes = await mutatesWith(['./src/**/*.ts', '!src/b.ts'], root);
+    expect(['src/a.ts', 'src/b.ts', 'src/.hidden/c.ts', 'lib/d.ts', 'src/deep/e.ts'].filter(takes)).toEqual(['src/a.ts', 'src/deep/e.ts']);
+    expect(['src/a.ts'].filter(await mutatesWith(['src/**/*.ts', '!./src/a.ts'], root))).toEqual([]);
+  });
+});
+
+// --------------------------------------------------------------------------------- the plan, end to end
+
+const PLAN = join(ROOT, 'scripts', 'mutation', 'plan.mjs');
+const CONFIG = (mutate: string[]): string => `export default { mutate: ${JSON.stringify(mutate)}, coverageAnalysis: 'perTest', thresholds: { high: 80, low: 60, break: null } };\n`;
+
+function plan(root: string, ...args: string[]): { status: number | null; stdout: string; stderr: string } {
+  const result = spawnSync(process.execPath, [PLAN, ...args], { cwd: root, encoding: 'utf8' });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+describe('the plan, run on a repository', () => {
+  it('lists the mutants of the lines a branch changes, from its merge base, in a file whose name has a space and past a line that reads as a header', () => {
+    const root = repository({
+      'stryker.config.mjs': CONFIG(['./src/**/*.ts']),
+      'src/a.ts': ['export const a = 1 + 1;', 'export const b = 2 + 2;', 'export const t = `', 'x', '`;', ''].join('\n'),
+    });
+    git(root, 'checkout', '-q', '-b', 'change');
+    writeFileSync(join(root, 'src/a.ts'), ['export const a = 1 + 1;', 'export const b = 2 - 2;', 'export const t = `', '++ x', '`;', ''].join('\n'));
+    writeFileSync(join(root, 'src/x y.ts'), 'export const y = 3 * 3;\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'change');
+    const out = join(directory(), 'plan');
+    const result = plan(root, 'scope', '--scope', 'diff', '--base', 'main', '--out', out);
+    expect(result.stderr).not.toContain('::error::');
+    expect(result.status).toBe(0);
+    const scope = JSON.parse(readFileSync(join(out, 'scope.json'), 'utf8'));
+    const where = (scope.planned as Mutant[]).map((m) => `${m.file}:${m.sl} ${m.mutator}`);
+    expect(where).toContain('src/a.ts:2 ArithmeticOperator');
+    expect(where).toContain('src/x y.ts:1 ArithmeticOperator');
+    expect(where.filter((w) => w.startsWith('src/a.ts:1 '))).toEqual([]);
+    expect(result.stdout).toBe(`mutants=${where.length}\n`);
+  });
+
+  it("deals the scope to shards by Stryker's plan, and fails where that plan holds fewer mutants than the listing", () => {
+    const root = repository({ 'stryker.config.mjs': CONFIG(['src/**/*.ts']), 'src/a.ts': 'export const a = 1 + 1;\nexport const b = 2 > 1;\n' });
+    const out = join(directory(), 'plan');
+    expect(plan(root, 'scope', '--scope', 'full', '--out', out).status).toBe(0);
+    const planned = JSON.parse(readFileSync(join(out, 'scope.json'), 'utf8')).planned as Mutant[];
+    expect(planned.length).toBeGreaterThan(1);
+    const costs = (list: Mutant[]): string => {
+      const file = join(directory(), 'costs.json');
+      writeFileSync(file, JSON.stringify({ complete: true, timing: { net: 10, overhead: 5, tests: 1 }, mutants: list.map((m) => ({ ...m, netTime: 10, static: false })) }));
+      return file;
+    };
+    const dealt = plan(root, 'deal', '--out', out, '--costs', costs(planned));
+    expect(dealt.stderr).not.toContain('::error::');
+    expect(dealt.status).toBe(0);
+    const made = JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8'));
+    expect(made.shards).toBe(1);
+    expect((made.mutants as Array<{ shard: number }>).every((m) => m.shard === 0)).toBe(true);
+    const short = plan(root, 'deal', '--out', out, '--costs', costs(planned.slice(1)));
+    expect(short.status).toBe(1);
+    expect(short.stderr).toContain('planned 1 mutant(s) fewer than the listing');
+  });
+
+  it('refuses a configuration whose mutate patterns take no file, rather than plan nothing and pass', () => {
+    const root = repository({ 'stryker.config.mjs': CONFIG(['lib/**/*.ts']), 'src/a.ts': 'export const a = 1 + 1;\n' });
+    const result = plan(root, 'scope', '--scope', 'full', '--out', join(directory(), 'plan'));
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(`mutate patterns take no file git tracks: ["lib/**/*.ts"]`);
   });
 });
 
@@ -393,6 +481,40 @@ describe('the report', () => {
     const failed = report(run([]), '--stryker-result', 'failed');
     expect(failed.status).toBe(1);
     expect(String((failed.summary['problems'] as string[])[0])).toContain('Stryker itself cannot start');
+  });
+
+  it('does not stand when a mutant is reported twice, when a shard reports one no plan holds, or one from the wrong shard', () => {
+    const twice = report(run([{ m: at(1), status: 'Killed' }, { m: at(1), status: 'Killed' }], { mutants: [at(1)] }));
+    expect(twice.status).toBe(1);
+    expect(twice.summary['problems']).toEqual(['src/a.ts:1:17-1:18 ArithmeticOperator "0" in shard 0: found 1 more time(s) than expected']);
+    const extra = report(run([{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Survived' }], { mutants: [at(1)] }), '--gate');
+    expect(extra.status).toBe(1);
+    expect(extra.summary['problems']).toEqual(['src/a.ts:2:17-2:18 ArithmeticOperator "0" in shard 0: found 1 more time(s) than expected']);
+    const moved = report(run([{ m: at(1, 1), status: 'Killed' }], { mutants: [at(1, 0)] }, 2));
+    expect(moved.status).toBe(1);
+    expect(moved.summary['problems']).toEqual([
+      'src/a.ts:1:17-1:18 ArithmeticOperator "0" in shard 0: expected 1 more time(s)',
+      'src/a.ts:1:17-1:18 ArithmeticOperator "0" in shard 1: found 1 more time(s) than expected',
+    ]);
+  });
+
+  it('fails either gate on a mutant that ended in an error, and names it, where the plain report lists it', () => {
+    const dirs = run([
+      { m: at(1), status: 'Killed' },
+      { m: at(2), status: 'RuntimeError', reason: 'the worker exited\nwith code 1' },
+      { m: at(3), status: 'CompileError' },
+    ]);
+    const gated = report(dirs, '--gate');
+    expect(gated.status).toBe(1);
+    expect(gated.summary['verdict']).toBe('fails: 2 mutant(s) that ended in an error, with no verdict');
+    expect(gated.summary['errors']).toEqual([
+      { status: 'RuntimeError', mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', reason: 'the worker exited\nwith code 1' },
+      { status: 'CompileError', mutant: 'src/a.ts:3:18 ArithmeticOperator → 0', reason: null },
+    ]);
+    expect(gated.text).toContain('RuntimeError src/a.ts:2:18 ArithmeticOperator → 0: the worker exited\n');
+    const plain = report(run([{ m: at(2), status: 'RuntimeError' }]));
+    expect(plain.status).toBe(0);
+    expect(plain.summary['errors']).toHaveLength(1);
   });
 
   it('passes a scope that holds no mutant', () => {
