@@ -18,6 +18,18 @@ copies a module names the spec-core commit in its own changelog.
   spec-brief's own `apart` (its `scope.ts`) moves here (ADR-0003, amended
   2026-12-06).
 
+- **`createClientRequester` in `jsonrpc`: a server can send its client a
+  request**, such as `roots/list`, and wait for the answer. It reads every
+  incoming message first (`observe`), taking the answers to its own requests,
+  whose ids are strings under a prefix the tool chooses, and noting the
+  capabilities the client declares in `initialize` or a request's `_meta`
+  (`declares`). `request` resolves to the result, or `null` for an error, a
+  result that is no object, a write that fails, or no answer within
+  `limitMs`; it never rejects. The timer is the caller's (ADR-0002, amended
+  2026-12-06). spec-harness's own `rootsClient` is the same thing for
+  `roots/list`; spec-guard's MCP server can now read the client's roots.
+  Nothing a server already did changes.
+
 - **ADR-0005: a status section is read as a history, and a value as it is
   written.** A later entry that retires a document wins, a list alone is
   read to its end, a list marker and struck text that open a value are not
