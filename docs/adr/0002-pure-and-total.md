@@ -29,6 +29,13 @@ Two properties are therefore not preferences.
    a character assigned after the older one's Unicode version, which it
    cannot name. Segmenting here instead would copy a second Unicode table
    into every tool to settle characters no document the family reads holds.
+   *Amended 2026-12-06*: **a request to the client waits on a timer it is
+   given.** `createClientRequester` sends a request of the server's own, such
+   as `roots/list`, and answers `null` when no answer comes within its limit.
+   The limit is the clock, so the caller passes `setTimeout` and
+   `clearTimeout` in as `timer`, as it passes `serveLines` its byte source and
+   its writer, and the module still reads no clock. A test passes a timer it
+   fires by hand.
 2. **Total, and bounded by its input.** No function takes longer than a
    stated function of the size of what it reads, whatever that input says:
    - No user-supplied string is compiled to a `RegExp`
