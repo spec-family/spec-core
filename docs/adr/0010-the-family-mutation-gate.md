@@ -88,8 +88,12 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   the Stryker configuration of its merge base, so one that widens an exclusion loses planned
   mutants in its shards and fails the exactly-once check. The configuration may hold no
   exclusion at all (`excludedMutations`, `ignorers`, `ignoreStatic`), no incremental file and no
-  `break`, and must use `perTest` coverage; CODEOWNERS covers it, `.github/` and the vendored
-  scripts.
+  `break`, and must use `perTest` coverage.
+- The gate runs from the pull request's own checkout, so a pull request could weaken it by
+  editing the configuration, a workflow or the vendored scripts. No repository has a CODEOWNERS
+  file to hold those to a second reader: the merge base's configuration lists the mutants, each
+  tool's vendor test holds every vendored script to its hash, and the maintainer reads a change
+  to `.github/` or to `stryker.config.mjs` as one to the gate.
 - A pull request's changed lines are read path by path: git names the changed paths whole
   (`--name-only -z`), and each path's own diff is read by its hunks' headers alone, each hunk's
   lines passed over by the count its header gives, so no line of a file is read as a header.
