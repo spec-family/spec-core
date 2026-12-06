@@ -139,6 +139,14 @@
   },
   {
    "file": "src/markdown/inline.ts",
+   "mutator": "AssignmentOperator",
+   "original": "at += 1",
+   "replacement": "at -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
    "mutator": "BlockStatement",
    "original": "{ let end = at; while (source.charCodeAt(end) === SPACE || source.charCodeAt(end) === TAB) end += 1; return end; }",
    "replacement": "{}",
@@ -518,6 +526,14 @@
    "mutator": "UnaryOperator",
    "original": "-1",
    "replacement": "+1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
    "kind": "unexplained",
    "count": 2
   },
@@ -535,7 +551,7 @@
    "original": "at += 1",
    "replacement": "at -= 1",
    "kind": "clock",
-   "count": 2
+   "count": 3
   },
   {
    "file": "src/markdown/links.ts",
@@ -543,6 +559,30 @@
    "original": "at += 1",
    "replacement": "at -= 1",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "AssignmentOperator",
+   "original": "x += 1",
+   "replacement": "x -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "BlockStatement",
+   "original": "{ at += 1; }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "BlockStatement",
+   "original": "{ if (inside !== null && Math.min(at, inside.end) === inside.end) { at = inside.resume; inside = null; continue; } const ch = structure.charCodeAt(at); if (ch === BACKSLASH) { at += 2; continue; } if (ch !== OPEN_BRACKET) { at += 1; continue; } const line = lineAt(at); const image = brackets.images.has(at); const start = image ? at - 1 : at; const link = wiki(at, start, image, line) ?? bracket(at, start, image, line); if (inside !== null) { // An image that closes inside the text; its own text is alt text, and // holds nothing a reader follows. if (link !== null && link.image && link.form !== 'wiki' && link.end <= inside.end) { out.push(link); at = link.end; } else { at += 1; } } else if (link === null) { at += 1; } else { out.push(link); if (!link.image && link.form !== 'wiki') { inside = { end: pairs.get(at)!, resume: link.end }; // Into the text. A step back instead reads the character before // the `[`, which opens nothing there - it opened no link before // this one, or it is escaped - and comes back here. at += 1; } else { at = link.end; } } }",
+   "replacement": "{}",
+   "kind": "clock",
    "count": 1
   },
   {
@@ -707,25 +747,33 @@
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "AssignmentOperator",
-   "original": "at += 1",
-   "replacement": "at -= 1",
-   "kind": "clock",
-   "count": 2
+   "mutator": "ArithmeticOperator",
+   "original": "i + 1",
+   "replacement": "i - 1",
+   "kind": "crash",
+   "count": 1
   },
   {
    "file": "src/markdown/scan.ts",
    "mutator": "AssignmentOperator",
-   "original": "i += 1",
-   "replacement": "i -= 1",
+   "original": "at += 1",
+   "replacement": "at -= 1",
    "kind": "clock",
    "count": 1
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "ConditionalExpression",
-   "original": "!closable",
-   "replacement": "false",
+   "mutator": "AssignmentOperator",
+   "original": "run += 1",
+   "replacement": "run -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "BlockStatement",
+   "original": "{ at += 1; }",
+   "replacement": "{}",
    "kind": "clock",
    "count": 1
   },
@@ -735,14 +783,6 @@
    "original": "at < stop",
    "replacement": "true",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "ConditionalExpression",
-   "original": "at < stop && text.charCodeAt(at) === BACKTICK",
-   "replacement": "false",
-   "kind": "clock",
    "count": 1
   },
   {
@@ -796,14 +836,6 @@
   {
    "file": "src/markdown/scan.ts",
    "mutator": "EqualityOperator",
-   "original": "at < stop",
-   "replacement": "at >= stop",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "EqualityOperator",
    "original": "at >= 0",
    "replacement": "at > 0",
    "kind": "unexplained",
@@ -815,14 +847,6 @@
    "original": "from < seen.end",
    "replacement": "from <= seen.end",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "EqualityOperator",
-   "original": "i < frontLines",
-   "replacement": "i <= frontLines",
-   "kind": "crash",
    "count": 1
   },
   {
@@ -843,34 +867,18 @@
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "EqualityOperator",
-   "original": "text.charCodeAt(at) === BACKTICK",
-   "replacement": "text.charCodeAt(at) !== BACKTICK",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "ObjectLiteral",
-   "original": "{ kind, raw: text.slice(start, end), start, end, bodyStart, closeLine: line }",
-   "replacement": "{}",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "StringLiteral",
-   "original": "'`'",
-   "replacement": "\"\"",
-   "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
    "mutator": "UnaryOperator",
    "original": "-1",
    "replacement": "+1",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "BlockStatement",
+   "original": "{ const at = opening(content); let level = 0; while (content.charCodeAt(at + level) === HASH) level += 1; // Seven are text. None is 0 whatever follows, which is what this returns. if (level > 6) return 0; const next = at + level; if (next === content.length) return level; const ch = content.charCodeAt(next); return ch === SPACE || ch === TAB ? level : 0; }",
+   "replacement": "{}",
+   "kind": "clock",
    "count": 1
   },
   {
@@ -894,6 +902,30 @@
    "mutator": "EqualityOperator",
    "original": "content.charCodeAt(i) === SPACE",
    "replacement": "content.charCodeAt(i) !== SPACE",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "EqualityOperator",
+   "original": "content.charCodeAt(i) === TAB",
+   "replacement": "content.charCodeAt(i) !== TAB",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "EqualityOperator",
+   "original": "mark !== '='",
+   "replacement": "mark === '='",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "StringLiteral",
+   "original": "'='",
+   "replacement": "\"\"",
    "kind": "clock",
    "count": 1
   },
@@ -1055,6 +1087,14 @@
    "original": "parts.length === 0",
    "replacement": "false",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ConditionalExpression",
+   "original": "seen.has(id)",
+   "replacement": "false",
+   "kind": "clock",
    "count": 1
   },
   {
@@ -1247,6 +1287,14 @@
    "original": "i + 1",
    "replacement": "i - 1",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "AssignmentOperator",
+   "original": "i += 1",
+   "replacement": "i -= 1",
+   "kind": "clock",
    "count": 1
   },
   {
@@ -1995,6 +2043,14 @@
   },
   {
    "file": "src/text/lines.ts",
+   "mutator": "BlockStatement",
+   "original": "{ const index = clamp(line); const start = starts[index - 1]!; let end = index === lineCount ? text.length : (starts[index] as number); // At most two terminator characters. With the table `lineStarts` builds // neither step reaches past the line's own start: a line holds no // character, terminator included, only in the empty text, and one that // holds only `\\n` follows a `\\n`, since a `\\r` before it would have made // one `\\r\\n` with it. The `max` keeps the promise without leaning on // that, and a test before each step would never decide. if (text.charCodeAt(end - 1) === LF) end -= 1; if (text.charCodeAt(end - 1) === CR) end -= 1; return Math.max(start, end); }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
    "mutator": "ConditionalExpression",
    "original": "i > 0",
    "replacement": "true",
@@ -2013,6 +2069,14 @@
    "file": "src/text/lines.ts",
    "mutator": "EqualityOperator",
    "original": "high - low > 1",
+   "replacement": "high - low <= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "high - low > 1",
    "replacement": "high - low >= 1",
    "kind": "clock",
    "count": 1
@@ -2023,6 +2087,14 @@
    "original": "i > 0",
    "replacement": "i >= 0",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "lf !== -1",
+   "replacement": "lf === -1",
+   "kind": "clock",
    "count": 1
   }
  ]
