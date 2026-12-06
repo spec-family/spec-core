@@ -372,7 +372,7 @@ than repeating it, so that a release cannot leave a copy behind.
 
 | Repository | The score | The sweeps of main |
 | --- | --- | --- |
-| spec-core | [ADR-0007, *Record*](adr/0007-verification.md#record): spec-core is published nowhere, and its README gives none | [CI](https://github.com/spec-family/spec-core/actions/workflows/ci.yml?query=branch%3Amain), the `mutation` job, on every push |
+| spec-core | [ADR-0007, *Record*](adr/0007-verification.md#record): spec-core is published nowhere, and its README gives none | [mutation (full)](https://github.com/spec-family/spec-core/actions/workflows/mutation-full.yml?query=branch%3Amain), the `full` job, every Monday; a pull request runs the mutants of its own lines, in [CI](https://github.com/spec-family/spec-core/actions/workflows/ci.yml) |
 | spec-brief | [README, *Design*](https://github.com/spec-family/spec-brief/blob/main/README.md#design) | [Mutation](https://github.com/spec-family/spec-brief/actions/workflows/mutation.yml?query=branch%3Amain), the `full` job, on every push |
 | spec-graph | [README, *Design*](https://github.com/spec-family/spec-graph/blob/main/README.md#design) | [Mutation](https://github.com/spec-family/spec-graph/actions/workflows/mutation.yml?query=branch%3Amain), the `mutation score` job, on every push |
 | spec-guard | [README, *spec-guard checks itself*](https://github.com/spec-family/spec-guard/blob/main/README.md#spec-guard-checks-itself) | [Mutation](https://github.com/spec-family/spec-guard/actions/workflows/mutation.yml?query=branch%3Amain), the `mutation score (full)` job, on every push |

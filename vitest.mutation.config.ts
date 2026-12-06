@@ -21,7 +21,7 @@ import { BaseSequencer, type Reporter, type TestModule, type TestSpecification }
  * and the reporters in the one process that drives the worker, so the record
  * lives in that process's memory.
  *
- * And the workers of one sweep share it, as they shared vitest 4's cache: a
+ * And the workers of one run share it, as they shared vitest 4's cache: a
  * worker reads the file `recordFile` names once, when it loads this file, and
  * writes its record there whole after each run. Vitest 4 read its cache file
  * when a process started, and every worker rewrote it after each run, so a
@@ -39,15 +39,15 @@ import { BaseSequencer, type Reporter, type TestModule, type TestSpecification }
  */
 const failedLast = new Map<string, boolean>();
 
-/** The file the workers of a sweep share the record through, in the folder each runs in. */
+/** The file the workers of a run share the record through, in the folder each runs in. */
 export const RECORD_FILE = '.vitest-order-record.json';
 
 /**
  * Where a process keeps the record beside its memory: in the folder it runs
  * in where it is one of Stryker's workers, and nowhere otherwise. Stryker
  * names each worker in its environment (`STRYKER_MUTATOR_WORKER`) and runs
- * it in the sweep's sandbox, where its vitest runner writes its own setup
- * file too. So the file is one sweep's, whose workers name the test files by
+ * it in the run's sandbox, where its vitest runner writes its own setup
+ * file too. So the file is one run's, whose workers name the test files by
  * the same paths, and it goes with the sandbox. A process that is not a
  * worker, `npm test` or a test that loads this file, reads and writes none.
  */
@@ -58,7 +58,7 @@ export function recordFile(env: Readonly<Record<string, string | undefined>>, cw
 /**
  * The record a file holds: its entries whose verdict is `true` or `false`,
  * and none from a file that is missing, unreadable or not an object. A
- * worker that finds nothing begins as the first workers of a sweep do.
+ * worker that finds nothing begins as the first workers of a run do.
  */
 export function readRecord(file: string): Map<string, boolean> {
   try {
@@ -155,25 +155,37 @@ export class QuickestFirst extends BaseSequencer {
 }
 
 /**
- * The suite as Stryker runs it: the one vitest.config.ts runs, less two
+ * The suite as Stryker runs it: the one vitest.config.ts runs, less three
  * files, without v8 coverage, which Stryker replaces with its own per test,
- * in the order above and with its reporters named.
+ * in the order above, with its reporters named and with a bound on a test
+ * under Stryker's clock.
  *
- * mutation-shards.test.ts tests the CI script that splits the sweep and
- * merges it back, and the order above. It reaches nothing under src/, so it
- * cannot kill a mutant, and every static mutant runs the whole suite.
- * mutation-unmeasured.test.ts tests the count of what a sweep does not read.
- * It runs nothing under src/ either: it reads the sources as text, which in
- * Stryker's sandbox carry every mutant at once, and loads Stryker's
- * instrumenter, which every static mutant that survives would wait for. A
- * test holds the rest of this file to vitest.config.ts.
+ * mutation-order.test.ts tests the order above. It reaches nothing under
+ * src/, so it cannot kill a mutant, and every static mutant runs the whole
+ * suite. mutation-gate.test.ts tests the family's gate (scripts/mutation/)
+ * and asks Stryker's instrumenter which sources it makes a mutant of.
+ * mutation-unmeasured.test.ts tests the count of what a mutation run does
+ * not read. Neither runs anything under src/: they read the sources as
+ * text, which in Stryker's sandbox carry every mutant at once, and load
+ * Stryker's instrumenter, which every static mutant that survives would wait
+ * for. tests/mutation-order.test.ts holds the rest of this file to
+ * vitest.config.ts.
  */
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
-    exclude: ['tests/mutation-gate.test.ts', 'tests/mutation-shards.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**'],
+    exclude: ['tests/mutation-gate.test.ts', 'tests/mutation-order.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**'],
     environment: 'node',
-    testTimeout: 60_000,
+    // Under Stryker's clock (`timeoutMS` in stryker.config.mjs, 40 seconds
+    // over one and a half times the covering tests' own time), so that a
+    // mutant that leaves a promise of src/jsonrpc unsettled fails the test
+    // that waits on it, a kill, before the clock calls it a Timeout, which
+    // the gate fails (ADR-0010). And over the slowest test of the dry run,
+    // where every file of the scope is instrumented at once: the whole suite
+    // took 69 to 90 seconds so (ADR-0007), and a test past its bound there
+    // stops Stryker before its first mutant. `npm test` keeps its minute.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     sequence: { sequencer: QuickestFirst },
     // Named, so that vitest adds none of its own. A suite that names none
     // gets vitest's github-actions reporter beside the default one on a

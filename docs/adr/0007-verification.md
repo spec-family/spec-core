@@ -83,6 +83,18 @@ it once, when it starts, and writes its own whole after each run, so a
 worker Stryker starts in place of one that timed out begins with what the
 last writer held, where it had begun with nothing. The record below has the
 measurements.
+*Amended 2026-12-06*: the sweep, its shards, their merge and the `break` are
+gone. spec-core runs the family's mutation gate on itself
+([ADR-0010](0010-the-family-mutation-gate.md), 2026-12-06): on a pull request
+the mutants of the lines it changes, none of them undetected and
+unexplained, and every mutant weekly against `mutation-baseline.json`. The
+score is reported and is no gate. The checks against something outside the
+code stand, and so do the order of a mutant's test files and its record,
+the count of what stands under an `as`, now read from the weekly run's
+merged report, and the rule for an equivalent mutant, whose first form is
+now ADR-0010's precise comment, one a mutant; a mark stays only for a mutant
+that cannot have a verdict. What the record below says of the sweep is its
+history.
 
 **Thresholds are measurements, never targets.** The first full sweep sets the
 `break` a little under what it measured; it moves up with the measurement and
@@ -91,7 +103,10 @@ by a test that asserts a decision or left with a comment saying why it is
 equivalent. A test that restates the implementation to kill a mutant is worse
 than the survivor. *Amended 2026-09-27*: the `break` is 94, set against the
 first two full sweeps; the record below has the measurements and what was
-done with the survivors the second one found.
+done with the survivors the second one found. *Amended 2026-12-06*: there is
+no `break` (ADR-0010). A pull request fails on its own undetected mutant,
+and the weekly run on one its baseline does not hold; the coverage floors
+stay measurements as before.
 
 **A test for every heuristic's negative case.** A rule that fires has a test
 for the input where it must not.

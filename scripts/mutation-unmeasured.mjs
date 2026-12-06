@@ -1,5 +1,5 @@
 /**
- * What a mutation sweep does not read: every place a mutator would have
+ * What a mutation run does not read: every place a mutator would have
  * applied that stands under a TypeScript `as`.
  *
  * Stryker 10.0.0 mutates nothing under an `as` expression. `shouldSkip` in
@@ -18,15 +18,16 @@
  * had 35 under 33 expressions on 2026-10-12, most of them the arithmetic of an
  * index read, and each was rewritten so that the cast stands on a name, or is
  * no cast (ADR-0007, 2026-10-12). `LEFT` is how many the tree is known to
- * keep, and a count above it fails: the sweep's merge job runs this on the
- * merged report, and `tests/mutation-unmeasured.test.ts` on the tree.
+ * keep, and a count above it fails: the weekly full run's `unmeasured` job
+ * runs this on the merged report (.github/workflows/mutation-full.yml), and
+ * `tests/mutation-unmeasured.test.ts` on the tree.
  *
  *   node scripts/mutation-unmeasured.mjs                  the sources the configuration mutates, as the tree has them
- *   node scripts/mutation-unmeasured.mjs <mutation.json>  the sources a sweep's merged report holds
+ *   node scripts/mutation-unmeasured.mjs <merged.json>    the sources a full run's merged report holds
  *
  * It needs `@babel/parser`, which this package does not depend on: Stryker
  * brings it, and the copy read here is the one Stryker's instrumenter
- * resolves, so a file is parsed as the sweep parsed it. Where that copy is
+ * resolves, so a file is parsed as a mutation run parsed it. Where that copy is
  * not installed nothing is measured, and the run fails saying which package
  * it could not find.
  *
@@ -39,7 +40,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { mutates } from './mutation-shards.mjs';
+import { mutatesWith } from './mutation/lib.mjs';
 
 /**
  * The sites the tree keeps under an `as`, each with a comment at its code
@@ -65,7 +66,7 @@ export async function loadParser(from = import.meta.url) {
       at = createRequire(at).resolve(name);
     } catch {
       throw new UnmeasuredError(
-        `Cannot find ${name.replace('/package.json', '')}, on the way to the parser Stryker reads a source with (${PARSER_PATH.map((step) => step.replace('/package.json', '')).join(', then ')}). Nothing was measured: run npm ci, and if Stryker no longer parses with Babel this script reads sources another way than the sweep does.`,
+        `Cannot find ${name.replace('/package.json', '')}, on the way to the parser Stryker reads a source with (${PARSER_PATH.map((step) => step.replace('/package.json', '')).join(', then ')}). Nothing was measured: run npm ci, and if Stryker no longer parses with Babel this script reads sources another way than a mutation run does.`,
       );
     }
   }
@@ -235,13 +236,14 @@ export function unmeasured(source, parse) {
   return { expressions: found.length, hidden };
 }
 
-/** The sources the configuration mutates, as the tree has them, by path. */
-export function treeSources(patterns, root = '.') {
+/** The sources the configuration mutates, as the tree has them, by path, read as the family's plan reads `mutate`. */
+export async function treeSources(patterns, root = '.') {
+  const mutates = await mutatesWith(patterns, root);
   const sources = {};
   for (const entry of readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const file = path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/');
-    if (mutates(patterns, file)) sources[file] = readFileSync(path.join(root, file), 'utf8');
+    if (mutates(file)) sources[file] = readFileSync(path.join(root, file), 'utf8');
   }
   return Object.fromEntries(Object.keys(sources).sort().map((file) => [file, sources[file]]));
 }
@@ -289,7 +291,7 @@ export function verdict(measured, left = LEFT, report = undefined) {
   const passed = measured.sites <= left;
   const message = passed
     ? `${measured.sites} under an \`as\`, and ${left} recorded as left.`
-    : `${measured.sites} under an \`as\`, and ${left} recorded as left: the sweep does not mutate the ${measured.sites - left} more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (ADR-0007, 2026-10-12).`;
+    : `${measured.sites} under an \`as\`, and ${left} recorded as left: a mutation run does not mutate the ${measured.sites - left} more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (ADR-0007, 2026-10-12).`;
   return { passed, lines, message };
 }
 
@@ -301,7 +303,7 @@ export function verdict(measured, left = LEFT, report = undefined) {
 export async function main(argv, io = {}) {
   const { read = (file) => readFileSync(file, 'utf8'), append = appendFileSync } = io;
   if (argv.length > 1 || argv[0]?.startsWith('-')) {
-    console.error('usage: node scripts/mutation-unmeasured.mjs [the merged report of a sweep, reports/mutation/mutation.json]');
+    console.error('usage: node scripts/mutation-unmeasured.mjs [the merged report of a full run, merged.json]');
     return 2;
   }
   let result;
@@ -309,7 +311,7 @@ export async function main(argv, io = {}) {
     const parse = await loadParser();
     if (argv[0] === undefined) {
       const { default: config } = await import(pathToFileURL(path.resolve('stryker.config.mjs')).href);
-      result = verdict(measure(treeSources(config.mutate), parse));
+      result = verdict(measure(await treeSources(config.mutate), parse));
     } else {
       const report = JSON.parse(read(argv[0]));
       const sources = Object.fromEntries(Object.entries(report.files).map(([file, entry]) => [file, entry.source]));
@@ -324,7 +326,7 @@ export async function main(argv, io = {}) {
   if (result.passed) console.log(result.message);
   else console.error(`${process.env.GITHUB_ACTIONS === 'true' ? '::error::' : ''}${result.message}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
-    append(process.env.GITHUB_STEP_SUMMARY, `What the sweep does not read: ${result.message}\n\n`);
+    append(process.env.GITHUB_STEP_SUMMARY, `What the mutation run does not read: ${result.message}\n\n`);
   }
   return result.passed ? 0 : 1;
 }

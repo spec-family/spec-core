@@ -127,6 +127,46 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **spec-core runs the family's mutation gate on itself.** A pull request
+  runs the mutants of the lines it changes, through `mutation.yml` and
+  `scripts/mutation/` as the pull request has them, and fails on one
+  undetected and unexplained; every mutant runs weekly, Monday 02:00 UTC,
+  and by hand, against `mutation-baseline.json`, which starts empty. The
+  sweep of every mutant on every pull request and push to main, its six
+  shards, their merge, the timeline that balanced them and the `break`
+  of 94.5 are gone; the score is reported, never a gate. Stryker's clock
+  gives a mutant 40 seconds where it gave 5, and the mutation suite bounds
+  a test at 30 seconds under it, where it allowed a minute, so a promise a
+  mutant leaves unsettled is a kill. `links.ts` records its two equivalent
+  mutants with one precise comment each, where one disable left out both;
+  it behaves as before, and a tool's copy reads as changed until its next
+  re-vendor. A precise comment over an operand now names the operand's
+  mutants, whose replacement Stryker prints after the operand's own
+  comments; a re-vendor of `mutation` brings that (ADR-0007 and ADR-0010,
+  amended 2026-12-06). Development only: no module a tool ships behaves
+  differently.
+
+- **The mutation gate's full run may hold a worker's crash, and its
+  baseline records each entry's kind (schemaVersion 2).** A mutant whose
+  test runner died under it twice, in one of the three ways Stryker 10.1.1
+  writes it (a child process that exited with a code over 0 or by a
+  signal, vitest 5.1.0's worker exit, or a heap out of memory), passes a
+  full run where the baseline has a `crash` or `clock` entry of its key,
+  and is recorded as kind `crash`; one that no such entry holds is new and
+  fails. A crash never stands for a survivor's entry, nor a survivor for a
+  crash's. Every other error still fails, an exit with code 0 among them,
+  and the pull request's gate fails every error as before. The summary says
+  how many crashes the baseline held and lists each; a pull request's
+  lists them as read against no baseline. A baseline of schemaVersion 1
+  still reads, its entries never holding a crash; the next
+  `baseline.next.json` a tool commits has kinds. A replacement is keyed
+  less the comments Stryker prints before it, in a run and in a baseline
+  file alike, so an entry written with them still holds its mutant. The
+  directive check reads a JavaScript file with the head configuration's
+  `mutator.plugins`, as Stryker does. A re-vendor of `mutation` brings all
+  of it (ADR-0010, amended 2026-12-06). Development only: no module a tool
+  ships changes.
+
 - **`lineStarts` in `text` finds line ends with `indexOf`**, the engine's
   own scan, instead of a loop over every UTF-16 unit, which took two to
   three times as long on a large file. spec-guard's whole-engine bench was

@@ -1,43 +1,56 @@
 /**
  * The family's mutation gate (scripts/mutation/, docs/adr/0010-the-family-mutation-gate.md): what
- * its comments, its configuration check, its scope, its shards, its two kinds of Timeout, its
- * baseline and its merged report say, and how the report exits. Stryker's instrumenter is called
- * as a library here, on files written for the test; no mutant is run.
+ * its comments, its configuration check, its scope, its shards, its two kinds of Timeout, the
+ * worker crashes it reads, its baseline and its merged report say, how the report exits, and
+ * spec-core's own run of it.
+ * Stryker's instrumenter is called as a library here, on files written for the test, and Stryker's
+ * own files are read for the templates of a crash's reason; no mutant is run.
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  V1_KIND,
+  WORKER_CRASH_REASONS,
+  type WorkerCrash,
   baselineFile,
   baselineKey,
+  baselineKind,
   compareBaseline,
   configProblems,
   countProblems,
   dealPieces,
   directiveProblems,
+  entryKey,
   equivalentDirectives,
   hunkLines,
   inDiff,
   instrument,
+  isWorkerCrash,
   matchEquivalent,
+  mutatedFiles,
   mutatesWith,
   mergeTests,
   mutantKey,
   parseEquivalentComment,
   pieces,
+  printedCode,
   readBaseline,
   share,
   shardIgnorer,
   shareRanges,
+  storedCode,
   tally,
   timeoutKind,
   undetected,
+  workerCrash,
   type Location,
   type Mutant,
   type ShardReport,
@@ -46,6 +59,114 @@ import { planReporter } from '../scripts/mutation/plugins.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPORT = join(ROOT, 'scripts', 'mutation', 'report.mjs');
+
+/** The installed @stryker-mutator/core, its version, and one of its own files. */
+const STRYKER = dirname(createRequire(import.meta.url).resolve('@stryker-mutator/core/package.json'));
+const versionAt = (packageJson: string): string => (JSON.parse(readFileSync(packageJson, 'utf8')) as { version: string }).version;
+const strykerFile = (name: string): string => readFileSync(join(STRYKER, 'dist', 'src', name), 'utf8');
+
+interface Crash {
+  pid: number;
+  code: number | null;
+  signal: string | null;
+  output: string;
+}
+
+/**
+ * The reason Stryker gives a mutant whose worker crashed twice, made as Stryker makes it: its retry's
+ * `ERROR_MESSAGE` before the last error, and that error a ChildProcessCrashedError whose message is
+ * filled in from its template literal, each read from the installed dist, and written by Stryker's
+ * own errorToString. A template that changes its words or its placeholders fails here.
+ */
+async function crashReasons(): Promise<(crash: Crash) => string> {
+  const prefix = /^const ERROR_MESSAGE = '([^'\\]*)';$/m.exec(strykerFile('test-runner/retry-rejected-decorator.js'))?.[1];
+  if (prefix === undefined) throw new Error("Stryker's retry holds no ERROR_MESSAGE where this test reads it");
+  const template = /new ChildProcessCrashedError\(this\.worker\.pid, `([^`]*)`, code, signal\)/.exec(strykerFile('child-proxy/child-process-proxy.js'))?.[1];
+  if (template === undefined) throw new Error("Stryker's child process proxy makes no ChildProcessCrashedError where this test reads it");
+  const placeholders = JSON.stringify([...template.matchAll(/\$\{([^}]*)\}/g)].map((m) => m[1]));
+  if (placeholders !== JSON.stringify(['this.worker.pid', 'code', "signal || 'without signal'", 'stdoutAndStderr()'])) throw new Error(`Stryker's crash template has other placeholders: ${placeholders}`);
+  const from = createRequire(join(STRYKER, 'package.json'));
+  const { errorToString } = (await import(pathToFileURL(from.resolve('@stryker-mutator/util')).href)) as { errorToString(error: unknown): string };
+  const { ChildProcessCrashedError } = (await import(pathToFileURL(join(STRYKER, 'dist', 'src', 'child-proxy', 'child-process-crashed-error.js')).href)) as {
+    ChildProcessCrashedError: new (pid: number, message: string, code: number | null, signal: string | null) => Error;
+  };
+  return ({ pid, code, signal, output }) => {
+    const values: Record<string, string> = { 'this.worker.pid': String(pid), code: String(code), "signal || 'without signal'": signal || 'without signal', 'stdoutAndStderr()': output };
+    const message = template.replace(/\$\{([^}]*)\}/g, (_, expression: string) => values[expression]!);
+    return `${prefix}${errorToString(new ChildProcessCrashedError(pid, message, code, signal))}`;
+  };
+}
+const crashReason = await crashReasons();
+/** A worker the system killed, as for memory: exit code null and a signal. */
+const KILLED = crashReason({ pid: 4242, code: null, signal: 'SIGKILL', output: 'Last part of stdout and stderr was:\n\t<--- Last few GCs --->' });
+
+/** The installed vitest, whose worker's exit is the crash the vitest runner meets. */
+const VITEST = dirname(createRequire(import.meta.url).resolve('vitest/package.json'));
+
+/**
+ * Vitest's error for a worker that exited under it, made as vitest makes it: the function that
+ * makes it, read out of the installed dist and run on a runner of the given state and test files,
+ * and the states vitest's runner has. A dist that holds neither where this reads it fails here.
+ */
+function vitestExits(): { states: string[]; exit(code: number | null, signal: string | null, state: string, files: string[]): Error } {
+  const chunks = join(VITEST, 'dist', 'chunks');
+  const start = 'emitUnexpectedExit = (code, signal) => {';
+  const holding = readdirSync(chunks)
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => readFileSync(join(chunks, name), 'utf8'))
+    .filter((text) => text.includes(start));
+  if (holding.length !== 1) throw new Error(`vitest's dist holds emitUnexpectedExit in ${holding.length} chunks, where this test reads it in one`);
+  const text = holding[0]!;
+  const from = text.indexOf(start) + 'emitUnexpectedExit = '.length;
+  const to = text.indexOf('\n\t};', from);
+  const source = text.slice(from, to + '\n\t}'.length);
+  if (to === -1 || !source.includes('`Worker exited unexpectedly ${errorDetails}during ${this._state} state${testFileDetails}`')) {
+    throw new Error("vitest's emitUnexpectedExit makes no \"Worker exited unexpectedly\" error where this test reads it");
+  }
+  const block = /var RunnerState = [^\n]*\n((?:\tRunnerState\["[A-Z_]+"\] = "[a-z_]+";\n)+)/.exec(text)?.[1];
+  if (block === undefined) throw new Error("vitest's dist holds no RunnerState where this test reads it");
+  const RunnerState = Object.fromEntries([...block.matchAll(/\["([A-Z_]+)"\] = "([a-z_]+)"/g)].map((m) => [m[1]!, m[2]!]));
+  const make = new Function('RunnerState', `return (${source});`) as (this: unknown, states: Record<string, string>) => (code: number | null, signal: string | null) => void;
+  return {
+    states: Object.values(RunnerState),
+    exit(code, signal, state, files) {
+      let error: Error | undefined;
+      const runner = { _state: state, _lastTestFiles: files, _eventEmitter: { emit: (_event: string, raised: Error) => void (error = raised) } };
+      make.call(runner, RunnerState)(code, signal);
+      if (error === undefined) throw new Error("vitest's emitUnexpectedExit raised no error");
+      return error;
+    },
+  };
+}
+const vitestExit = vitestExits();
+
+/**
+ * The two other ways Stryker writes a test runner's death after its retry's words, each made as
+ * Stryker makes it from the installed dist:
+ * - a run that rejects in Stryker's child, which the child sends as its errorToString and the
+ *   parent raises inside a StrykerError (child-process-proxy-worker.js, child-process-proxy.js);
+ * - an OutOfMemoryError, raised where the child's output says the heap ran out
+ *   (out-of-memory-error.js), whose message Stryker sets to `Process ` alone.
+ */
+async function otherCrashReasons(): Promise<{ rejected(error: Error): string; outOfMemory(pid: number, code: number | null): string }> {
+  const prefix = /^const ERROR_MESSAGE = '([^'\\]*)';$/m.exec(strykerFile('test-runner/retry-rejected-decorator.js'))?.[1];
+  if (prefix === undefined) throw new Error("Stryker's retry holds no ERROR_MESSAGE where this test reads it");
+  if (!strykerFile('child-proxy/child-process-proxy-worker.js').includes('error: errorToString(err),')) throw new Error("Stryker's child sends a rejection otherwise than this test reads it");
+  if (!strykerFile('child-proxy/child-process-proxy.js').includes('.reject(new StrykerError(message.error));')) throw new Error("Stryker's parent raises a rejection otherwise than this test reads it");
+  const proxy = strykerFile('child-proxy/child-process-proxy.js');
+  if (!proxy.includes("output.includes('JavaScript heap out of memory')") || !proxy.includes('new OutOfMemoryError(this.worker.pid, code)')) throw new Error("Stryker's parent tells a child out of memory otherwise than this test reads it");
+  if (/this\.message = '([^']*)';/.exec(strykerFile('child-proxy/out-of-memory-error.js'))?.[1] !== 'Process ') throw new Error("Stryker's OutOfMemoryError has another message than this test reads");
+  const from = createRequire(join(STRYKER, 'package.json'));
+  const util = (await import(pathToFileURL(from.resolve('@stryker-mutator/util')).href)) as { errorToString(error: unknown): string; StrykerError: new (message: string) => Error };
+  const { OutOfMemoryError } = (await import(pathToFileURL(join(STRYKER, 'dist', 'src', 'child-proxy', 'out-of-memory-error.js')).href)) as {
+    OutOfMemoryError: new (pid: number, code: number | null) => Error;
+  };
+  return {
+    rejected: (error) => `${prefix}${util.errorToString(new util.StrykerError(util.errorToString(error)))}`,
+    outOfMemory: (pid, code) => `${prefix}${util.errorToString(new OutOfMemoryError(pid, code))}`,
+  };
+}
+const otherCrash = await otherCrashReasons();
 
 const made: string[] = [];
 afterEach(() => {
@@ -114,6 +235,34 @@ describe('a precise equivalence comment', () => {
     expect([...named.keys()].map((k) => k.split(' ').slice(1).join(' '))).toEqual(['EqualityOperator "a < b"']);
     expect(unmatched.map((d) => d.line)).toEqual([5]);
   });
+
+  it('names a mutant of the expression the comments lead, which Stryker prints with them before its replacement', async () => {
+    const root = tree({
+      'src/a.ts': [
+        'export function f(a: boolean, b: boolean, c: boolean): boolean {',
+        '  return (',
+        '    a &&',
+        '    // mutation-equivalent next-line ConditionalExpression `b && c` -> `true`: r',
+        '    // mutation-equivalent next-line LogicalOperator `b && c` -> `b || c`: r',
+        '    (b && c)',
+        '  );',
+        '}',
+        '',
+      ].join('\n'),
+    });
+    const all = await instrument(root, {}, new Map([['src/a.ts', true]]));
+    const or = all.find((m) => m.sl === 6 && m.mutator === 'LogicalOperator')!;
+    expect(or.replacement).toMatch(/^\/\/ mutation-equivalent next-line ConditionalExpression [^\n]*\n\/\/ [^\n]*\nb \|\| c$/);
+    expect(printedCode(or.replacement)).toBe('b || c');
+    const { directives } = equivalentDirectives(root, ['src/a.ts']);
+    const { named, unmatched } = matchEquivalent(root, all, directives);
+    expect([...named.values()].map((d) => d.mutator).sort()).toEqual(['ConditionalExpression', 'LogicalOperator']);
+    expect(unmatched).toEqual([]);
+    // Only what is printed first goes: a comment after code is code's, a comment never closed
+    // stays, and so do the parentheses Babel prints around a node it leads with a block comment,
+    // whose comment then names no mutant and fails the plan.
+    expect([printedCode('a // b'), printedCode('/* open'), printedCode('  // x\n  /* y */ z'), printedCode('(/* y */\nb || c)')]).toEqual(['a // b', '/* open', 'z', '(/* y */\nb || c)']);
+  });
 });
 
 describe('the comments the plan reads', () => {
@@ -146,31 +295,194 @@ describe('the comments the plan reads', () => {
     ]);
   });
   it("read a directive where Stryker's own instrumenter honours one, and pass what it reads as none", async () => {
-    // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more.
+    // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more. Beside each,
+    // what the plan says of it, and the mutants Stryker's own instrumenter leaves out under it, by
+    // line and mutator: each spelling the plan refuses is one Stryker honours.
     const code = ['export const a = 1 + 1 - 1;', "export const b = 'x';", ''];
-    const cases: Array<[string, string[], boolean]> = [
-      ['a block comment split over two lines', ['/*', 'Stryker disable all */'], true],
-      ['a JSDoc comment', ['/** Stryker disable all */'], false],
-      ['a restore', ['// Stryker restore all'], true],
-      ['a block comment on one line', ['/* Stryker disable next-line ArithmeticOperator: in a block */'], true],
-      ['a directive after code', ["export const z = 'z'; // Stryker disable all"], true],
-      ['prose', ['// a note: Stryker disable all, as said'], false],
-      ['the rule', ['// Stryker disable next-line ArithmeticOperator: the sum is never read'], false],
+    const cases: Array<{ name: string; spelling: string[]; refused: string[]; ignored: string[] }> = [
+      {
+        name: 'a block comment split over two lines',
+        spelling: ['/*', 'Stryker disable all */'],
+        refused: ['src/a.ts:1: /* Stryker disable all */'],
+        ignored: ['3 ArithmeticOperator', '3 ArithmeticOperator', '4 StringLiteral'],
+      },
+      { name: 'a JSDoc comment', spelling: ['/** Stryker disable all */'], refused: [], ignored: [] },
+      {
+        // The restore is honoured: `z` stays left out and `a` and `b` are mutated again, where a
+        // restore Stryker read as none would leave every mutant below the disable out.
+        name: 'a restore',
+        spelling: ['// Stryker disable all', 'export const z = 2 + 2;', '// Stryker restore all'],
+        refused: ['src/a.ts:1: // Stryker disable all', 'src/a.ts:3: // Stryker restore all'],
+        ignored: ['2 ArithmeticOperator'],
+      },
+      {
+        name: 'a block comment on one line',
+        spelling: ['/* Stryker disable next-line ArithmeticOperator: in a block */'],
+        refused: ['src/a.ts:1: /* Stryker disable next-line ArithmeticOperator: in a block */'],
+        ignored: ['2 ArithmeticOperator', '2 ArithmeticOperator'],
+      },
+      {
+        // Babel leads the next statement with it, so every mutant from `a` on is left out.
+        name: 'a directive after code',
+        spelling: ["export const z = 'z'; // Stryker disable all"],
+        refused: ["src/a.ts:1: export const z = 'z'; // Stryker disable all"],
+        ignored: ['2 ArithmeticOperator', '2 ArithmeticOperator', '3 StringLiteral'],
+      },
+      { name: 'prose', spelling: ['// a note: Stryker disable all, as said'], refused: [], ignored: [] },
+      { name: 'the rule', spelling: ['// Stryker disable next-line ArithmeticOperator: the sum is never read'], refused: [], ignored: ['2 ArithmeticOperator', '2 ArithmeticOperator'] },
     ];
-    for (const [name, spelling, refused] of cases) {
+    for (const { name, spelling, refused, ignored } of cases) {
       const root = tree({ 'src/a.ts': [...spelling, ...code].join('\n') });
-      const problems = await directiveProblems(root, ['src/a.ts']);
-      expect(problems.length > 0, name).toBe(refused);
-      const ignored = (await instrument(root, {}, new Map([['src/a.ts', true]]))).filter((m) => m.status === 'Ignored');
-      // Stryker reads it as a directive exactly where the plan does: a spelling the plan passes
-      // leaves out nothing, or only what the rule allows, the next line's mutants of one mutator.
-      if (!refused) expect(ignored.every((m) => m.sl === spelling.length + 1 && m.mutator === 'ArithmeticOperator'), name).toBe(true);
-      if (name === 'a JSDoc comment' || name === 'prose') expect(ignored, name).toEqual([]);
-      if (name === 'a block comment split over two lines') {
-        expect(ignored.length, name).toBeGreaterThan(2);
-        expect(problems, name).toEqual(['src/a.ts:1: /* Stryker disable all */']);
+      expect(await directiveProblems(root, ['src/a.ts']), name).toEqual(refused);
+      const left = (await instrument(root, {}, new Map([['src/a.ts', true]]))).filter((m) => m.status === 'Ignored');
+      expect(left.map((m) => `${m.sl} ${m.mutator}`), name).toEqual(ignored);
+      if (refused.length > 0) continue;
+      // A spelling the plan passes leaves out nothing, or only what the rule allows: the next
+      // line's mutants of one mutator. The rule's own spelling leaves some out.
+      if (name === 'the rule') expect(left.length, name).toBeGreaterThan(0);
+      expect(left.every((m) => m.sl === spelling.length + 1 && m.mutator === 'ArithmeticOperator'), name).toBe(true);
+    }
+  });
+
+  it("read a JavaScript file with the parser plugins the configuration names, as Stryker's own JavaScript parser does", async () => {
+    const root = tree({ 'src/a.js': ['// Stryker disable next-line ArithmeticOperator: the sum is never read', 'export const a = <b>{1 + 1}</b>;', ''].join('\n') });
+    const files = new Map<string, true>([['src/a.js', true]]);
+    // Stryker's own plugins read JSX.
+    expect(await directiveProblems(root, ['src/a.js'])).toEqual([]);
+    expect((await instrument(root, {}, files)).map((m) => `${m.sl} ${m.mutator} ${m.status}`)).toEqual(['2 ArithmeticOperator Ignored']);
+    // `mutator.plugins` takes their place: without `jsx`, neither Stryker nor the plan reads the file.
+    const unread = "Support for the experimental syntax 'jsx' isn't currently enabled";
+    await expect(instrument(root, { plugins: [] }, files)).rejects.toThrow(unread);
+    await expect(directiveProblems(root, ['src/a.js'], { plugins: [] })).rejects.toThrow(unread);
+    expect(await directiveProblems(root, ['src/a.js'], { plugins: ['jsx'] })).toEqual([]);
+  });
+
+  it('are read with the instrumenter of Stryker 10.1.1, whose directive expression and parsers the plan was checked against', () => {
+    // As the plan resolves it, from scripts/mutation/, and as Stryker's core does. Another version
+    // fails here until the reader is checked against it again (docs/adr/0010-the-family-mutation-gate.md).
+    const fromPlan = createRequire(join(ROOT, 'scripts', 'mutation', 'lib.mjs')).resolve('@stryker-mutator/instrumenter/package.json');
+    const fromStryker = createRequire(join(STRYKER, 'package.json')).resolve('@stryker-mutator/instrumenter/package.json');
+    expect([versionAt(fromPlan), versionAt(fromStryker)]).toEqual(['10.1.1', '10.1.1']);
+  });
+});
+
+describe('a worker that crashed', () => {
+  /** The one entry of the allowlist that holds a reason, or none, as workerCrash and each pattern say. */
+  const expectEntry = (reason: string, entry: WorkerCrash | undefined): void => {
+    expect(workerCrash({ status: 'RuntimeError', reason }), reason).toBe(entry);
+    expect(isWorkerCrash({ status: 'RuntimeError', reason }), reason).toBe(entry !== undefined);
+    expect(baselineKind({ status: 'RuntimeError', reason }), reason).toBe(entry === undefined ? undefined : 'crash');
+    for (const [name, pattern] of Object.entries(WORKER_CRASH_REASONS)) expect(pattern.test(reason), `${name}: ${reason}`).toBe(name === entry);
+  };
+
+  it('is read from Stryker 10.1.1 and vitest 5.1.0, whose templates and whose errorToString make the reasons the patterns hold', () => {
+    // The templates are core's and vitest's, and errorToString util's, as core resolves it; the
+    // vitest runner is the one whose worker crashes. Stryker publishes every package at one version.
+    const from = createRequire(join(STRYKER, 'package.json'));
+    const at = [join(STRYKER, 'package.json'), from.resolve('@stryker-mutator/util/package.json'), createRequire(import.meta.url).resolve('@stryker-mutator/vitest-runner/package.json')];
+    expect(at.map(versionAt)).toEqual(['10.1.1', '10.1.1', '10.1.1']);
+    expect(versionAt(join(VITEST, 'package.json'))).toBe('5.1.0');
+    expect([...vitestExit.states].sort()).toEqual(['idle', 'start_failure', 'started', 'starting', 'stopped', 'stopping']);
+    expect(Object.keys(WORKER_CRASH_REASONS)).toEqual(['child process', 'vitest worker', 'out of memory']);
+  });
+
+  it("is a RuntimeError whose reason is Stryker's for a child process that exited with a code over 0, or with none and a signal", () => {
+    const reasons = [
+      KILLED,
+      crashReason({ pid: 7, code: 1, signal: null, output: 'Stdout and stderr were empty.' }),
+      crashReason({ pid: 31337, code: null, signal: 'SIGSEGV', output: 'Last part of stdout and stderr was:\n\tSegmentation fault\n\t(core dumped)' }),
+      crashReason({ pid: 99, code: null, signal: 'SIGUSR2', output: '' }),
+      crashReason({ pid: 100, code: 134, signal: null, output: 'Last part of stdout and stderr was:\n\tAborted' }),
+      crashReason({ pid: 101, code: 255, signal: null, output: 'Stdout and stderr were empty.' }),
+    ];
+    expect(KILLED).toMatch(/^Test runner crashed\. .* exited unexpectedly with exit code null \(SIGKILL\)\. Last part of stdout/);
+    for (const reason of reasons) expectEntry(reason, 'child process');
+  });
+
+  it("is a RuntimeError whose reason is Stryker's for a run that rejected with vitest's worker exit, with a code over 0 or a signal, in each state, with any test files", () => {
+    const exits: [number | null, string | null][] = [
+      [1, null],
+      [137, null],
+      [null, 'SIGKILL'],
+    ];
+    for (const state of vitestExit.states) {
+      for (const files of [[], ['/work/tests/a.test.ts'], ['/work/tests/a.test.ts', '/work/tests/b.test.ts']]) {
+        for (const [code, signal] of exits) expectEntry(otherCrash.rejected(vitestExit.exit(code, signal, state, files)), 'vitest worker');
       }
     }
+    expect(otherCrash.rejected(vitestExit.exit(1, null, 'started', ['/work/tests/a.test.ts']))).toMatch(
+      /was: Error: Error: Worker exited unexpectedly with exit code 1 during started state while running test file \/work\/tests\/a\.test\.ts\n/,
+    );
+  });
+
+  it("is a RuntimeError whose reason is Stryker's for a child process whose output said its heap ran out", () => {
+    const exits: [number, number | null][] = [
+      [4242, 134],
+      [7, 1],
+      [8, null],
+    ];
+    for (const [pid, code] of exits) expectEntry(otherCrash.outOfMemory(pid, code), 'out of memory');
+  });
+
+  it("holds the crashes the family's runs have met by the child process entry: guard's two and core's of round 27", () => {
+    // As recorded: the child crashed on vitest's unhandled 'error' event of a worker that exited, and
+    // the record cut the output short. Guard's crash at structure.ts:120 is recorded by its shape and
+    // its pid alone.
+    const tokenizer =
+      "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: Child process [pid 50960] exited unexpectedly with exit code 1 (without signal). Last part of stdout and stderr was:\n\tnode:events:505\n\t    throw er; // Unhandled 'error' event\n\t ... Error: Worker exited unexpectedly with exit code 1 during started state while running test file .../tests/tokenizer.test.ts";
+    const structure = tokenizer.replace('[pid 50960]', () => '[pid 68923]');
+    const round27 =
+      "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: Child process [pid 2682] exited unexpectedly with exit code 1 (without signal). Last part of stdout and stderr was:\n\tnode:events:505\n\t    throw er; // Unhandled 'error' event\n\t    ^\n\t\n\tError: Worker exited unexpectedly with exit code 1 during started state while running test file /home/runner/work/spec-core/spec-core/.stryker-tmp/sandbox-WjSqTs/tests/markdown/tables.test.ts\n\t    at Worker.emitUnexpectedExit (file:///home/runner/work/spec-core/spec-core/node_modules/vitest/dist/chunks/index.1TqnEahn.js:5388:33)";
+    for (const reason of [tokenizer, structure, round27]) expectEntry(reason, 'child process');
+  });
+
+  it("is nothing else: another error after the retry's words, a normal exit, a suite that did not load, the crash without the retry, or any other status", () => {
+    const crash = crashReason({ pid: 7, code: 1, signal: null, output: 'Stdout and stderr were empty.' });
+    const prefix = crash.slice(0, crash.indexOf('Error: '));
+    const vitest = otherCrash.rejected(vitestExit.exit(1, null, 'started', ['/work/tests/a.test.ts']));
+    const memory = otherCrash.outOfMemory(7, 134);
+    const refused = [
+      `${prefix}Error: Cannot find module '/work/src/a.ts' imported from /work/tests/a.test.ts`,
+      `${prefix}TypeError: Child process [pid 7] exited unexpectedly with exit code 1 (without signal). Stdout and stderr were empty.`,
+      'Error: [vitest] No test suite found in file /work/tests/a.test.ts',
+      crash.slice(prefix.length),
+      ` ${crash}`,
+      crash.replace('[pid 7]', '[pid x]'),
+      crash.replace('exit code 1', 'exit code -1'),
+      crash.replace('exit code 1', 'exit code 01'),
+      crash.replace('(without signal)', '(sigkill)'),
+      crash.replace('(without signal)', '(SIGKILL)'),
+      crash.replace('(without signal). ', '(without signal) '),
+      crash.replace('Tried twice', 'Tried once'),
+      crashReason({ pid: 7, code: 0, signal: null, output: 'Stdout and stderr were empty.' }),
+      crashReason({ pid: 7, code: null, signal: null, output: 'Stdout and stderr were empty.' }),
+      otherCrash.rejected(vitestExit.exit(0, null, 'started', ['/work/tests/a.test.ts'])),
+      otherCrash.rejected(vitestExit.exit(null, null, 'started', ['/work/tests/a.test.ts'])),
+      vitest.replace('Error: Error: ', () => 'Error: '),
+      vitest.replace('during started state', () => 'during running state'),
+      memory.replace('Error: Process \n', () => 'Error: Process 7\n'),
+      memory.slice(0, memory.indexOf('\n')),
+      '',
+    ];
+    for (const reason of refused) {
+      expect(isWorkerCrash({ status: 'RuntimeError', reason }), reason).toBe(false);
+      expect(baselineKind({ status: 'RuntimeError', reason }), reason).toBeUndefined();
+    }
+    expect(isWorkerCrash({ status: 'RuntimeError', reason: undefined })).toBe(false);
+    for (const status of ['CompileError', 'Pending', 'Timeout', 'Survived', 'NoCoverage', 'Killed', 'Ignored']) expect(isWorkerCrash({ status, reason: KILLED }), status).toBe(false);
+    // The kinds a run's mutant is undetected as: a CompileError, a Pending mutant and a Timeout of
+    // the hit counter are none of them.
+    expect(
+      [
+        { status: 'Survived' },
+        { status: 'NoCoverage' },
+        { status: 'Timeout' },
+        { status: 'Timeout', reason: 'Hit limit reached (501/500)' },
+        { status: 'CompileError', reason: KILLED },
+        { status: 'Pending' },
+        { status: 'Killed' },
+      ].map(baselineKind),
+    ).toEqual(['unexplained', 'unexplained', 'clock', undefined, undefined, undefined, undefined]);
   });
 });
 
@@ -280,6 +592,20 @@ describe('the plan, run on a repository', () => {
     expect(result.stdout).toBe(`mutants=${where.length}\n`);
   });
 
+  it("reads a branch's comments with the parser plugins of the configuration Stryker runs with, the head's, not the merge base's", () => {
+    const config = (plugins: string[]): string =>
+      `export default { mutate: ['src/**/*.js'], coverageAnalysis: 'perTest', thresholds: { high: 80, low: 60, break: null }, mutator: { plugins: ${JSON.stringify(plugins)} } };\n`;
+    const root = repository({ 'stryker.config.mjs': config(['jsx']), 'src/a.js': 'export const a = <b>{1 + 1}</b>;\n' });
+    git(root, 'checkout', '-q', '-b', 'change');
+    writeFileSync(join(root, 'stryker.config.mjs'), config([]));
+    writeFileSync(join(root, 'src/a.js'), 'export const a = <b>{1 - 1}</b>;\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'change');
+    const result = plan(root, 'scope', '--scope', 'diff', '--base', 'main', '--out', join(directory(), 'plan'));
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Support for the experimental syntax 'jsx' isn't currently enabled");
+  });
+
   it("deals the scope to shards by Stryker's plan, and fails where that plan holds fewer mutants than the listing", () => {
     const root = repository({ 'stryker.config.mjs': CONFIG(['src/**/*.ts']), 'src/a.ts': 'export const a = 1 + 1;\nexport const b = 2 > 1;\n' });
     const out = join(directory(), 'plan');
@@ -366,20 +692,141 @@ describe('the baseline', () => {
     expect(baselineKey(lines, m(2, 17, 22, 'a - 2'))).toBe(JSON.stringify(['src/a.ts', 'ArithmeticOperator', 'a + 2', 'a - 2']));
   });
 
-  it('names what is new and what is gone, counting two mutants of one key', () => {
-    const k = (x: string): string => JSON.stringify(['src/a.ts', 'Regex', x, 'y']);
-    const known = new Map([[k('a'), 1], [k('b'), 2]]);
-    const now = new Map([[k('a'), 2], [k('b'), 1], [k('c'), 1]]);
-    expect(compareBaseline(known, now)).toEqual({ added: [[k('a'), 1], [k('c'), 1]], gone: [[k('b'), 1]] });
+  it('names what is new and what is gone, each with its kind, counting two mutants of one key', () => {
+    const k = (x: string, kind: string): string => entryKey(JSON.stringify(['src/a.ts', 'Regex', x, 'y']), kind);
+    const known = new Map([[k('a', 'unexplained'), 1], [k('b', 'unexplained'), 2], [k('d', 'unexplained'), 1]]);
+    const now = new Map([[k('a', 'unexplained'), 2], [k('b', 'unexplained'), 1], [k('c', 'clock'), 1], [k('d', 'crash'), 1]]);
+    const { added, gone } = compareBaseline(known, now);
+    // `d`'s survivor does not hold its crash: the crash is new, and the survivor gone.
+    expect({ added, gone }).toEqual({
+      added: [[k('a', 'unexplained'), 1], [k('c', 'clock'), 1], [k('d', 'crash'), 1]],
+      gone: [[k('b', 'unexplained'), 1], [k('d', 'unexplained'), 1]],
+    });
   });
 
-  it('is written sorted and read back, and a file that is no baseline is refused', () => {
-    const counts = new Map([[JSON.stringify(['src/b.ts', 'Regex', 'x', 'y']), 1], [JSON.stringify(['src/a.ts', 'Regex', 'x', 'y']), 2]]);
+  it('holds a crash by a crash or clock entry of its key, a survivor by an unexplained, clock or schemaVersion 1 entry, and a clock Timeout by any', () => {
+    const key = JSON.stringify(['src/a.ts', 'Regex', 'a', 'y']);
+    const holds = (run: string, entry: string): boolean => compareBaseline(new Map([[entryKey(key, entry), 1]]), new Map([[entryKey(key, run), 1]])).added.length === 0;
+    const entries = ['unexplained', 'clock', 'crash', V1_KIND];
+    expect(entries.filter((entry) => holds('crash', entry))).toEqual(['clock', 'crash']);
+    expect(entries.filter((entry) => holds('unexplained', entry))).toEqual(['unexplained', 'clock', V1_KIND]);
+    expect(entries.filter((entry) => holds('clock', entry))).toEqual(entries);
+    // Another key's entry holds nothing.
+    expect(compareBaseline(new Map([[entryKey(JSON.stringify(['src/a.ts', 'Regex', 'b', 'y']), 'crash'), 1]]), new Map([[entryKey(key, 'crash'), 1]])).added).toHaveLength(1);
+  });
+
+  it('is written as schemaVersion 2, one entry a key and kind, sorted by file, mutator, original, replacement and kind, and read back', () => {
+    const k = (file: string, kind: string): string => entryKey(JSON.stringify([file, 'Regex', 'x', 'y']), kind);
+    const counts = new Map([[k('src/b.ts', 'unexplained'), 1], [k('src/a.ts', 'unexplained'), 2], [k('src/a.ts', 'crash'), 1], [k('src/a.ts', 'clock'), 3], [k('src/c.ts', 'clock'), 0]]);
     const file = baselineFile(counts);
-    expect(file.entries.map((e) => [e.file, e.count])).toEqual([['src/a.ts', 2], ['src/b.ts', 1]]);
-    expect(readBaseline(JSON.parse(JSON.stringify(file)))).toEqual(new Map([...counts].reverse()));
-    expect(() => readBaseline({ schemaVersion: 2, entries: [] })).toThrow('no { schemaVersion: 1');
-    expect(() => readBaseline({ schemaVersion: 1, entries: [{ file: 'a', mutator: 'b', original: 'c', replacement: 'd', count: 0 }] })).toThrow('is no { file');
+    expect(file.schemaVersion).toBe(2);
+    expect(file.entries).toEqual([
+      { file: 'src/a.ts', mutator: 'Regex', original: 'x', replacement: 'y', kind: 'clock', count: 3 },
+      { file: 'src/a.ts', mutator: 'Regex', original: 'x', replacement: 'y', kind: 'crash', count: 1 },
+      { file: 'src/a.ts', mutator: 'Regex', original: 'x', replacement: 'y', kind: 'unexplained', count: 2 },
+      { file: 'src/b.ts', mutator: 'Regex', original: 'x', replacement: 'y', kind: 'unexplained', count: 1 },
+    ]);
+    expect([...readBaseline(JSON.parse(JSON.stringify(file)))]).toEqual([
+      [k('src/a.ts', 'clock'), 3],
+      [k('src/a.ts', 'crash'), 1],
+      [k('src/a.ts', 'unexplained'), 2],
+      [k('src/b.ts', 'unexplained'), 1],
+    ]);
+    // A kind no schemaVersion 2 entry has is not written.
+    expect(() => baselineFile(new Map([[k('src/a.ts', V1_KIND), 1]]))).toThrow("a baseline entry's kind is one of unexplained, clock, crash");
+  });
+
+  it('keys a replacement as Stryker prints it, less the comments it prints first, and reads a file written with them', () => {
+    // Stryker prints the node's leading comments before its code, a line comment among them.
+    const printed = m(2, 17, 22, '// mutation-equivalent next-line ArithmeticOperator `a + 2` -> `a - 2`: the sum is never read\n/* v8 ignore next */ a - 2');
+    expect(baselineKey(lines, printed)).toBe(baselineKey(lines, m(2, 17, 22, 'a - 2')));
+    // A schemaVersion 1 entry written before the key left them out, its line ends spaces, holds it.
+    const entry = { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: 'a + 2', replacement: '/* v8 ignore next */ a - 2', count: 1 };
+    const known = readBaseline({ schemaVersion: 1, entries: [entry] });
+    const { added, gone } = compareBaseline(known, new Map([[entryKey(baselineKey(lines, printed), 'unexplained'), 1]]));
+    expect({ added, gone }).toEqual({ added: [], gone: [] });
+    expect(storedCode('/* a */ /* b\n c */\n a -\n 2')).toBe('a - 2');
+    expect(storedCode('/* never closed a')).toBe('/* never closed a');
+    // The file lost a line comment's end, so where its code starts is not known: it stays.
+    expect(storedCode('// a b')).toBe('// a b');
+    // Two entries that differ by a comment alone are one key, counted together; one written twice is still refused.
+    const crash = { ...entry, kind: 'crash' };
+    expect(readBaseline({ schemaVersion: 2, entries: [crash, { ...crash, replacement: 'a - 2' }] })).toEqual(
+      new Map([[entryKey(JSON.stringify(['src/a.ts', 'ArithmeticOperator', 'a + 2', 'a - 2']), 'crash'), 2]]),
+    );
+    expect(() => readBaseline({ schemaVersion: 2, entries: [crash, crash] })).toThrow('twice, where one entry holds both counts');
+  });
+
+  it('reads a schemaVersion 1 file, each entry unexplained or clock, two of one key counted together', () => {
+    const entry = { file: 'src/a.ts', mutator: 'Regex', original: 'x', replacement: 'y', count: 2 };
+    expect(readBaseline({ schemaVersion: 1, entries: [entry, { ...entry, count: 1 }] })).toEqual(new Map([[entryKey(JSON.stringify(['src/a.ts', 'Regex', 'x', 'y']), V1_KIND), 3]]));
+  });
+
+  it('refuses a file that is no baseline: another version, an entry short of a field, a kind out of place, or one key and kind twice', () => {
+    const entry = { file: 'src/a.ts', mutator: 'Regex', original: 'x', replacement: 'y', count: 1 };
+    expect(() => readBaseline({ schemaVersion: 3, entries: [] })).toThrow('the baseline is no { schemaVersion: 1 or 2, entries: [...] }');
+    expect(() => readBaseline(null)).toThrow('the baseline is no {');
+    expect(() => readBaseline({ schemaVersion: 2 })).toThrow('the baseline is no {');
+    expect(() => readBaseline({ schemaVersion: 1, entries: [{ ...entry, count: 0 }] })).toThrow('is no { file, mutator, original, replacement, count }');
+    expect(() => readBaseline({ schemaVersion: 1, entries: [{ ...entry, kind: 'crash' }] })).toThrow('is no { file, mutator, original, replacement, count }');
+    expect(() => readBaseline({ schemaVersion: 1, entries: [null] })).toThrow('the baseline entry null is no');
+    expect(() => readBaseline({ schemaVersion: 2, entries: [entry] })).toThrow('is no { file, mutator, original, replacement, kind (unexplained, clock, crash), count }');
+    expect(() => readBaseline({ schemaVersion: 2, entries: [{ ...entry, kind: V1_KIND }] })).toThrow('is no { file, mutator, original, replacement, kind');
+    expect(() => readBaseline({ schemaVersion: 2, entries: [{ ...entry, kind: 'crash' }, { ...entry, kind: 'crash', count: 2 }] })).toThrow('twice, where one entry holds both counts');
+    expect(readBaseline({ schemaVersion: 2, entries: [{ ...entry, kind: 'crash' }, { ...entry, kind: 'clock' }] }).size).toBe(2);
+  });
+});
+
+describe('the baseline matched kind by kind', () => {
+  const RUN = ['unexplained', 'clock', 'crash'];
+  const ENTRY = ['unexplained', 'clock', 'crash', V1_KIND];
+  // Which entry may hold which mutant, written out from ADR-0010 rather than read from HELD_BY.
+  const fits = (run: string, entry: string): boolean => run === 'clock' || (run === 'unexplained' ? entry !== 'crash' : entry === 'crash' || entry === 'clock');
+  // The most of a run's mutants any matching holds: every way of holding one mutant at a time, or
+  // not holding it, searched to the end and remembered by the counts left.
+  const most = new Map<string, number>();
+  const best = (run: number[], entries: number[]): number => {
+    const at = run.findIndex((n) => n > 0);
+    if (at === -1) return 0;
+    const seen = `${run.join()}|${entries.join()}`;
+    if (most.has(seen)) return most.get(seen)!;
+    const rest = run.map((n, k) => (k === at ? n - 1 : n));
+    let found = best(rest, entries);
+    entries.forEach((n, j) => {
+      if (n > 0 && fits(RUN[at]!, ENTRY[j]!)) found = Math.max(found, 1 + best(rest, entries.map((m, k) => (k === j ? m - 1 : m))));
+    });
+    most.set(seen, found);
+    return found;
+  };
+  /** Every list of `length` counts, each from 0 to `top`. */
+  const every = (length: number, top: number): number[][] => (length === 0 ? [[]] : every(length - 1, top).flatMap((rest) => Array.from({ length: top + 1 }, (_, n) => [n, ...rest])));
+
+  it("holds as many of a run's mutants as any matching can, each by an entry that may hold it, over every count to two of each kind", () => {
+    const key = JSON.stringify(['src/a.ts', 'Regex', 'a', 'b']);
+    const counts = (kinds: string[], ns: number[]): Map<string, number> => new Map(kinds.flatMap((kind, k) => (ns[k]! > 0 ? [[entryKey(key, kind), ns[k]!] as [string, number]] : [])));
+    const leftOf = (list: Array<[string, number]>, kind: string): number => list.find(([k]) => k === entryKey(key, kind))?.[1] ?? 0;
+    const wrong: string[] = [];
+    let cases = 0;
+    for (const run of every(RUN.length, 2)) {
+      for (const entries of every(ENTRY.length, 2)) {
+        cases += 1;
+        const { added, gone, held } = compareBaseline(counts(ENTRY, entries), counts(RUN, run));
+        const at = `run ${run.join()} entries ${entries.join()}`;
+        for (const h of held) if (h.key !== key || h.count < 1 || !fits(h.run, h.entry)) wrong.push(`${at}: ${JSON.stringify(h)}`);
+        // The pairs and the new account for every mutant; the pairs and the gone for every entry.
+        RUN.forEach((kind, k) => {
+          if (held.filter((h) => h.run === kind).reduce((n, h) => n + h.count, 0) + leftOf(added, kind) !== run[k]) wrong.push(`${at}: the run's ${kind}`);
+        });
+        ENTRY.forEach((kind, j) => {
+          if (held.filter((h) => h.entry === kind).reduce((n, h) => n + h.count, 0) + leftOf(gone, kind) !== entries[j]) wrong.push(`${at}: the entries' ${kind}`);
+        });
+        if (added.some(([k]) => !RUN.some((kind) => k === entryKey(key, kind)))) wrong.push(`${at}: added ${JSON.stringify(added)}`);
+        const holds = held.reduce((n, h) => n + h.count, 0);
+        if (holds !== best(run, entries)) wrong.push(`${at}: holds ${holds} where a matching holds ${best(run, entries)}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(cases).toBe(3 ** 3 * 3 ** 4);
   });
 });
 
@@ -560,13 +1007,95 @@ describe('the report', () => {
     const dirs = run([{ m: at(1), status: 'Survived' }, { m: at(2), status: 'Survived' }, { m: at(3), status: 'Timeout' }], { scope: 'full' });
     const baseline = join(dirs.plan, '..', 'mutation-baseline.json');
     const key = (n: string) => ({ file: 'src/a.ts', mutator: 'ArithmeticOperator', original: n, replacement: '0', count: 1 });
+    // A schemaVersion 1 baseline still reads, each entry unexplained or clock.
     writeFileSync(baseline, JSON.stringify({ schemaVersion: 1, entries: [key('1'), key('2'), key('4')] }));
     const alone = report(dirs, '--baseline', baseline);
     expect(alone.status).toBe(0);
-    expect(alone.summary['baseline']).toMatchObject({ present: true, known: 3, added: [key('3')], gone: [key('4')] });
-    expect(JSON.parse(readFileSync(join(dirs.out, 'baseline.next.json'), 'utf8')).entries).toEqual([key('1'), key('2'), key('3')]);
-    expect(report(dirs, '--baseline', baseline, '--gate-baseline').status).toBe(1);
+    expect(alone.summary['baseline']).toMatchObject({ present: true, known: 3, added: [{ ...key('3'), kind: 'clock' }], gone: [{ ...key('4'), kind: V1_KIND }] });
+    // The next one is schemaVersion 2, with each entry's kind, indented by one space and ending in a newline.
+    const next = readFileSync(join(dirs.out, 'baseline.next.json'), 'utf8');
+    expect(next).toBe(`${JSON.stringify(JSON.parse(next), null, 1)}\n`);
+    expect(JSON.parse(next)).toEqual({ schemaVersion: 2, entries: [{ ...key('1'), kind: 'unexplained' }, { ...key('2'), kind: 'unexplained' }, { ...key('3'), kind: 'clock' }] });
+    const gated = report(dirs, '--baseline', baseline, '--gate-baseline');
+    expect(gated.status).toBe(1);
+    expect(gated.summary['verdict']).toBe('fails: 1 undetected mutant(s) new against the baseline');
+    expect(gated.text).toContain('src/a.ts ArithmeticOperator `3` -> `0` (clock)');
+    // The baseline it writes holds the run it was written from.
+    writeFileSync(baseline, next);
+    expect(report(dirs, '--baseline', baseline, '--gate-baseline').status).toBe(0);
     expect(report(run([{ m: at(1), status: 'Survived' }]), '--baseline', baseline).summary['problems']).toEqual(["a baseline is set beside a full run only, and this run's scope is diff"]);
+  });
+
+  /** A full run of a worker's crash at line 2 and a survivor at line 1, set beside a baseline of these entries. */
+  function crashed(entries: Array<{ original: string; kind?: string }>, version = 2, reason = KILLED): { dirs: ReturnType<typeof run>; baseline: string } {
+    const dirs = run([{ m: at(1), status: 'Survived' }, { m: at(2), status: 'RuntimeError', reason }], { scope: 'full' });
+    const baseline = join(dirs.plan, '..', 'mutation-baseline.json');
+    writeFileSync(baseline, JSON.stringify({ schemaVersion: version, entries: entries.map((e) => ({ file: 'src/a.ts', mutator: 'ArithmeticOperator', replacement: '0', count: 1, ...e })) }));
+    return { dirs, baseline };
+  }
+  const crashAt2 = { mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', reason: KILLED };
+
+  it("holds a worker's crash in a full run where its key has a crash or clock entry, and says so", () => {
+    for (const kind of ['crash', 'clock']) {
+      const { dirs, baseline } = crashed([{ original: '1', kind: 'unexplained' }, { original: '2', kind }]);
+      const weekly = report(dirs, '--baseline', baseline, '--gate-baseline');
+      expect(weekly.status, kind).toBe(0);
+      expect(weekly.summary['crashes'], kind).toEqual([{ ...crashAt2, held: true }]);
+      expect(weekly.summary['baseline'], kind).toMatchObject({ added: [], gone: [] });
+      expect(weekly.text, kind).toContain('\nWorker crashes held by the baseline: 1.\n');
+      expect(weekly.text, kind).toContain(`held by a ${kind} entry: src/a.ts:2:18 ArithmeticOperator → 0\n    Test runner crashed.`);
+      // It is still an error with no verdict, listed as one.
+      expect(weekly.summary['errors'], kind).toEqual([{ status: 'RuntimeError', ...crashAt2 }]);
+      // And the next baseline records it as what it is.
+      expect(JSON.parse(readFileSync(join(dirs.out, 'baseline.next.json'), 'utf8')).entries.map((e: { original: string; kind: string }) => `${e.original} ${e.kind}`), kind).toEqual(['1 unexplained', '2 crash']);
+    }
+  });
+
+  it("fails a worker's crash that no entry may hold, a survivor's or a schemaVersion 1 entry among them, and names it new and an error", () => {
+    const cases: Array<[string, ReturnType<typeof crashed>]> = [
+      ['no entry', crashed([{ original: '1', kind: 'unexplained' }])],
+      ["a survivor's entry", crashed([{ original: '1', kind: 'unexplained' }, { original: '2', kind: 'unexplained' }])],
+      ['a schemaVersion 1 entry', crashed([{ original: '1' }, { original: '2' }], 1)],
+    ];
+    for (const [name, { dirs, baseline }] of cases) {
+      const weekly = report(dirs, '--baseline', baseline, '--gate-baseline');
+      expect(weekly.status, name).toBe(1);
+      expect(weekly.summary['verdict'], name).toBe('fails: 1 mutant(s) that ended in an error, with no verdict and 1 undetected mutant(s) new against the baseline, 1 of them worker crash(es)');
+      expect(weekly.summary['crashes'], name).toEqual([{ ...crashAt2, held: false }]);
+      expect((weekly.summary['baseline'] as { added: unknown[] }).added, name).toEqual([{ file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '2', replacement: '0', kind: 'crash', count: 1 }]);
+      expect(weekly.text, name).toContain('\nWorker crashes held by the baseline: 0.\n');
+      expect(weekly.text, name).toContain('not held: src/a.ts:2:18 ArithmeticOperator → 0');
+      expect(weekly.text, name).toContain('src/a.ts ArithmeticOperator `2` -> `0` (crash)');
+    }
+  });
+
+  it("fails every error under the diff gate, a worker's crash among them, and any other error under --gate-baseline, whatever entry its key has", () => {
+    const diff = report(run([{ m: at(2), status: 'RuntimeError', reason: KILLED }]), '--gate');
+    expect(diff.status).toBe(1);
+    expect(diff.summary['verdict']).toBe('fails: 1 mutant(s) that ended in an error, with no verdict');
+    // No baseline was read, so the crash is neither held nor not.
+    expect(diff.summary['crashes']).toEqual([{ ...crashAt2, held: null }]);
+    expect(diff.text).not.toContain('Worker crashes held by the baseline');
+    expect(diff.text).toContain('no baseline read: src/a.ts:2:18 ArithmeticOperator → 0');
+    expect(diff.text).not.toContain('not held');
+    // A RuntimeError of another reason is no crash, so no crash entry holds it, and the entry is gone.
+    const other = crashed([{ original: '1', kind: 'unexplained' }, { original: '2', kind: 'crash' }], 2, `${KILLED.slice(0, KILLED.indexOf('Error: '))}Error: Cannot find module '/work/src/a.ts'`);
+    const weekly = report(other.dirs, '--baseline', other.baseline, '--gate-baseline');
+    expect(weekly.status).toBe(1);
+    expect(weekly.summary['verdict']).toBe('fails: 1 mutant(s) that ended in an error, with no verdict');
+    expect(weekly.summary['crashes']).toEqual([]);
+    expect((weekly.summary['baseline'] as { gone: unknown[] }).gone).toEqual([{ file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '2', replacement: '0', kind: 'crash', count: 1 }]);
+  });
+
+  it("records a worker's crash as kind crash in a run that only records, and fails nothing for it", () => {
+    const { dirs, baseline } = crashed([{ original: '1', kind: 'unexplained' }]);
+    const recorded = report(dirs, '--baseline', baseline);
+    expect(recorded.status).toBe(0);
+    expect(recorded.summary['crashes']).toEqual([{ ...crashAt2, held: false }]);
+    expect(JSON.parse(readFileSync(join(dirs.out, 'baseline.next.json'), 'utf8')).entries).toEqual([
+      { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '1', replacement: '0', kind: 'unexplained', count: 1 },
+      { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '2', replacement: '0', kind: 'crash', count: 1 },
+    ]);
   });
 
   it("merges the shards into one Stryker report, each test once and each mutant's tests mapped to it", () => {
@@ -578,5 +1107,86 @@ describe('the report', () => {
       ['0-0', 'Killed', ['0']],
       ['1-0', 'Survived', ['0']],
     ]);
+  });
+});
+
+/**
+ * spec-core's own run of the gate: its Stryker configuration, its comments over mutants, the two
+ * workflows that call mutation.yml from this tree, and the baseline the weekly run reads.
+ */
+describe('this repository', () => {
+  const read = (name: string): string => readFileSync(join(ROOT, name), 'utf8');
+  /** A job of a workflow as written, from its key to the blank line after it. */
+  const job = (workflow: string, name: string): string[] => {
+    const lines = read(`.github/workflows/${workflow}`).split('\n');
+    const from = lines.indexOf(`  ${name}:`);
+    expect(from, `${workflow} has no job ${name}`).toBeGreaterThan(-1);
+    const to = lines.indexOf('', from);
+    return lines.slice(from, to === -1 ? undefined : to);
+  };
+  const config = async (): Promise<Record<string, unknown>> => ((await import(pathToFileURL(join(ROOT, 'stryker.config.mjs')).href)) as { default: Record<string, unknown> }).default;
+
+  it("holds its Stryker configuration to the gate's rules: no break, and no concurrency of its own", async () => {
+    const stryker = await config();
+    expect(configProblems(stryker)).toEqual([]);
+    expect(stryker['thresholds']).toEqual({ high: 97, low: 93, break: null });
+    // The workflow runs four mutants at once, one to each of the runner's cores.
+    expect(stryker['concurrency']).toBeUndefined();
+    expect(stryker['mutate']).toEqual(['src/**/*.ts', '!src/**/index.ts']);
+  });
+
+  it('writes every comment over a mutant in a form the plan takes, and each precise one names a mutant Stryker makes', async () => {
+    const stryker = await config();
+    const mutator = (stryker['mutator'] ?? {}) as Record<string, unknown>;
+    const files = await mutatedFiles(ROOT, stryker['mutate'] as string[]);
+    expect(files).toContain('src/markdown/scan.ts');
+    expect(await directiveProblems(ROOT, files, mutator)).toEqual([]);
+    const { directives, problems } = equivalentDirectives(ROOT, files);
+    expect(problems).toEqual([]);
+    expect(directives.length).toBeGreaterThan(0);
+    const withComments = [...new Set(directives.map((d) => d.file))];
+    const { named, unmatched } = matchEquivalent(ROOT, await instrument(ROOT, mutator, new Map(withComments.map((file) => [file, true]))), directives);
+    expect(unmatched).toEqual([]);
+    expect(named.size).toBe(directives.length);
+  }, 60_000);
+
+  it('runs the gate on each pull request, from its own tree, and on no push', () => {
+    expect(job('ci.yml', 'mutation')).toEqual([
+      '  mutation:',
+      "    if: github.event_name == 'pull_request'",
+      '    uses: ./.github/workflows/mutation.yml',
+      '    with:',
+      '      scope: diff',
+      '      base: origin/${{ github.base_ref }}',
+      '      gate: true',
+      '      scripts: scripts/mutation',
+    ]);
+    expect(job('ci.yml', 'all-green')).toContain('    needs: [test, coverage, mutation]');
+  });
+
+  it('runs every mutant weekly, Monday 02:00 UTC and by hand, against the baseline', () => {
+    const on = read('.github/workflows/mutation-full.yml').split('\n');
+    const from = on.indexOf('on:');
+    expect(on.slice(from, on.indexOf('', from)).filter((line) => !line.trimStart().startsWith('#'))).toEqual(['on:', '  schedule:', "    - cron: '0 2 * * 1'", '  workflow_dispatch:']);
+    expect(job('mutation-full.yml', 'full')).toEqual([
+      '  full:',
+      '    uses: ./.github/workflows/mutation.yml',
+      '    with:',
+      '      scope: full',
+      '      baseline: mutation-baseline.json',
+      '      gate-baseline: true',
+      '      scripts: scripts/mutation',
+    ]);
+  });
+
+  it('keeps its baseline as the report writes one, which the report reads', () => {
+    const text = read('mutation-baseline.json');
+    expect(`${JSON.stringify(baselineFile(readBaseline(JSON.parse(text))), null, 1)}\n`).toBe(text);
+  });
+
+  it('starts Stryker only through the gate, and through `npm run test:mutation` by hand', () => {
+    for (const workflow of ['ci.yml', 'mutation-full.yml']) expect(read(`.github/workflows/${workflow}`)).not.toMatch(/stryker run/);
+    const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(Object.entries(scripts).flatMap(([name, script]) => (script.includes('stryker') ? [name] : []))).toEqual(['test:mutation']);
   });
 });
