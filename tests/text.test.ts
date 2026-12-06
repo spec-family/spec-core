@@ -19,6 +19,32 @@ describe('the line table', () => {
     expect(lineStarts('a\r\r\nb')).toEqual([0, 2, 4]);
   });
 
+  it('gives the table of the character loop it replaced, for every text of up to seven characters of a, LF and CR', () => {
+    // The loop that walked every UTF-16 unit, kept here as the oracle.
+    const oracle = (text: string): number[] => {
+      const starts = [0];
+      for (let i = 0; i < text.length; i += 1) {
+        if (text[i] === '\n') starts.push(i + 1);
+        else if (text[i] === '\r') {
+          if (text[i + 1] === '\n') i += 1;
+          starts.push(i + 1);
+        }
+      }
+      if (starts.length > 1 && starts[starts.length - 1] === text.length) starts.pop();
+      return starts;
+    };
+    let texts = [''];
+    let checked = 0;
+    for (let length = 0; length <= 7; length += 1) {
+      for (const text of texts) {
+        expect(lineStarts(text), JSON.stringify(text)).toEqual(oracle(text));
+        checked += 1;
+      }
+      texts = texts.flatMap((text) => [`${text}a`, `${text}\n`, `${text}\r`]);
+    }
+    expect(checked).toBe(3280);
+  });
+
   it('does not count the empty line after a final terminator', () => {
     expect(lineStarts('a\n')).toEqual([0]);
     expect(lineStarts('a\n\n')).toEqual([0, 2]);
