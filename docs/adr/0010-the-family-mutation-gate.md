@@ -165,7 +165,8 @@ next, and no comment can say which.
   run that only records writes it into `baseline.next.json` as kind `crash`. The summary says
   `Worker crashes held by the baseline: N.`, lists each crash and the kind of entry that held it,
   and `summary.json` gives `crashes: [{ mutant, reason, held }]`, so a weekly run that is green
-  only because the baseline held its crashes says so.
+  only because the baseline held its crashes says so. Where no baseline was read, as on a pull
+  request, each crash is listed as `no baseline read` and its `held` is `null`.
 
 ### The baseline file
 

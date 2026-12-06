@@ -244,7 +244,8 @@ Object.assign(summary, {
   unexplained: survivors.map((m) => ({ status: m.status, mutant: describe(m) })),
   clockTimeouts: clock.map((m) => ({ mutant: describe(m), reason: m.reason ?? null })),
   errors: erred.map((m) => ({ status: m.status, mutant: describe(m), reason: m.reason ?? null })),
-  crashes: crashes.map((m) => ({ mutant: describe(m), reason: m.reason, held: heldBy.has(m) })),
+  // Held or not where a baseline was read, and null where none was, as in a diff run.
+  crashes: crashes.map((m) => ({ mutant: describe(m), reason: m.reason, held: against ? heldBy.has(m) : null })),
   refutedComments: refuted,
   ignoredWithReason: excused.map((m) => ({ mutant: describe(m), reason: m.reason })),
 });
@@ -259,7 +260,7 @@ lines.push(
   '',
   'Mutants whose worker process died under them twice, as Stryker reports it. Each is an error with no verdict, and fails the diff gate; a full run holds one where its baseline has a `crash` or `clock` entry of its key.',
   '',
-  ...listed(crashes, (m) => `${heldBy.has(m) ? `held by a ${heldBy.get(m)} entry` : 'not held'}: ${describe(m)}\n    ${firstLine(m.reason)}`),
+  ...listed(crashes, (m) => `${!against ? 'no baseline read' : heldBy.has(m) ? `held by a ${heldBy.get(m)} entry` : 'not held'}: ${describe(m)}\n    ${firstLine(m.reason)}`),
   '',
 );
 lines.push('### Mutants a comment ignores, with its reason', '', ...listed(excused, (m) => `${describe(m)}\n    ${m.reason}`), '');

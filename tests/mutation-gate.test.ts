@@ -910,8 +910,11 @@ describe('the report', () => {
     const diff = report(run([{ m: at(2), status: 'RuntimeError', reason: KILLED }]), '--gate');
     expect(diff.status).toBe(1);
     expect(diff.summary['verdict']).toBe('fails: 1 mutant(s) that ended in an error, with no verdict');
-    expect(diff.summary['crashes']).toEqual([{ ...crashAt2, held: false }]);
+    // No baseline was read, so the crash is neither held nor not.
+    expect(diff.summary['crashes']).toEqual([{ ...crashAt2, held: null }]);
     expect(diff.text).not.toContain('Worker crashes held by the baseline');
+    expect(diff.text).toContain('no baseline read: src/a.ts:2:18 ArithmeticOperator → 0');
+    expect(diff.text).not.toContain('not held');
     // A RuntimeError of another reason is no crash, so no crash entry holds it, and the entry is gone.
     const other = crashed([{ original: '1', kind: 'unexplained' }, { original: '2', kind: 'crash' }], 2, `${KILLED.slice(0, KILLED.indexOf('Error: '))}Error: Cannot find module '/work/src/a.ts'`);
     const weekly = report(other.dirs, '--baseline', other.baseline, '--gate-baseline');
