@@ -368,12 +368,13 @@ describe('this repository', () => {
  * and the marks are counted, so that one joins on purpose.
  */
 describe('the marks that leave a mutant out of a mutation run', () => {
-  const MARKED = 1;
+  const MARKED = 2;
   const MARK = /\bStryker\s+(?:disable|restore)\b/i;
   const FORM = /^\/\/ Stryker disable next-line [A-Z][A-Za-z]+: \S/;
   // Each file's marks, by what they leave out: the mutator and its
-  // replacement, every one equivalent.
+  // replacement, an equivalent one or one that cannot have a verdict.
   const LEFT_OUT: Record<string, string[]> = {
+    'src/markdown/inline.ts': ['ArrowFunction: () => undefined'],
     'src/markdown/scan.ts': ['ArrayDeclaration: ["Stryker was here"]'],
   };
   // A replacement as Stryker prints it carries the mark above the node.

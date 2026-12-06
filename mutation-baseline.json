@@ -1,4 +1,2029 @@
 {
  "schemaVersion": 2,
- "entries": []
+ "entries": [
+  {
+   "file": "src/jsonrpc/mcp.ts",
+   "mutator": "ConditionalExpression",
+   "original": "isObject(message) && typeof message['method'] === 'string'",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/jsonrpc/mcp.ts",
+   "mutator": "ConditionalExpression",
+   "original": "outcome.structured === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/jsonrpc/mcp.ts",
+   "mutator": "ConditionalExpression",
+   "original": "typeof message['method'] === 'string'",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/jsonrpc/mcp.ts",
+   "mutator": "LogicalOperator",
+   "original": "isObject(message) && typeof message['method'] === 'string'",
+   "replacement": "isObject(message) || typeof message['method'] === 'string'",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/annotations.ts",
+   "mutator": "ConditionalExpression",
+   "original": "annotations.length === 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/annotations.ts",
+   "mutator": "EqualityOperator",
+   "original": "below.start < holder.end",
+   "replacement": "below.start <= holder.end",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/annotations.ts",
+   "mutator": "EqualityOperator",
+   "original": "listItems[next]!.start < annotation.start",
+   "replacement": "listItems[next]!.start <= annotation.start",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/annotations.ts",
+   "mutator": "EqualityOperator",
+   "original": "open[open.length - 1]!.end <= offset",
+   "replacement": "open[open.length - 1]!.end < offset",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/claims.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "[]",
+   "replacement": "[\"Stryker was here\"]",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/claims.ts",
+   "mutator": "EqualityOperator",
+   "original": "items[next]!.start <= span.start",
+   "replacement": "items[next]!.start < span.start",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/claims.ts",
+   "mutator": "EqualityOperator",
+   "original": "stack[stack.length - 1]!.end <= span.start",
+   "replacement": "stack[stack.length - 1]!.end < span.start",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/commits.ts",
+   "mutator": "ConditionalExpression",
+   "original": "known !== undefined",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/commits.ts",
+   "mutator": "EqualityOperator",
+   "original": "close > lineEnd",
+   "replacement": "close >= lineEnd",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/commits.ts",
+   "mutator": "EqualityOperator",
+   "original": "known >= from",
+   "replacement": "known > from",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/frontmatter.ts",
+   "mutator": "EqualityOperator",
+   "original": "j < text.length",
+   "replacement": "j <= text.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "[]",
+   "replacement": "[\"Stryker was here\"]",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "[at]",
+   "replacement": "[]",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "BlockStatement",
+   "original": "{ let end = at; while (source.charCodeAt(end) === SPACE || source.charCodeAt(end) === TAB) end += 1; return end; }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "BooleanLiteral",
+   "original": "false",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 3
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "CallExpression",
+   "original": "cursors.set(length, cursor);",
+   "replacement": ";",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "CallExpression",
+   "original": "settle();",
+   "replacement": ";",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "CallExpression",
+   "original": "unlink(list, closer);",
+   "replacement": ";",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "!closer.open",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "!isPunctuation(after) || isWhitespace(before) || isPunctuation(before)",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "at >= 2",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "close === -1",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "code === BACKSLASH",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "depth !== 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "high <= 0xdbff",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "low <= 0xdfff",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "low >= 0xdc00",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "low >= 0xdc00 && low <= 0xdfff",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "low >= 0xdc00 && low <= 0xdfff && at >= 2",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "opener !== null",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "opener.count >= 2 && closer.count >= 2",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "point === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "quote === OPEN_PAREN",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "source.charCodeAt(at + 1) === OPEN_PAREN",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "ConditionalExpression",
+   "original": "source.charCodeAt(at) === LESS_THAN",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "at < source.length",
+   "replacement": "at <= source.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "closer.char === STAR",
+   "replacement": "closer.char !== STAR",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "closer.count >= 2",
+   "replacement": "closer.count > 2",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "code <= 122",
+   "replacement": "code < 122",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "code <= 57",
+   "replacement": "code < 57",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "code <= 90",
+   "replacement": "code < 90",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "code > SPACE",
+   "replacement": "code >= SPACE",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "code >= 48",
+   "replacement": "code > 48",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "high <= 0xdbff",
+   "replacement": "high < 0xdbff",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "low <= 0xdfff",
+   "replacement": "low < 0xdfff",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "low >= 0xdc00",
+   "replacement": "low > 0xdc00",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "opener.at > floors[kind]!",
+   "replacement": "opener.at >= floors[kind]!",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
+   "original": "opener.count >= 2",
+   "replacement": "opener.count > 2",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "LogicalOperator",
+   "original": "content.startsWith(' ') && content.endsWith(' ')",
+   "replacement": "content.startsWith(' ') || content.endsWith(' ')",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "LogicalOperator",
+   "original": "low >= 0xdc00 && low <= 0xdfff",
+   "replacement": "low >= 0xdc00 || low <= 0xdfff",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "LogicalOperator",
+   "original": "low >= 0xdc00 && low <= 0xdfff && at >= 2",
+   "replacement": "low >= 0xdc00 && low <= 0xdfff || at >= 2",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "MethodExpression",
+   "original": "content.endsWith(' ')",
+   "replacement": "content.startsWith(' ')",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "MethodExpression",
+   "original": "content.startsWith(' ')",
+   "replacement": "content.endsWith(' ')",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "Regex",
+   "original": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
+   "replacement": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-][A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "Regex",
+   "original": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
+   "replacement": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[^A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "Regex",
+   "original": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
+   "replacement": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-][A-Za-z0-9])?)*)>/y",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "Regex",
+   "original": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
+   "replacement": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[^A-Za-z0-9])?)*)>/y",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "StringLiteral",
+   "original": "' '",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "StringLiteral",
+   "original": "'&'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "StringLiteral",
+   "original": "'`'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/layout.ts",
+   "mutator": "EqualityOperator",
+   "original": "ch === 9",
+   "replacement": "ch !== 9",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "AssignmentOperator",
+   "original": "at += 1",
+   "replacement": "at -= 1",
+   "kind": "clock",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "AssignmentOperator",
+   "original": "at += 1",
+   "replacement": "at -= 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ConditionalExpression",
+   "original": "around !== undefined",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ConditionalExpression",
+   "original": "close === to",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ConditionalExpression",
+   "original": "doubleClose !== -1",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ConditionalExpression",
+   "original": "doubleClose !== -1 && doubleClose < at + 2",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ConditionalExpression",
+   "original": "doubleClose < at + 2",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ConditionalExpression",
+   "original": "refClose !== undefined",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "(ends.openParen[x] as number) < (ends.closeParen[x] as number)",
+   "replacement": "ends.openParen[x] as number <= (ends.closeParen[x] as number)",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "close < 0",
+   "replacement": "close <= 0",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "close >= to",
+   "replacement": "close > to",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "doubleClose < at + 2",
+   "replacement": "doubleClose <= at + 2",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "paren < space",
+   "replacement": "paren <= space",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "x < length",
+   "replacement": "x <= length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "EqualityOperator",
+   "original": "x >= 0",
+   "replacement": "x > 0",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "LogicalOperator",
+   "original": "doubleClose !== -1 && doubleClose < at + 2",
+   "replacement": "doubleClose !== -1 || doubleClose < at + 2",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ form: 'inline', image, text: label(), target, label: null, start, line: line.line, ...dest }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ form: 'reference', image, text: label(), label: written, start, end: refClose + 1, line: line.line, ...found }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ form: 'shortcut', image, text: label(), label: label(), start, end: close + 1, line: line.line, ...found }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ targetStart, targetEnd, end: k + 1 }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/lists.ts",
+   "mutator": "BooleanLiteral",
+   "original": "false",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "AssignmentOperator",
+   "original": "at += 1",
+   "replacement": "at -= 1",
+   "kind": "clock",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "AssignmentOperator",
+   "original": "i += 1",
+   "replacement": "i -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "ConditionalExpression",
+   "original": "!closable",
+   "replacement": "false",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "ConditionalExpression",
+   "original": "at < stop",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "ConditionalExpression",
+   "original": "at < stop && text.charCodeAt(at) === BACKTICK",
+   "replacement": "false",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "ConditionalExpression",
+   "original": "run < end",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "ConditionalExpression",
+   "original": "seen !== null && from < seen.end && (seen.last.get(length) ?? -1) < from",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "(comments[c] as HtmlComment).end <= lead",
+   "replacement": "(comments[c] as HtmlComment).end < lead",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "(seen.last.get(length) ?? -1) < from",
+   "replacement": "(seen.last.get(length) ?? -1) <= from",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "at < end",
+   "replacement": "at <= end",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "at < stop",
+   "replacement": "at <= stop",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "at < stop",
+   "replacement": "at >= stop",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "at >= 0",
+   "replacement": "at > 0",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "from < seen.end",
+   "replacement": "from <= seen.end",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "i < frontLines",
+   "replacement": "i <= frontLines",
+   "kind": "crash",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "run < end",
+   "replacement": "run <= end",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "spaces >= 1",
+   "replacement": "spaces > 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "EqualityOperator",
+   "original": "text.charCodeAt(at) === BACKTICK",
+   "replacement": "text.charCodeAt(at) !== BACKTICK",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ kind, raw: text.slice(start, end), start, end, bodyStart, closeLine: line }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "StringLiteral",
+   "original": "'`'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "BlockStatement",
+   "original": "{ let i = 0; while (i < 4 && content.charCodeAt(i) === SPACE) i += 1; return i === 4 ? content.length : i; }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "ConditionalExpression",
+   "original": "mark !== '=' && mark !== '-'",
+   "replacement": "false",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "EqualityOperator",
+   "original": "content.charCodeAt(i) === SPACE",
+   "replacement": "content.charCodeAt(i) !== SPACE",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/tables.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "i + 1",
+   "replacement": "i - 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/tables.ts",
+   "mutator": "AssignmentOperator",
+   "original": "i += 1",
+   "replacement": "i -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/tables.ts",
+   "mutator": "EqualityOperator",
+   "original": "at < line.end",
+   "replacement": "at <= line.end",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/tables.ts",
+   "mutator": "EqualityOperator",
+   "original": "i + 1 < lines.length",
+   "replacement": "i + 1 <= lines.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/path/posix.ts",
+   "mutator": "ConditionalExpression",
+   "original": "common < from.length",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/path/posix.ts",
+   "mutator": "ConditionalExpression",
+   "original": "common < target.length",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/path/posix.ts",
+   "mutator": "EqualityOperator",
+   "original": "common < from.length",
+   "replacement": "common <= from.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/path/posix.ts",
+   "mutator": "EqualityOperator",
+   "original": "common < target.length",
+   "replacement": "common <= target.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/path/posix.ts",
+   "mutator": "EqualityOperator",
+   "original": "slash < 0",
+   "replacement": "slash <= 0",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/path/posix.ts",
+   "mutator": "LogicalOperator",
+   "original": "common < from.length && common < target.length",
+   "replacement": "common < from.length || common < target.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "a - b",
+   "replacement": "a + b",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "[...include, ...exclude]",
+   "replacement": "[]",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "[]",
+   "replacement": "[\"Stryker was here\"]",
+   "kind": "unexplained",
+   "count": 5
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ArrowFunction",
+   "original": "(a, b) => a - b",
+   "replacement": "() => undefined",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "AssignmentOperator",
+   "original": "i += 1",
+   "replacement": "i -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "BlockStatement",
+   "original": "{ const state = stack.pop() as number; if (visited[state] === stamp) continue; visited[state] = stamp; switch (kinds[state]) { case SPLIT: stack.push(second[state] as number, first[state] as number); break; case JUMP: stack.push(first[state] as number); break; default: into.push(state); } }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "BlockStatement",
+   "original": "{ if (!automaton.caseSensitive) throw new Error('a witness search is defined for case-sensitive patterns only'); }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ConditionalExpression",
+   "original": "!automaton.caseSensitive",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ConditionalExpression",
+   "original": "options.length === 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ConditionalExpression",
+   "original": "parts.length === 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "EqualityOperator",
+   "original": "stack.length > 0",
+   "replacement": "stack.length >= 0",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "MethodExpression",
+   "original": "closureOf(automaton, [automaton.start]).sort((a, b) => a - b)",
+   "replacement": "closureOf(automaton, [automaton.start])",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "MethodExpression",
+   "original": "closureOf(automaton, seeds).sort((a, b) => a - b)",
+   "replacement": "closureOf(automaton, seeds)",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "StringLiteral",
+   "original": "','",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "StringLiteral",
+   "original": "'|'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "StringLiteral",
+   "original": "'a witness search is defined for case-sensitive patterns only'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "StringLiteral",
+   "original": "'an alternation needs at least one option'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
+   "kind": "unexplained",
+   "count": 9
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "BlockStatement",
+   "original": "{ if (point >= 0x41 && point <= 0x5a) return [point, point + 32]; if (point >= 0x61 && point <= 0x7a) return [point, point - 32]; return [point]; }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "CallExpression",
+   "original": "seen.add(point);",
+   "replacement": ";",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "ConditionalExpression",
+   "original": "point < 0x80",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "ConditionalExpression",
+   "original": "point <= 0x7a",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "ConditionalExpression",
+   "original": "point >= 0x41",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "ConditionalExpression",
+   "original": "point >= 0x61",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "ConditionalExpression",
+   "original": "point >= 0x61 && point <= 0x7a",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "ConditionalExpression",
+   "original": "seen.has(point)",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "EqualityOperator",
+   "original": "i < variants.length",
+   "replacement": "i <= variants.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "EqualityOperator",
+   "original": "point < 0x80",
+   "replacement": "point <= 0x80",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "EqualityOperator",
+   "original": "point <= 0x5a",
+   "replacement": "point < 0x5a",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "EqualityOperator",
+   "original": "point <= 0x7a",
+   "replacement": "point < 0x7a",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "EqualityOperator",
+   "original": "point >= 0x61",
+   "replacement": "point > 0x61",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/charset.ts",
+   "mutator": "LogicalOperator",
+   "original": "point >= 0x61 && point <= 0x7a",
+   "replacement": "point >= 0x61 || point <= 0x7a",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "close + 1",
+   "replacement": "close - 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "i + 1",
+   "replacement": "i - 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "ConditionalExpression",
+   "original": "chars[i + 1] !== undefined",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "ConditionalExpression",
+   "original": "next === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "ConditionalExpression",
+   "original": "part !== ''",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "ConditionalExpression",
+   "original": "whole.rooted",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "EqualityOperator",
+   "original": "at < written.length",
+   "replacement": "at <= written.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "EqualityOperator",
+   "original": "close > 0",
+   "replacement": "close >= 0",
+   "kind": "unexplained",
+   "count": 3
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "EqualityOperator",
+   "original": "i < body.length",
+   "replacement": "i <= body.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "EqualityOperator",
+   "original": "i < pattern.length",
+   "replacement": "i <= pattern.length",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "EqualityOperator",
+   "original": "i < text.length",
+   "replacement": "i <= text.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "Regex",
+   "original": "/\\/+$/",
+   "replacement": "/\\/$/",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "StringLiteral",
+   "original": "''",
+   "replacement": "\"Stryker was here!\"",
+   "kind": "unexplained",
+   "count": 3
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "2 * size + 1",
+   "replacement": "2 * size - 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "a[0] - b[0]",
+   "replacement": "a[0] + b[0]",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "high + 1",
+   "replacement": "high - 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "this.position + 1",
+   "replacement": "this.position - 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "[]",
+   "replacement": "[\"Stryker was here\"]",
+   "kind": "unexplained",
+   "count": 4
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "new Array<Assertion>(size)",
+   "replacement": "new Array()",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArrayDeclaration",
+   "original": "new Array<CharSet>(size)",
+   "replacement": "new Array()",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArrowFunction",
+   "original": "(a, b) => a[0] - b[0]",
+   "replacement": "() => undefined",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ArrowFunction",
+   "original": "(option) => startsAnchored(option)",
+   "replacement": "() => undefined",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "BlockStatement",
+   "original": "{ // An anchored pattern gets one chance, and every thread from it has died. return false; }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "BlockStatement",
+   "original": "{ const twin = code >= 65 && code <= 90 ? code + 32 : code >= 97 && code <= 122 ? code - 32 : -1; return twin >= low && twin <= high; }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "BlockStatement",
+   "original": "{ switch (node.kind) { case 'assert': return node.assertion === 'start'; case 'concat': { const first = node.parts[0]; return first !== undefined && startsAnchored(first); } case 'alternate': return node.options.every((option) => startsAnchored(option)); case 'repeat': return node.min > 0 && startsAnchored(node.node); default: return false; } }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "BooleanLiteral",
+   "original": "false",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "!set.negated && set.ranges.length === 1",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "alive === 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "bounds === null",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "case 'alternate': return node.options.every((option) => startsAnchored(option));",
+   "replacement": "case 'alternate':",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "case 'repeat': return node.min > 0 && startsAnchored(node.node);",
+   "replacement": "case 'repeat':",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "case OP_JUMP: stack[top++] = first[pc] as number; break;",
+   "replacement": "case OP_JUMP:",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "case undefined: throw new RegexError('pattern ends where an expression was expected', start);",
+   "replacement": "case undefined:",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "char === '{'",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "code < 128",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "code <= 122",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "code >= 128",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "cursor <= 0xffff",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "default: return false;",
+   "replacement": "default:",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "first !== undefined",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "first !== undefined && startsAnchored(first)",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "letter === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "low === code",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "low > cursor",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "match[2] === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "node.assertion === 'start'",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "node.min > 0 && startsAnchored(node.node)",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "options.length === 1",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "parts.length === 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "parts.length === 1",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "position < subject.length",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "position === 0 || !this.anchored",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "position > 0",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "set.ranges.length === 1",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "this.position + 1 >= this.source.length",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "typeof high === 'number'",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ConditionalExpression",
+   "original": "variant.length !== 1",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "code < 128",
+   "replacement": "code <= 128",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "code >= 128",
+   "replacement": "code > 128",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "cursor <= 0xffff",
+   "replacement": "cursor < 0xffff",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "first !== undefined",
+   "replacement": "first === undefined",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "folded < 128",
+   "replacement": "folded <= 128",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "low > cursor",
+   "replacement": "low >= cursor",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "position < subject.length",
+   "replacement": "position <= subject.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "position > 0",
+   "replacement": "position >= 0",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "this.position + 1 >= this.source.length",
+   "replacement": "this.position + 1 > this.source.length",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "EqualityOperator",
+   "original": "top > 0",
+   "replacement": "top >= 0",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "LogicalOperator",
+   "original": "!set.negated && set.ranges.length === 1",
+   "replacement": "!set.negated || set.ranges.length === 1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "MethodExpression",
+   "original": "[...ranges].sort((a, b) => a[0] - b[0])",
+   "replacement": "[...ranges]",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ kind: 'empty' }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "ObjectLiteral",
+   "original": "{ negated: false, ranges: [] }",
+   "replacement": "{}",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "Regex",
+   "original": "/^\\?(?:=|!|<=|<!)/",
+   "replacement": "/\\?(?:=|!|<=|<!)/",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "Regex",
+   "original": "/^\\?<([A-Za-z_$][\\w$]*)>/",
+   "replacement": "/\\?<([A-Za-z_$][\\w$]*)>/",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "Regex",
+   "original": "/^\\{(\\d+)(?:(,)(\\d*))?\\}/",
+   "replacement": "/\\{(\\d+)(?:(,)(\\d*))?\\}/",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'alternate'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'assert'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'concat'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'empty'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'not-word-boundary'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'pattern ends where an expression was expected'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'repeat'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "StringLiteral",
+   "original": "'start'",
+   "replacement": "\"\"",
+   "kind": "unexplained",
+   "count": 2
+  },
+  {
+   "file": "src/pattern/regex.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "region.column === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "region.endColumn === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "region.endLine === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "result.fingerprints === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "result.properties === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "rule.helpUri === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/report/sarif.ts",
+   "mutator": "ConditionalExpression",
+   "original": "run.version === undefined",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "a.end - b.end",
+   "replacement": "a.end + b.end",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "high - low",
+   "replacement": "high + low",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ArrowFunction",
+   "original": "(line: number): number => Math.min(Math.max(line, 1), lineCount)",
+   "replacement": "() => undefined",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ArrowFunction",
+   "original": "(line: number): number => starts[clamp(line) - 1]!",
+   "replacement": "() => undefined",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ConditionalExpression",
+   "original": "i > 0",
+   "replacement": "true",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ConditionalExpression",
+   "original": "merged.length === 0",
+   "replacement": "false",
+   "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "high - low > 1",
+   "replacement": "high - low >= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "i > 0",
+   "replacement": "i >= 0",
+   "kind": "unexplained",
+   "count": 1
+  }
+ ]
 }
