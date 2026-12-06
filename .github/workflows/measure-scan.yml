@@ -1,0 +1,74 @@
+name: Measure scan
+
+# The measurements of a change to the Markdown scanner, run on a branch by
+# hand and read from the log: every scan of a corpus compared whole with
+# another build's, and the time each build takes over it. Dispatched with
+# `ref` set to the branch under change; never on a laptop (the workspace's
+# CI-first rule, 2026-11-11). The corpus is the Markdown of the dependencies,
+# of this repository's docs, and of the four tools that copy the scanner.
+on:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: The spec-core commit, branch or tag whose build the branch is compared with
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    # Where the mutation runs were measured (ADR-0008).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.baseline }}
+          path: baseline
+          persist-credentials: false
+
+      # The baseline's src/, built by this checkout's compiler into its own dist/.
+      - name: Build the baseline
+        run: npx --no-install tsc -p baseline/tsconfig.build.json
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: spec-family/spec-brief
+          path: corpus/spec-brief
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: spec-family/spec-graph
+          path: corpus/spec-graph
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: spec-family/spec-guard
+          path: corpus/spec-guard
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: spec-family/spec-harness
+          path: corpus/spec-harness
+          persist-credentials: false
+
+      - name: Differential and benchmark
+        run: node scripts/bench-scan.mjs --old baseline/dist --new dist --corpus node_modules,docs,corpus --runs 7
