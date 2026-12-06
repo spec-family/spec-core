@@ -1422,3 +1422,21 @@ test files that cover them. The test of comments that never close holds
 1,000 openers a unit under instrumentation, where it held 4,000: the
 quadratic scan then fails it in two seconds, its larger scan 1.8 seconds
 against a bound of 0.3, where at 400 the bound was half the scan's time.
+
+The walk over a paragraph's links in `src/markdown/links.ts` had nine
+such entries: its body emptied, three steps made to step back, and the five
+link records made `{}`, whose `end` the walk then read as `undefined`.
+It now asks before each turn, in the loop's condition, whether the walk
+moved on: `reached`, `Math.min(at, to)`, must pass the last turn's, with
+`!(reached > before)`, which `NaN` fails too, and so does a turn past
+`to`. The condition is that check, so an emptied check ends the walk at
+once rather than leaving it to run without one. Its `false`, its inner
+`true` and `reached >= before` are equivalents, and its message has no
+coverage. Each of the nine was killed by hand within 16 seconds of
+`links.test.ts`, and so were the check's other mutants, `return true`
+among them. The same check in
+the bracket pairing and in the escape pass of `endsOf`, which closes
+their two, cost the scan 4.7% and 5.7% in two runs of `measure-scan.yml`
+(47684888404, 47685029032), where main against itself read -0.9%; with the
+walk's check alone it read -0.3% and -0.7%. Those two stay entries of the
+clock.
