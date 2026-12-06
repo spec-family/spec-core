@@ -127,6 +127,21 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **The mutation gate's full run may hold a worker's crash, and its
+  baseline records each entry's kind (schemaVersion 2).** A mutant whose
+  vitest worker died under it twice, in the exact words Stryker 10.1.1
+  writes for it, passes a full run where the baseline has a `crash` or
+  `clock` entry of its key, and is recorded as kind `crash`; one that no
+  such entry holds is new and fails. A crash never stands for a survivor's
+  entry, nor a survivor for a crash's. Every other error still fails, and
+  the pull request's gate fails every error as before. The summary says
+  how many crashes the baseline held and lists each. A baseline of
+  schemaVersion 1 still reads, its entries never holding a crash; the next
+  `baseline.next.json` a tool commits has kinds. The directive check reads
+  a JavaScript file with the configuration's `mutator.plugins`, as Stryker
+  does. A re-vendor of `mutation` brings both (ADR-0010, amended
+  2026-12-06). Development only: no module a tool ships changes.
+
 - **`lineStarts` in `text` finds line ends with `indexOf`**, the engine's
   own scan, instead of a loop over every UTF-16 unit, which took two to
   three times as long on a large file. spec-guard's whole-engine bench was

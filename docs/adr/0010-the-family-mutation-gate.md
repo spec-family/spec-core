@@ -115,8 +115,8 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   mutant lies in exactly one.
 - The report merges the shards and checks every planned mutant appears once, from its shard. It
   writes `summary.md` for the job's summary, `summary.json` for a machine (counts, both Timeout
-  kinds, every unexplained mutant, refuted comments, the reasons it accepted, the baseline's new
-  and gone), `survivors.txt`, and `merged.json`: one Stryker report, its tests merged by file,
+  kinds, every unexplained mutant, every error and every worker's crash, refuted comments, the
+  reasons it accepted, the baseline's new and gone), `survivors.txt`, and `merged.json`: one Stryker report, its tests merged by file,
   name, line and column, since two tests of one name are two tests (an `it.each` table's rows
   start where the table's call does), and each mutant's `killedBy` and `coveredBy` mapped to them.
 - The score is reported, never a gate.
@@ -128,13 +128,72 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   02:00 UTC, brief 03:00, graph 04:00, guard 05:00, harness 06:00), so two full runs do not share
   the organization's 60 concurrent jobs.
 - A full run is set beside `mutation-baseline.json` at the tool's root: the undetected mutants
-  (unexplained, or the clock's Timeouts) known when it was written, each keyed by file, mutator,
-  original text and replacement, never by line, with a count. The run writes `baseline.next.json`,
-  the baseline it makes, and fails when any undetected mutant is new: the red scheduled run is
-  the alarm, and it blocks no pull request. A mutant gone from the baseline (killed, or recorded
-  by a comment) is listed, and the next baseline drops it.
+  (unexplained, the clock's Timeouts, and the workers' crashes below) known when it was written,
+  each keyed by file, mutator, original text and replacement, never by line, with the kind it was
+  and a count. The run writes `baseline.next.json`, the baseline it makes, and fails when any
+  undetected mutant is new: the red scheduled run is the alarm, and it blocks no pull request. A
+  mutant gone from the baseline (killed, or recorded by a comment) is listed, and the next
+  baseline drops it.
 - Before a release the release workflow's full run must show nothing new; a new one is killed,
   recorded beside its line, or added to the baseline in a pull request before the tag.
+
+### A worker's crash in a full run
+
+A vitest worker that the system kills, or that exits under a mutant, leaves that mutant a
+RuntimeError with no verdict. Stryker restarts the worker and runs the mutant again, and after a
+second death reports it so. Some mutants do this on one run and are killed or time out on the
+next, and no comment can say which.
+
+- **Only Stryker's own reason counts**, an allowlist and not a class: a RuntimeError whose reason
+  is, from its start, Stryker 10.1.1's retry message (`Test runner crashed. Tried twice to restart
+  it without any luck. Last time the error message was: `) followed by `Error: ` and its
+  ChildProcessCrashedError message (`Child process [pid N] exited unexpectedly with exit code C
+  (S). `), where C is a number or `null` and S is `without signal` or a signal's name, as a
+  process killed for memory has code null and `SIGKILL`. The child's output after it is free text.
+  `WORKER_CRASH_REASON` in `scripts/mutation/lib.mjs` is that pattern, written there because the
+  report job installs no package; the test makes the messages from both templates as the
+  installed Stryker holds them and holds the pattern and Stryker's version to them. Every other
+  RuntimeError, "Test runner crashed" over any other error included, every CompileError and every
+  mutant left Pending stay errors with no verdict.
+- **The pull request's gate is unchanged**: every error fails it, a worker's crash included.
+- **A full run's baseline may hold one.** With `gate-baseline`, an allowlisted crash passes only
+  where an entry of its key that is a `crash` or a `clock` holds it; one that no entry holds is
+  new, and fails twice over, listed as new with kind `crash` and as an error with no verdict. A
+  run that only records writes it into `baseline.next.json` as kind `crash`. The summary says
+  `Worker crashes held by the baseline: N.`, lists each crash and the kind of entry that held it,
+  and `summary.json` gives `crashes: [{ mutant, reason, held }]`, so a weekly run that is green
+  only because the baseline held its crashes says so.
+
+### The baseline file
+
+```json
+{
+ "schemaVersion": 2,
+ "entries": [
+  { "file": "src/a.ts", "mutator": "EqualityOperator", "original": "a < b", "replacement": "a <= b", "kind": "clock", "count": 1 }
+ ]
+}
+```
+
+- `kind` is `unexplained` (Survived or NoCoverage), `clock` (a Timeout of the clock) or `crash`
+  (an allowlisted worker's crash). A key with mutants of two kinds has two entries, one a kind,
+  each with its count; a file that gives one key and kind twice is refused. `original` and
+  `replacement` are the source text and the replacement, each run of whitespace read as one space.
+  The report writes the entries sorted by file, mutator, original, replacement and kind, indented
+  by one space, with a newline at the end.
+- A run's mutants of a key are matched to its entries by kind: unexplained and clock stand for
+  each other, as they did before kinds were kept, since a survivor that sometimes meets the clock
+  is one mutant; crash and clock stand for each other; unexplained and crash never do, so a crash
+  does not pass where a survivor was known, nor a survivor where a crash was. The unexplained take
+  their own entries first, then the clock's; the crashes their own, then what is left of the
+  clock's; the clock's Timeouts whatever is left. A clock entry is the only kind both others may
+  take, so no matching holds more, which the test holds against every matching over every count
+  to two of each kind. What is left of the run is new and what is left of the baseline gone, each
+  with its kind.
+- A `schemaVersion: 1` file, whose entries have no kind, still reads: each entry stands for an
+  unexplained mutant or a clock Timeout, never a crash, since it may have been a survivor. A
+  tool's baseline keeps working after a re-vendor, and gets kinds the next time a full run's
+  `baseline.next.json` is committed.
 
 ### Packaging
 
@@ -192,3 +251,34 @@ whose `/*` ended one line and whose `Stryker disable all */` began the next: Str
 and every mutant below it was left out. No second pattern was written. The check reads the
 comments as Stryker does, with its parser and its expression, so no spelling reaches Stryker
 unread.
+
+### 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2
+
+The first full runs of the tools' branches met mutants whose vitest worker died under them on one
+run and were killed or timed out on the next. Each failed the run as an error with no verdict, and
+each got a one-mutator disable, which leaves the mutant out of every run, killed or not, and says
+nothing when the crash stops. The maintainer chose on 2026-12-06 to let a full run's baseline hold
+such a crash instead, with four conditions: only Stryker's own reason for a worker's death counts,
+pinned in a test to the version the directive reader is pinned to; a crash stands only for an
+entry that is a clock Timeout or a crash, never for a survivor, nor a survivor for it; the summary
+counts the crashes it held on a line of their own; and the pull request's gate is unchanged. The
+sections above are that decision. spec-guard's crash disables stay until a later pull request of
+its own, with its baseline recorded with kinds, keeps or removes each with a reason.
+
+A kind is what the second condition needs, and an entry had none, so the baseline file went to
+schemaVersion 2. A schemaVersion 1 file still reads, its entries never holding a crash: an entry
+might have been a survivor, and a migration that guessed each one's kind from one run would guess
+for every entry that run did not meet. The review asked for one change to the pattern as first
+written, `exit code (?:\d+|null)` and a signal name that may hold digits: a process the system
+kills for memory exits with code null and `SIGKILL`. Reading the pattern from Stryker's files when
+the report runs was set aside, since the report job installs no package; the test reads them
+instead.
+
+The same change settled four points the verification of spec-core#89 left. The instrumenter the
+directive reader reads, and the Stryker whose templates make a crash's reason, are held to 10.1.1
+by a test, so an upgrade fails until both are checked again. The reader's JavaScript branch takes
+the configuration's `mutator.plugins` in place of its own list of parser plugins, as Stryker's
+JavaScript parser does. And the test of directive spellings now says, for each, what Stryker's
+instrumenter leaves out: a restore, a block comment on one line and a directive after code, which
+the plan refuses, are each honoured by Stryker, and the rule's own spelling leaves out the next
+line's mutants of its one mutator and nothing else.

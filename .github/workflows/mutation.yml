@@ -21,8 +21,10 @@ name: mutation
 #
 # What fails a run: the plan, the dry run or a shard failing; the shards not holding the plan's
 # mutants each once; a precise equivalence comment refuted. With `gate`: an unexplained mutant
-# (Survived, NoCoverage) or a Timeout of the clock. With `gate-baseline`: an undetected mutant new
-# against the baseline. A Timeout of Stryker's hit counter is a mutant that looped, caught.
+# (Survived, NoCoverage), a Timeout of the clock, or a mutant that ended in an error. With
+# `gate-baseline`: an undetected mutant new against the baseline, or a mutant that ended in an
+# error, unless it is a worker's crash the baseline holds by a `crash` or `clock` entry. A Timeout
+# of Stryker's hit counter is a mutant that looped, caught.
 
 on:
   workflow_call:
@@ -40,7 +42,7 @@ on:
         type: string
         default: ''
       gate:
-        description: 'Fail on an unexplained mutant or a Timeout of the clock'
+        description: 'Fail on an unexplained mutant, a Timeout of the clock, or a mutant that ended in an error'
         type: boolean
         default: false
       baseline:
@@ -48,7 +50,7 @@ on:
         type: string
         default: ''
       gate-baseline:
-        description: 'full: fail when an undetected mutant is new against the baseline'
+        description: "full: fail when an undetected mutant is new against the baseline, or on an error the baseline does not hold as a worker's crash"
         type: boolean
         default: false
       build:
