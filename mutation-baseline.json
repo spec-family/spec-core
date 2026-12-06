@@ -551,7 +551,7 @@
    "original": "at += 1",
    "replacement": "at -= 1",
    "kind": "clock",
-   "count": 2
+   "count": 3
   },
   {
    "file": "src/markdown/links.ts",
@@ -566,6 +566,14 @@
    "mutator": "AssignmentOperator",
    "original": "x += 1",
    "replacement": "x -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "BlockStatement",
+   "original": "{ at += 1; }",
+   "replacement": "{}",
    "kind": "clock",
    "count": 1
   },
@@ -1079,6 +1087,14 @@
    "original": "parts.length === 0",
    "replacement": "false",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/automaton.ts",
+   "mutator": "ConditionalExpression",
+   "original": "seen.has(id)",
+   "replacement": "false",
+   "kind": "clock",
    "count": 1
   },
   {
@@ -2027,6 +2043,14 @@
   },
   {
    "file": "src/text/lines.ts",
+   "mutator": "BlockStatement",
+   "original": "{ const index = clamp(line); const start = starts[index - 1]!; let end = index === lineCount ? text.length : (starts[index] as number); // At most two terminator characters. With the table `lineStarts` builds // neither step reaches past the line's own start: a line holds no // character, terminator included, only in the empty text, and one that // holds only `\\n` follows a `\\n`, since a `\\r` before it would have made // one `\\r\\n` with it. The `max` keeps the promise without leaning on // that, and a test before each step would never decide. if (text.charCodeAt(end - 1) === LF) end -= 1; if (text.charCodeAt(end - 1) === CR) end -= 1; return Math.max(start, end); }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
    "mutator": "ConditionalExpression",
    "original": "i > 0",
    "replacement": "true",
@@ -2045,6 +2069,14 @@
    "file": "src/text/lines.ts",
    "mutator": "EqualityOperator",
    "original": "high - low > 1",
+   "replacement": "high - low <= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "high - low > 1",
    "replacement": "high - low >= 1",
    "kind": "clock",
    "count": 1
@@ -2055,6 +2087,14 @@
    "original": "i > 0",
    "replacement": "i >= 0",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "lf !== -1",
+   "replacement": "lf === -1",
+   "kind": "clock",
    "count": 1
   }
  ]
