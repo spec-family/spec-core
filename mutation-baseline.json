@@ -518,6 +518,14 @@
    "mutator": "UnaryOperator",
    "original": "-1",
    "replacement": "+1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "UnaryOperator",
+   "original": "-1",
+   "replacement": "+1",
    "kind": "unexplained",
    "count": 2
   },
@@ -711,21 +719,21 @@
    "original": "at += 1",
    "replacement": "at -= 1",
    "kind": "clock",
-   "count": 2
+   "count": 1
   },
   {
    "file": "src/markdown/scan.ts",
    "mutator": "AssignmentOperator",
-   "original": "i += 1",
-   "replacement": "i -= 1",
+   "original": "run += 1",
+   "replacement": "run -= 1",
    "kind": "clock",
    "count": 1
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "ConditionalExpression",
-   "original": "!closable",
-   "replacement": "false",
+   "mutator": "BlockStatement",
+   "original": "{ at += 1; }",
+   "replacement": "{}",
    "kind": "clock",
    "count": 1
   },
@@ -735,14 +743,6 @@
    "original": "at < stop",
    "replacement": "true",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "ConditionalExpression",
-   "original": "at < stop && text.charCodeAt(at) === BACKTICK",
-   "replacement": "false",
-   "kind": "clock",
    "count": 1
   },
   {
@@ -796,14 +796,6 @@
   {
    "file": "src/markdown/scan.ts",
    "mutator": "EqualityOperator",
-   "original": "at < stop",
-   "replacement": "at >= stop",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "EqualityOperator",
    "original": "at >= 0",
    "replacement": "at > 0",
    "kind": "unexplained",
@@ -815,14 +807,6 @@
    "original": "from < seen.end",
    "replacement": "from <= seen.end",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "EqualityOperator",
-   "original": "i < frontLines",
-   "replacement": "i <= frontLines",
-   "kind": "crash",
    "count": 1
   },
   {
@@ -843,34 +827,18 @@
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "EqualityOperator",
-   "original": "text.charCodeAt(at) === BACKTICK",
-   "replacement": "text.charCodeAt(at) !== BACKTICK",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "ObjectLiteral",
-   "original": "{ kind, raw: text.slice(start, end), start, end, bodyStart, closeLine: line }",
-   "replacement": "{}",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "StringLiteral",
-   "original": "'`'",
-   "replacement": "\"\"",
-   "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
    "mutator": "UnaryOperator",
    "original": "-1",
    "replacement": "+1",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "BlockStatement",
+   "original": "{ const at = opening(content); let level = 0; while (content.charCodeAt(at + level) === HASH) level += 1; // Seven are text. None is 0 whatever follows, which is what this returns. if (level > 6) return 0; const next = at + level; if (next === content.length) return level; const ch = content.charCodeAt(next); return ch === SPACE || ch === TAB ? level : 0; }",
+   "replacement": "{}",
+   "kind": "clock",
    "count": 1
   },
   {
@@ -894,6 +862,22 @@
    "mutator": "EqualityOperator",
    "original": "content.charCodeAt(i) === SPACE",
    "replacement": "content.charCodeAt(i) !== SPACE",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "EqualityOperator",
+   "original": "mark !== '='",
+   "replacement": "mark === '='",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "StringLiteral",
+   "original": "'='",
+   "replacement": "\"\"",
    "kind": "clock",
    "count": 1
   },
@@ -1247,6 +1231,14 @@
    "original": "i + 1",
    "replacement": "i - 1",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
+   "mutator": "AssignmentOperator",
+   "original": "i += 1",
+   "replacement": "i -= 1",
+   "kind": "clock",
    "count": 1
   },
   {
