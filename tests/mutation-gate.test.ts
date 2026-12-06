@@ -8,7 +8,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -18,7 +18,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   V1_KIND,
-  WORKER_CRASH_REASON,
+  WORKER_CRASH_REASONS,
+  type WorkerCrash,
   baselineFile,
   baselineKey,
   baselineKind,
@@ -45,9 +46,11 @@ import {
   share,
   shardIgnorer,
   shareRanges,
+  storedCode,
   tally,
   timeoutKind,
   undetected,
+  workerCrash,
   type Location,
   type Mutant,
   type ShardReport,
@@ -96,6 +99,74 @@ async function crashReasons(): Promise<(crash: Crash) => string> {
 const crashReason = await crashReasons();
 /** A worker the system killed, as for memory: exit code null and a signal. */
 const KILLED = crashReason({ pid: 4242, code: null, signal: 'SIGKILL', output: 'Last part of stdout and stderr was:\n\t<--- Last few GCs --->' });
+
+/** The installed vitest, whose worker's exit is the crash the vitest runner meets. */
+const VITEST = dirname(createRequire(import.meta.url).resolve('vitest/package.json'));
+
+/**
+ * Vitest's error for a worker that exited under it, made as vitest makes it: the function that
+ * makes it, read out of the installed dist and run on a runner of the given state and test files,
+ * and the states vitest's runner has. A dist that holds neither where this reads it fails here.
+ */
+function vitestExits(): { states: string[]; exit(code: number | null, signal: string | null, state: string, files: string[]): Error } {
+  const chunks = join(VITEST, 'dist', 'chunks');
+  const start = 'emitUnexpectedExit = (code, signal) => {';
+  const holding = readdirSync(chunks)
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => readFileSync(join(chunks, name), 'utf8'))
+    .filter((text) => text.includes(start));
+  if (holding.length !== 1) throw new Error(`vitest's dist holds emitUnexpectedExit in ${holding.length} chunks, where this test reads it in one`);
+  const text = holding[0]!;
+  const from = text.indexOf(start) + 'emitUnexpectedExit = '.length;
+  const to = text.indexOf('\n\t};', from);
+  const source = text.slice(from, to + '\n\t}'.length);
+  if (to === -1 || !source.includes('`Worker exited unexpectedly ${errorDetails}during ${this._state} state${testFileDetails}`')) {
+    throw new Error("vitest's emitUnexpectedExit makes no \"Worker exited unexpectedly\" error where this test reads it");
+  }
+  const block = /var RunnerState = [^\n]*\n((?:\tRunnerState\["[A-Z_]+"\] = "[a-z_]+";\n)+)/.exec(text)?.[1];
+  if (block === undefined) throw new Error("vitest's dist holds no RunnerState where this test reads it");
+  const RunnerState = Object.fromEntries([...block.matchAll(/\["([A-Z_]+)"\] = "([a-z_]+)"/g)].map((m) => [m[1]!, m[2]!]));
+  const make = new Function('RunnerState', `return (${source});`) as (this: unknown, states: Record<string, string>) => (code: number | null, signal: string | null) => void;
+  return {
+    states: Object.values(RunnerState),
+    exit(code, signal, state, files) {
+      let error: Error | undefined;
+      const runner = { _state: state, _lastTestFiles: files, _eventEmitter: { emit: (_event: string, raised: Error) => void (error = raised) } };
+      make.call(runner, RunnerState)(code, signal);
+      if (error === undefined) throw new Error("vitest's emitUnexpectedExit raised no error");
+      return error;
+    },
+  };
+}
+const vitestExit = vitestExits();
+
+/**
+ * The two other ways Stryker writes a test runner's death after its retry's words, each made as
+ * Stryker makes it from the installed dist:
+ * - a run that rejects in Stryker's child, which the child sends as its errorToString and the
+ *   parent raises inside a StrykerError (child-process-proxy-worker.js, child-process-proxy.js);
+ * - an OutOfMemoryError, raised where the child's output says the heap ran out
+ *   (out-of-memory-error.js), whose message Stryker sets to `Process ` alone.
+ */
+async function otherCrashReasons(): Promise<{ rejected(error: Error): string; outOfMemory(pid: number, code: number | null): string }> {
+  const prefix = /^const ERROR_MESSAGE = '([^'\\]*)';$/m.exec(strykerFile('test-runner/retry-rejected-decorator.js'))?.[1];
+  if (prefix === undefined) throw new Error("Stryker's retry holds no ERROR_MESSAGE where this test reads it");
+  if (!strykerFile('child-proxy/child-process-proxy-worker.js').includes('error: errorToString(err),')) throw new Error("Stryker's child sends a rejection otherwise than this test reads it");
+  if (!strykerFile('child-proxy/child-process-proxy.js').includes('.reject(new StrykerError(message.error));')) throw new Error("Stryker's parent raises a rejection otherwise than this test reads it");
+  const proxy = strykerFile('child-proxy/child-process-proxy.js');
+  if (!proxy.includes("output.includes('JavaScript heap out of memory')") || !proxy.includes('new OutOfMemoryError(this.worker.pid, code)')) throw new Error("Stryker's parent tells a child out of memory otherwise than this test reads it");
+  if (/this\.message = '([^']*)';/.exec(strykerFile('child-proxy/out-of-memory-error.js'))?.[1] !== 'Process ') throw new Error("Stryker's OutOfMemoryError has another message than this test reads");
+  const from = createRequire(join(STRYKER, 'package.json'));
+  const util = (await import(pathToFileURL(from.resolve('@stryker-mutator/util')).href)) as { errorToString(error: unknown): string; StrykerError: new (message: string) => Error };
+  const { OutOfMemoryError } = (await import(pathToFileURL(join(STRYKER, 'dist', 'src', 'child-proxy', 'out-of-memory-error.js')).href)) as {
+    OutOfMemoryError: new (pid: number, code: number | null) => Error;
+  };
+  return {
+    rejected: (error) => `${prefix}${util.errorToString(new util.StrykerError(util.errorToString(error)))}`,
+    outOfMemory: (pid, code) => `${prefix}${util.errorToString(new OutOfMemoryError(pid, code))}`,
+  };
+}
+const otherCrash = await otherCrashReasons();
 
 const made: string[] = [];
 afterEach(() => {
@@ -296,33 +367,80 @@ describe('the comments the plan reads', () => {
 });
 
 describe('a worker that crashed', () => {
-  it('is read from Stryker 10.1.1, whose two templates and whose errorToString make the reason the pattern holds', () => {
-    // The templates are core's and errorToString util's, as core resolves it; the vitest runner is
-    // the one whose worker crashes. Stryker publishes every package at one version.
+  /** The one entry of the allowlist that holds a reason, or none, as workerCrash and each pattern say. */
+  const expectEntry = (reason: string, entry: WorkerCrash | undefined): void => {
+    expect(workerCrash({ status: 'RuntimeError', reason }), reason).toBe(entry);
+    expect(isWorkerCrash({ status: 'RuntimeError', reason }), reason).toBe(entry !== undefined);
+    expect(baselineKind({ status: 'RuntimeError', reason }), reason).toBe(entry === undefined ? undefined : 'crash');
+    for (const [name, pattern] of Object.entries(WORKER_CRASH_REASONS)) expect(pattern.test(reason), `${name}: ${reason}`).toBe(name === entry);
+  };
+
+  it('is read from Stryker 10.1.1 and vitest 5.1.0, whose templates and whose errorToString make the reasons the patterns hold', () => {
+    // The templates are core's and vitest's, and errorToString util's, as core resolves it; the
+    // vitest runner is the one whose worker crashes. Stryker publishes every package at one version.
     const from = createRequire(join(STRYKER, 'package.json'));
     const at = [join(STRYKER, 'package.json'), from.resolve('@stryker-mutator/util/package.json'), createRequire(import.meta.url).resolve('@stryker-mutator/vitest-runner/package.json')];
     expect(at.map(versionAt)).toEqual(['10.1.1', '10.1.1', '10.1.1']);
+    expect(versionAt(join(VITEST, 'package.json'))).toBe('5.1.0');
+    expect([...vitestExit.states].sort()).toEqual(['idle', 'start_failure', 'started', 'starting', 'stopped', 'stopping']);
+    expect(Object.keys(WORKER_CRASH_REASONS)).toEqual(['child process', 'vitest worker', 'out of memory']);
   });
 
-  it("is a RuntimeError whose reason is Stryker's, with any pid, exit code, signal and output, a code null with SIGKILL among them", () => {
+  it("is a RuntimeError whose reason is Stryker's for a child process that exited with a code over 0, or with none and a signal", () => {
     const reasons = [
       KILLED,
       crashReason({ pid: 7, code: 1, signal: null, output: 'Stdout and stderr were empty.' }),
       crashReason({ pid: 31337, code: null, signal: 'SIGSEGV', output: 'Last part of stdout and stderr was:\n\tSegmentation fault\n\t(core dumped)' }),
       crashReason({ pid: 99, code: null, signal: 'SIGUSR2', output: '' }),
-      crashReason({ pid: 100, code: 134, signal: null, output: 'Last part of stdout and stderr was:\n\tFATAL ERROR: Reached heap limit' }),
+      crashReason({ pid: 100, code: 134, signal: null, output: 'Last part of stdout and stderr was:\n\tAborted' }),
+      crashReason({ pid: 101, code: 255, signal: null, output: 'Stdout and stderr were empty.' }),
     ];
     expect(KILLED).toMatch(/^Test runner crashed\. .* exited unexpectedly with exit code null \(SIGKILL\)\. Last part of stdout/);
-    for (const reason of reasons) {
-      expect(WORKER_CRASH_REASON.test(reason), reason).toBe(true);
-      expect(isWorkerCrash({ status: 'RuntimeError', reason }), reason).toBe(true);
-      expect(baselineKind({ status: 'RuntimeError', reason }), reason).toBe('crash');
-    }
+    for (const reason of reasons) expectEntry(reason, 'child process');
   });
 
-  it("is nothing else: another error after the retry's words, a suite that did not load, the crash without the retry, or any other status", () => {
+  it("is a RuntimeError whose reason is Stryker's for a run that rejected with vitest's worker exit, with a code over 0 or a signal, in each state, with any test files", () => {
+    const exits: [number | null, string | null][] = [
+      [1, null],
+      [137, null],
+      [null, 'SIGKILL'],
+    ];
+    for (const state of vitestExit.states) {
+      for (const files of [[], ['/work/tests/a.test.ts'], ['/work/tests/a.test.ts', '/work/tests/b.test.ts']]) {
+        for (const [code, signal] of exits) expectEntry(otherCrash.rejected(vitestExit.exit(code, signal, state, files)), 'vitest worker');
+      }
+    }
+    expect(otherCrash.rejected(vitestExit.exit(1, null, 'started', ['/work/tests/a.test.ts']))).toMatch(
+      /was: Error: Error: Worker exited unexpectedly with exit code 1 during started state while running test file \/work\/tests\/a\.test\.ts\n/,
+    );
+  });
+
+  it("is a RuntimeError whose reason is Stryker's for a child process whose output said its heap ran out", () => {
+    const exits: [number, number | null][] = [
+      [4242, 134],
+      [7, 1],
+      [8, null],
+    ];
+    for (const [pid, code] of exits) expectEntry(otherCrash.outOfMemory(pid, code), 'out of memory');
+  });
+
+  it("holds the crashes the family's runs have met by the child process entry: guard's two and core's of round 27", () => {
+    // As recorded: the child crashed on vitest's unhandled 'error' event of a worker that exited, and
+    // the record cut the output short. Guard's crash at structure.ts:120 is recorded by its shape and
+    // its pid alone.
+    const tokenizer =
+      "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: Child process [pid 50960] exited unexpectedly with exit code 1 (without signal). Last part of stdout and stderr was:\n\tnode:events:505\n\t    throw er; // Unhandled 'error' event\n\t ... Error: Worker exited unexpectedly with exit code 1 during started state while running test file .../tests/tokenizer.test.ts";
+    const structure = tokenizer.replace('[pid 50960]', () => '[pid 68923]');
+    const round27 =
+      "Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: Child process [pid 2682] exited unexpectedly with exit code 1 (without signal). Last part of stdout and stderr was:\n\tnode:events:505\n\t    throw er; // Unhandled 'error' event\n\t    ^\n\t\n\tError: Worker exited unexpectedly with exit code 1 during started state while running test file /home/runner/work/spec-core/spec-core/.stryker-tmp/sandbox-WjSqTs/tests/markdown/tables.test.ts\n\t    at Worker.emitUnexpectedExit (file:///home/runner/work/spec-core/spec-core/node_modules/vitest/dist/chunks/index.1TqnEahn.js:5388:33)";
+    for (const reason of [tokenizer, structure, round27]) expectEntry(reason, 'child process');
+  });
+
+  it("is nothing else: another error after the retry's words, a normal exit, a suite that did not load, the crash without the retry, or any other status", () => {
     const crash = crashReason({ pid: 7, code: 1, signal: null, output: 'Stdout and stderr were empty.' });
     const prefix = crash.slice(0, crash.indexOf('Error: '));
+    const vitest = otherCrash.rejected(vitestExit.exit(1, null, 'started', ['/work/tests/a.test.ts']));
+    const memory = otherCrash.outOfMemory(7, 134);
     const refused = [
       `${prefix}Error: Cannot find module '/work/src/a.ts' imported from /work/tests/a.test.ts`,
       `${prefix}TypeError: Child process [pid 7] exited unexpectedly with exit code 1 (without signal). Stdout and stderr were empty.`,
@@ -331,9 +449,19 @@ describe('a worker that crashed', () => {
       ` ${crash}`,
       crash.replace('[pid 7]', '[pid x]'),
       crash.replace('exit code 1', 'exit code -1'),
+      crash.replace('exit code 1', 'exit code 01'),
       crash.replace('(without signal)', '(sigkill)'),
+      crash.replace('(without signal)', '(SIGKILL)'),
       crash.replace('(without signal). ', '(without signal) '),
       crash.replace('Tried twice', 'Tried once'),
+      crashReason({ pid: 7, code: 0, signal: null, output: 'Stdout and stderr were empty.' }),
+      crashReason({ pid: 7, code: null, signal: null, output: 'Stdout and stderr were empty.' }),
+      otherCrash.rejected(vitestExit.exit(0, null, 'started', ['/work/tests/a.test.ts'])),
+      otherCrash.rejected(vitestExit.exit(null, null, 'started', ['/work/tests/a.test.ts'])),
+      vitest.replace('Error: Error: ', () => 'Error: '),
+      vitest.replace('during started state', () => 'during running state'),
+      memory.replace('Error: Process \n', () => 'Error: Process 7\n'),
+      memory.slice(0, memory.indexOf('\n')),
       '',
     ];
     for (const reason of refused) {
@@ -606,6 +734,27 @@ describe('the baseline', () => {
     ]);
     // A kind no schemaVersion 2 entry has is not written.
     expect(() => baselineFile(new Map([[k('src/a.ts', V1_KIND), 1]]))).toThrow("a baseline entry's kind is one of unexplained, clock, crash");
+  });
+
+  it('keys a replacement as Stryker prints it, less the comments it prints first, and reads a file written with them', () => {
+    // Stryker prints the node's leading comments before its code, a line comment among them.
+    const printed = m(2, 17, 22, '// mutation-equivalent next-line ArithmeticOperator `a + 2` -> `a - 2`: the sum is never read\n/* v8 ignore next */ a - 2');
+    expect(baselineKey(lines, printed)).toBe(baselineKey(lines, m(2, 17, 22, 'a - 2')));
+    // A schemaVersion 1 entry written before the key left them out, its line ends spaces, holds it.
+    const entry = { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: 'a + 2', replacement: '/* v8 ignore next */ a - 2', count: 1 };
+    const known = readBaseline({ schemaVersion: 1, entries: [entry] });
+    const { added, gone } = compareBaseline(known, new Map([[entryKey(baselineKey(lines, printed), 'unexplained'), 1]]));
+    expect({ added, gone }).toEqual({ added: [], gone: [] });
+    expect(storedCode('/* a */ /* b\n c */\n a -\n 2')).toBe('a - 2');
+    expect(storedCode('/* never closed a')).toBe('/* never closed a');
+    // The file lost a line comment's end, so where its code starts is not known: it stays.
+    expect(storedCode('// a b')).toBe('// a b');
+    // Two entries that differ by a comment alone are one key, counted together; one written twice is still refused.
+    const crash = { ...entry, kind: 'crash' };
+    expect(readBaseline({ schemaVersion: 2, entries: [crash, { ...crash, replacement: 'a - 2' }] })).toEqual(
+      new Map([[entryKey(JSON.stringify(['src/a.ts', 'ArithmeticOperator', 'a + 2', 'a - 2']), 'crash'), 2]]),
+    );
+    expect(() => readBaseline({ schemaVersion: 2, entries: [crash, crash] })).toThrow('twice, where one entry holds both counts');
   });
 
   it('reads a schemaVersion 1 file, each entry unexplained or clock, two of one key counted together', () => {

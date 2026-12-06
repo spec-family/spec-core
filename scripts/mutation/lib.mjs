@@ -77,30 +77,52 @@ export function timeoutKind(m) {
 }
 
 /**
- * The reason Stryker gives a mutant whose test runner's worker process died under it twice: its
- * retry's `ERROR_MESSAGE` (dist/src/test-runner/retry-rejected-decorator.js in
- * @stryker-mutator/core), then the last error as @stryker-mutator/util's errorToString writes it,
- * `Error: ` and the message of a ChildProcessCrashedError (dist/src/child-proxy/child-process-proxy.js),
- * whose exit code is null and signal named where the system killed the process, as for memory.
- * The child's own output follows, free text. The pattern is anchored at the start and holds every
- * word of both templates, so a "Test runner crashed" over any other error, a suite that did not
- * load, is no crash.
+ * The reasons Stryker gives a mutant whose test runner died under it twice, an allowlist of three.
+ * Each starts with Stryker's retry's `ERROR_MESSAGE` (dist/src/test-runner/retry-rejected-decorator.js
+ * in @stryker-mutator/core), then the last error as @stryker-mutator/util's errorToString writes it:
  *
- * It is written here, not read from Stryker's files when a report runs, because the report job
- * installs no package (.github/workflows/mutation.yml). tests/mutation-gate.test.ts makes the
- * messages from both templates as the installed Stryker holds them, holds this pattern to them,
- * and holds that Stryker to 10.1.1, so an upgrade that changes either template fails there.
+ * - `child process`: a ChildProcessCrashedError (dist/src/child-proxy/child-process-proxy.js),
+ *   Stryker's own child process gone, with a positive exit code and no signal, or code null and the
+ *   signal the system killed it with, as for memory. Its output follows, free text. This is the
+ *   crash the family has recorded: vitest's worker exits between two of its tasks, vitest emits
+ *   "Worker exited unexpectedly" with nothing listening, and that kills the child with code 1.
+ * - `vitest worker`: vitest's own error for that exit ("Worker exited unexpectedly", in vitest's
+ *   dist), as Stryker writes a run that rejects with it: the child's errorToString inside a
+ *   StrykerError, so `Error: Error: `. A positive exit code or a signal, one of vitest's runner
+ *   states, and the files it ran.
+ * - `out of memory`: Stryker's OutOfMemoryError (dist/src/child-proxy/out-of-memory-error.js), a
+ *   child whose output says the heap ran out, whose message is `Process ` and nothing else.
+ *
+ * An exit code of 0 is a process that ended as it meant to, and no crash. Each pattern is anchored
+ * at the start and holds every word of its template, so a "Test runner crashed" over any other
+ * error, a suite that did not load, is no crash.
+ *
+ * They are written here, not read from Stryker's and vitest's files when a report runs, because the
+ * report job installs no package (.github/workflows/mutation.yml). tests/mutation-gate.test.ts makes
+ * each message from its template as the installed packages hold it, holds these patterns to them,
+ * and holds Stryker to 10.1.1 and vitest to 5.1.0, so an upgrade that changes a template fails there.
  */
-export const WORKER_CRASH_REASON =
-  /^Test runner crashed\. Tried twice to restart it without any luck\. Last time the error message was: Error: Child process \[pid \d+\] exited unexpectedly with exit code (?:\d+|null) \((?:without signal|SIG[A-Z0-9]+)\)\./;
+export const WORKER_CRASH_REASONS = Object.freeze({
+  'child process':
+    /^Test runner crashed\. Tried twice to restart it without any luck\. Last time the error message was: Error: Child process \[pid \d+\] exited unexpectedly with exit code (?:[1-9]\d* \(without signal\)|null \(SIG[A-Z0-9]+\))\./,
+  'vitest worker':
+    /^Test runner crashed\. Tried twice to restart it without any luck\. Last time the error message was: Error: Error: Worker exited unexpectedly with (?:exit code [1-9]\d*|signal SIG[A-Z0-9]+) during (?:idle|starting|started|start_failure|stopping|stopped) state(?: while running test files? [^\n]+)?\n/,
+  'out of memory': /^Test runner crashed\. Tried twice to restart it without any luck\. Last time the error message was: Error: Process \n/,
+});
 
 /**
- * Whether a mutant ended because its worker crashed: a RuntimeError whose reason is the one
- * WORKER_CRASH_REASON reads, and nothing else. A full run's baseline may hold such a mutant as kind
- * `crash`; the pull request's gate fails it as every error, since a crash says nothing of a verdict.
+ * Which of WORKER_CRASH_REASONS a mutant's reason is, where it is a RuntimeError, or undefined. A
+ * full run's baseline may hold such a mutant as kind `crash`; the pull request's gate fails it as
+ * every error, since a crash says nothing of a verdict.
  */
+export function workerCrash(m) {
+  if (m.status !== 'RuntimeError' || typeof m.reason !== 'string') return undefined;
+  return Object.keys(WORKER_CRASH_REASONS).find((name) => WORKER_CRASH_REASONS[name].test(m.reason));
+}
+
+/** Whether a mutant ended because its worker crashed, as workerCrash reads its reason. */
 export function isWorkerCrash(m) {
-  return m.status === 'RuntimeError' && typeof m.reason === 'string' && WORKER_CRASH_REASON.test(m.reason);
+  return workerCrash(m) !== undefined;
 }
 
 // ---------------------------------------------------------------------------------- locations
@@ -734,9 +756,9 @@ export function countProblems(expected, actual) {
 
 // The baseline holds the undetected mutants a full run knows of, so that a full run's alarm means
 // one that is new. An entry is keyed by the file, the mutator, the whole source text it replaces
-// and the replacement, each run of whitespace read as one space, never the line, which every edit
-// above it moves: the maintainer's survivor-diff keys a survivor so too, but by the first 80 and 60
-// characters. Two mutants with one key are counted.
+// and the replacement less the comments Stryker prints before it, each run of whitespace read as
+// one space, never the line, which every edit above it moves: the maintainer's survivor-diff keys a
+// survivor so too, but by the first 80 and 60 characters. Two mutants with one key are counted.
 //
 // Since schemaVersion 2 each entry also says what kind of undetected mutant it is: `unexplained`
 // (Survived or NoCoverage), `clock` (a Timeout of the clock) or `crash` (a worker's crash, as
@@ -758,9 +780,29 @@ export const HELD_BY = Object.freeze({
   clock: Object.freeze(['clock', 'unexplained', V1_KIND, 'crash']),
 });
 
-/** The baseline key of a mutant, given its file's source lines. */
+/**
+ * The baseline key of a mutant, given its file's source lines. Its replacement is the code Stryker
+ * prints, less the node's own comments it prints first (printedCode), so a comment reworded or
+ * added over the node, a precise one among them, leaves the key as it was.
+ */
 export function baselineKey(lines, m) {
-  return JSON.stringify([m.file, m.mutator, normalizeCode(originalText(lines, m)), normalizeCode(m.replacement)]);
+  return JSON.stringify([m.file, m.mutator, normalizeCode(originalText(lines, m)), normalizeCode(printedCode(m.replacement))]);
+}
+
+/**
+ * A baseline file's replacement keyed as baselineKey keys a run's, for an entry written before the
+ * key left out the comments. The file holds it as normalizeCode wrote it, every line end a space, so
+ * the block comments it starts with go, and a line comment stays, whose end the file no longer
+ * shows: that entry is gone and its mutant new once, until the next baseline writes it again.
+ */
+export function storedCode(replacement) {
+  let code = normalizeCode(replacement);
+  while (code.startsWith('/*')) {
+    const end = code.indexOf('*/', 2);
+    if (end === -1) break;
+    code = code.slice(end + 2).trimStart();
+  }
+  return code;
 }
 
 /** A baseline entry's key: a mutant's baseline key and the kind it is recorded as. */
@@ -793,19 +835,24 @@ export function baselineFile(counts) {
  * A baseline file, schemaVersion 1 or 2, read back into a map of entry key to count; a file that
  * does not read as one throws. A schemaVersion 1 entry has no kind and reads as V1_KIND. A
  * schemaVersion 2 file holds one entry for a key and kind, as baselineFile writes it: a second is
- * refused, where its count belongs in the first.
+ * refused, where its count belongs in the first. Each replacement is keyed as baselineKey keys a
+ * run's (storedCode), and two entries that differ only by the comments it leaves out are one.
  */
 export function readBaseline(json) {
   const version = json !== null && typeof json === 'object' ? json.schemaVersion : undefined;
   if ((version !== 1 && version !== 2) || !Array.isArray(json.entries)) throw new Error('the baseline is no { schemaVersion: 1 or 2, entries: [...] }');
   const shape = version === 1 ? '{ file, mutator, original, replacement, count }' : `{ file, mutator, original, replacement, kind (${BASELINE_KINDS.join(', ')}), count }`;
   const counts = new Map();
+  const written = new Set();
   for (const e of json.entries) {
     const fields = e !== null && typeof e === 'object' && ['file', 'mutator', 'original', 'replacement'].every((f) => typeof e[f] === 'string') && Number.isInteger(e.count) && e.count >= 1;
     const kind = version === 1 ? !Object.hasOwn(e ?? {}, 'kind') : BASELINE_KINDS.includes(e?.kind);
     if (!fields || !kind) throw new Error(`the baseline entry ${JSON.stringify(e)} is no ${shape}`);
-    const key = JSON.stringify([e.file, e.mutator, e.original, e.replacement, version === 1 ? V1_KIND : e.kind]);
-    if (version === 2 && counts.has(key)) throw new Error(`the baseline holds the entry ${JSON.stringify(e)} twice, where one entry holds both counts`);
+    const as = version === 1 ? V1_KIND : e.kind;
+    const raw = JSON.stringify([e.file, e.mutator, e.original, e.replacement, as]);
+    if (version === 2 && written.has(raw)) throw new Error(`the baseline holds the entry ${JSON.stringify(e)} twice, where one entry holds both counts`);
+    written.add(raw);
+    const key = JSON.stringify([e.file, e.mutator, e.original, storedCode(e.replacement), as]);
     counts.set(key, (counts.get(key) ?? 0) + e.count);
   }
   return counts;

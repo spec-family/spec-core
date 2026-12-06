@@ -133,7 +133,9 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   the organization's 60 concurrent jobs.
 - A full run is set beside `mutation-baseline.json` at the tool's root: the undetected mutants
   (unexplained, the clock's Timeouts, and the workers' crashes below) known when it was written,
-  each keyed by file, mutator, original text and replacement, never by line, with the kind it was
+  each keyed by file, mutator, original text and replacement as Stryker prints it less the
+  comments it prints first, so a comment reworded over a line moves no key, never by line, with
+  the kind it was
   and a count. The run writes `baseline.next.json`, the baseline it makes, and fails when any
   undetected mutant is new: the red scheduled run is the alarm, and it blocks no pull request. A
   mutant gone from the baseline (killed, or recorded by a comment) is listed, and the next
@@ -150,15 +152,29 @@ next, and no comment can say which.
 
 - **Only Stryker's own reason counts**, an allowlist and not a class: a RuntimeError whose reason
   is, from its start, Stryker 10.1.1's retry message (`Test runner crashed. Tried twice to restart
-  it without any luck. Last time the error message was: `) followed by `Error: ` and its
-  ChildProcessCrashedError message (`Child process [pid N] exited unexpectedly with exit code C
-  (S). `), where C is a number or `null` and S is `without signal` or a signal's name, as a
-  process killed for memory has code null and `SIGKILL`. The child's output after it is free text.
-  `WORKER_CRASH_REASON` in `scripts/mutation/lib.mjs` is that pattern, written there because the
-  report job installs no package; the test makes the messages from both templates as the
-  installed Stryker holds them and holds the pattern and Stryker's version to them. Every other
-  RuntimeError, "Test runner crashed" over any other error included, every CompileError and every
-  mutant left Pending stay errors with no verdict.
+  it without any luck. Last time the error message was: `) followed by one of three errors, each
+  as Stryker's errorToString writes it:
+  - `child process`: `Error: ` and a ChildProcessCrashedError's message (`Child process [pid N]
+    exited unexpectedly with exit code C (S). `), where C is a number over 0 and S `without
+    signal`, or C is `null` and S a signal's name, as a process killed for memory has code null
+    and `SIGKILL`. The child's output after it is free text. Every crash the family's runs have
+    met is this one: Stryker's child dies on vitest's unhandled `error` event of a worker that
+    exited, with exit code 1, and vitest's own words are in that output.
+  - `vitest worker`: `Error: Error: ` and vitest 5.1.0's message for a worker that exited under
+    it (`Worker exited unexpectedly with exit code C during S state`, C over 0, or `with signal
+    X`; then the test files it was running, if any), as Stryker writes a run that rejected with
+    it: the child sends the error's text, and the parent raises it inside a StrykerError.
+  - `out of memory`: `Error: Process ` and the end of that line, Stryker's OutOfMemoryError, which
+    it raises in place of the first where the child's output says the heap ran out.
+
+  A code of 0 is a process that ended normally and no crash, and neither is an exit with neither a
+  code nor a signal. `WORKER_CRASH_REASONS` in `scripts/mutation/lib.mjs` holds the three
+  patterns, written there because the report job installs no package; `workerCrash` names the one
+  that holds a reason. The test makes each message as the installed Stryker and vitest make it,
+  from their templates read out of their dist files, holds every pattern to them and to no other
+  entry's, holds Stryker's version at 10.1.1 and vitest's at 5.1.0, and fails where a template is
+  not where it reads it. Every other RuntimeError, "Test runner crashed" over any other error
+  included, every CompileError and every mutant left Pending stay errors with no verdict.
 - **The pull request's gate is unchanged**: every error fails it, a worker's crash included.
 - **A full run's baseline may hold one.** With `gate-baseline`, an allowlisted crash passes only
   where an entry of its key that is a `crash` or a `clock` holds it; one that no entry holds is
@@ -183,7 +199,12 @@ next, and no comment can say which.
 - `kind` is `unexplained` (Survived or NoCoverage), `clock` (a Timeout of the clock) or `crash`
   (an allowlisted worker's crash). A key with mutants of two kinds has two entries, one a kind,
   each with its count; a file that gives one key and kind twice is refused. `original` and
-  `replacement` are the source text and the replacement, each run of whitespace read as one space.
+  `replacement` are the source text and the replacement less the comments Stryker prints before
+  it, each run of whitespace read as one space. An entry written with those comments, as one
+  written before 2026-12-06 may be, is read less the block comments it starts with, and two
+  entries that are then one key count together. One that starts with a line comment stays as
+  written, since the file no longer shows where that comment ends: it is gone and its mutant new
+  once, until the next baseline writes it again. No tool's baseline held one on 2026-12-06.
   The report writes the entries sorted by file, mutator, original, replacement and kind, indented
   by one space, with a newline at the end.
 - A run's mutants of a key are matched to its entries by kind: unexplained and clock stand for
@@ -290,6 +311,19 @@ JavaScript parser does. And the test of directive spellings now says, for each, 
 instrumenter leaves out: a restore, a block comment on one line and a directive after code, which
 the plan refuses, are each honoured by Stryker, and the rule's own spelling leaves out the next
 line's mutants of its one mutator and nothing else.
+
+The review of spec-core#94 changed four things. The allowlist held the child process's message
+alone, and two entries joined it: vitest's message for a worker that exited under it, and
+Stryker's for a child whose heap ran out. Each crash the family's runs had recorded, spec-guard's
+two and spec-core's of round 27, read in full, is the first: Stryker's child died with exit code 1
+on vitest's unhandled `error` event, vitest's words in its output. vitest 5.1.0's pool reports a
+worker's exit inside a run as an error outside a test run rather than rejecting with it, so no run
+has met the second entry; the test holds vitest's version, so a release that changes either
+message is read again. A code of 0, a normal end, no longer counts as a crash. A baseline's key
+leaves out the comments Stryker prints before a replacement on both sides, a run's mutants and a
+file's entries, so a tool's entries still hold their mutants after its re-vendor. And the
+directive check reads the head's parser plugins, which Stryker runs with, where it read the merge
+base's.
 
 ### 2026-12-06: spec-core on its own gate
 

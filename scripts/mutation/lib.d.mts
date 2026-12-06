@@ -105,7 +105,8 @@ export const CONCURRENCY: number;
 export const PIECE_LIMIT: number;
 export const MUTATOR_NAMES: string[];
 export const HIT_LIMIT_REASON: RegExp;
-export const WORKER_CRASH_REASON: RegExp;
+export type WorkerCrash = 'child process' | 'vitest worker' | 'out of memory';
+export const WORKER_CRASH_REASONS: Readonly<Record<WorkerCrash, RegExp>>;
 export const CONFIG_FILE: string;
 export const EQUIVALENT_DIRECTIVE: string;
 export const EQUIVALENT_REASON_PREFIX: string;
@@ -114,6 +115,7 @@ export const V1_KIND: 'unexplained or clock';
 export const HELD_BY: Readonly<Record<BaselineKind, ReadonlyArray<BaselineKind | 'unexplained or clock'>>>;
 
 export function timeoutKind(m: { status?: string | undefined; reason?: string | undefined }): 'hit-limit' | 'clock';
+export function workerCrash(m: { status?: string | undefined; reason?: string | undefined }): WorkerCrash | undefined;
 export function isWorkerCrash(m: { status?: string | undefined; reason?: string | undefined }): boolean;
 export function relative(root: string, file: string): string;
 export function fromReport(file: string, m: unknown): Mutant;
@@ -130,6 +132,7 @@ export function strykerDirectives(mutator?: Record<string, unknown>): Promise<{ 
 export function directiveProblems(root: string, files: string[], mutator?: Record<string, unknown>): Promise<string[]>;
 export function normalizeCode(text: string): string;
 export function printedCode(replacement: string): string;
+export function storedCode(replacement: string): string;
 export function codeSpan(text: string, i: number): { value: string; end: number } | undefined;
 export function parseEquivalentComment(line: string): { mutator: string; original: string; replacement: string; reason: string } | { problem: string };
 export function equivalentDirectives(root: string, files: string[]): { directives: Directive[]; problems: string[] };
