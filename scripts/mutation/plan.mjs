@@ -134,7 +134,9 @@ async function scope() {
   // listing must fail here, not leave every mutant out of the plan and the report alike.
   if (files.length === 0) fail(`the Stryker configuration's mutate patterns take no file git tracks: ${JSON.stringify(listing.mutate)}`);
   const mutator = listing.mutator ?? {};
-  const badDirectives = await directiveProblems(root, files, mutator);
+  // The comments are read as Stryker will read them, with the parser plugins of the configuration it
+  // runs with, the head's, where the mutants are listed with the merge base's.
+  const badDirectives = await directiveProblems(root, files, head.mutator ?? {});
   if (badDirectives.length > 0) {
     for (const p of badDirectives) console.error(p);
     fail(

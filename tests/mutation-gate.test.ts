@@ -464,6 +464,20 @@ describe('the plan, run on a repository', () => {
     expect(result.stdout).toBe(`mutants=${where.length}\n`);
   });
 
+  it("reads a branch's comments with the parser plugins of the configuration Stryker runs with, the head's, not the merge base's", () => {
+    const config = (plugins: string[]): string =>
+      `export default { mutate: ['src/**/*.js'], coverageAnalysis: 'perTest', thresholds: { high: 80, low: 60, break: null }, mutator: { plugins: ${JSON.stringify(plugins)} } };\n`;
+    const root = repository({ 'stryker.config.mjs': config(['jsx']), 'src/a.js': 'export const a = <b>{1 + 1}</b>;\n' });
+    git(root, 'checkout', '-q', '-b', 'change');
+    writeFileSync(join(root, 'stryker.config.mjs'), config([]));
+    writeFileSync(join(root, 'src/a.js'), 'export const a = <b>{1 - 1}</b>;\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'change');
+    const result = plan(root, 'scope', '--scope', 'diff', '--base', 'main', '--out', join(directory(), 'plan'));
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Support for the experimental syntax 'jsx' isn't currently enabled");
+  });
+
   it("deals the scope to shards by Stryker's plan, and fails where that plan holds fewer mutants than the listing", () => {
     const root = repository({ 'stryker.config.mjs': CONFIG(['src/**/*.ts']), 'src/a.ts': 'export const a = 1 + 1;\nexport const b = 2 > 1;\n' });
     const out = join(directory(), 'plan');

@@ -95,7 +95,8 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   absolute path, no file under a dot directory), and fails when that is no file, or when two
   mutants have one key. A pull request's are listed with
   the Stryker configuration of its merge base, so one that widens an exclusion loses planned
-  mutants in its shards and fails the exactly-once check. The configuration may hold no
+  mutants in its shards and fails the exactly-once check. Its comments are read with the parser
+  plugins (`mutator.plugins`) of the head's, which Stryker runs with. The configuration may hold no
   exclusion at all (`excludedMutations`, `ignorers`, `ignoreStatic`), no incremental file and no
   `break`, and must use `perTest` coverage.
 - The gate runs from the pull request's own checkout, so a pull request could weaken it by
