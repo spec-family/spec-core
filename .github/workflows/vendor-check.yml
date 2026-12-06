@@ -37,6 +37,9 @@ jobs:
         with:
           node-version: '24'
       - name: Compare the copy with spec-core's main
+        # Named, bash runs with pipefail, so the check's exit code is the
+        # step's and not tee's; left to its default it has no pipefail.
+        shell: bash
         env:
           TOOL: ${{ matrix.tool }}
         run: node scripts/vendor.mjs --check "tools/$TOOL" | tee -a "$GITHUB_STEP_SUMMARY"
