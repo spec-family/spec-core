@@ -134,6 +134,8 @@ copied that one it copied may import, and a module spec-core no longer has;
 then the `--into` command that copies the tool's modules again. It exits 0
 when the copy matches, 1 for a difference, and 2 for arguments it cannot
 read or a directory with no `VENDOR.json`.
+`.github/workflows/vendor-check.yml` runs it against each tool's main every
+Monday and fails for a copy that has fallen behind.
 
 ## Decisions
 

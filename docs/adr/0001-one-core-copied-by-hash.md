@@ -124,6 +124,16 @@ release of its own that keeps what its user sees, and names the spec-core
 commit in its CHANGELOG. spec-guard's move to `text` changes the line of a
 finding in a document with a lone `\r`, which its CHANGELOG says.
 
+*Amended 2026-12-06*: **a copy that falls behind is found every week.**
+The hashes hold a copy to its record, and nothing held it to spec-core: a
+tool whose round did not copy again kept shipping a module spec-core had
+since fixed, and only a person running `--check` would see it. So
+`.github/workflows/vendor-check.yml` runs `scripts/vendor.mjs --check`
+against each tool's main every Monday, and on demand, and fails for each
+tool whose copy differs, naming the files and the command that copies them
+again. It writes nothing: a tool behind is a red run that a person acts on,
+not a pull request opened for them.
+
 ## Alternatives
 
 | Option | Why not |
