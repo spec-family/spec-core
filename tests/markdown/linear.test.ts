@@ -30,7 +30,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { findClaims, findCommitReferences, findItemIds, findRegisterRows, githubSlug, scanMarkdown, sectionsOf, type MarkdownScan } from '../../src/markdown/index.js';
-import { fastestInTurn } from '../timing.js';
+import { fastestInTurn, instrumented } from '../timing.js';
 
 /** A scan with every part it makes when first asked for already made. */
 function scanWhole(text: string): MarkdownScan {
@@ -86,8 +86,14 @@ describe('linear time on hostile input', () => {
   });
 
   it('comments opened in the middle of lines and never closed', () => {
+    // A scan that searched to the end from every `<!--` took two and a
+    // half minutes to fail at the size the bare code is held at, past the
+    // clock a mutation run sets. At a quarter it fails in two seconds, its
+    // larger scan 1.8 s against a bound of 0.3 s. Only an instrumented run
+    // takes the quarter: the bare code is held at the full size, as before.
+    const unit = instrumented() ? 1000 : 4000;
     expectLinear(
-      (scale) => 'a <!-- b '.repeat(4000 * scale),
+      (scale) => 'a <!-- b '.repeat(unit * scale),
       (s) => expect(s.comments).toEqual([]),
     );
   });

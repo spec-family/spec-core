@@ -204,24 +204,23 @@ interface Shape {
  */
 function scanCore(text: string, index: LineIndex, frontLines: number): Core {
   const count = index.lineCount;
-  const lines: Mutable<ScannedLine>[] = [];
+  // The front matter's lines and the body's shapes are made by length, not by
+  // a counter: a counter's mutants ran past the end, or never reached it,
+  // and `lineStart` clamps, so nothing stopped them (ADR-0007, 2026-12-07).
+  const lines: Mutable<ScannedLine>[] = Array.from({ length: frontLines }, (_, i) => {
+    const start = index.lineStart(i + 1);
+    const end = index.lineEnd(i + 1);
+    return record(i, start, end, start, text.slice(start, end), 0, { frontMatter: true, code: false, html: false });
+  });
   const blocks: Mutable<Block>[] = [];
   const spans: Range[] = [];
   const comments: HtmlComment[] = [];
   const covered = new Set<number>();
 
-  for (let i = 0; i < frontLines; i += 1) {
-    const start = index.lineStart(i + 1);
-    const end = index.lineEnd(i + 1);
-    lines.push(record(i, start, end, start, text.slice(start, end), 0, { frontMatter: true, code: false, html: false }));
-  }
-
-  const shapes: Shape[] = [];
-  // One shape too many, for a line past the last, would never be read, so
-  // `i < count` would make `i <= count`, a mutant no input tells apart;
-  // `Math.min` says "until `i` reaches `count`" with none that keeps the
-  // answers (ADR-0007, 2026-11-08).
-  for (let i = frontLines; Math.min(i, count) !== count; i += 1) {
+  let previous: Shape | undefined;
+  // mutation-equivalent next-line ArithmeticOperator `count - frontLines` -> `count + frontLines`: the shapes past the last line are never read
+  const shapes: Shape[] = Array.from({ length: count - frontLines }, (_, k) => {
+    const i = frontLines + k;
     const start = index.lineStart(i + 1);
     const end = index.lineEnd(i + 1);
     const q = stripQuotes(text, start, Number.POSITIVE_INFINITY);
@@ -229,7 +228,6 @@ function scanCore(text: string, index: LineIndex, frontLines: number): Core {
     const indent = measureIndent(content);
     const blank = leadIndex(content) === content.length;
     const atx = atxLevel(content) > 0;
-    const previous = shapes[shapes.length - 1];
     const interrupts =
       atx ||
       isThematicBreak(content) ||
@@ -239,8 +237,9 @@ function scanCore(text: string, index: LineIndex, frontLines: number): Core {
       fenceOpen(content) !== null ||
       isRawTextOpen(content) ||
       (previous !== undefined && q.depth > previous.depth);
-    shapes.push({ contentStart: q.contentStart, depth: q.depth, indent, blank, atx, interrupts });
-  }
+    previous = { contentStart: q.contentStart, depth: q.depth, indent, blank, atx, interrupts };
+    return previous;
+  });
   const shapeOf = (i: number): Shape => shapes[i - frontLines]!;
 
   // A line continues the paragraph above it when it is not blank, opens
@@ -281,6 +280,12 @@ function scanCore(text: string, index: LineIndex, frontLines: number): Core {
     while (at >= 0 && at < stop) {
       const run = at;
       while (at < stop && text.charCodeAt(at) === BACKTICK) at += 1;
+      // `indexOf` found a backtick at `run`, so a run is one long at least. A
+      // run read as none would be found again, for ever: it fails here.
+      // mutation-equivalent next-line ConditionalExpression `at <= run` -> `false`: a run is one backtick long at least, so the check never holds
+      // mutation-equivalent next-line EqualityOperator `at <= run` -> `at < run`: a run is one backtick long at least, so `at` never equals `run`
+      // mutation-equivalent next-line StringLiteral `` `internal: the code-span search made no progress at ${run}` `` -> ```` `` ````: a run is one backtick long at least, so the error is never thrown
+      if (at <= run) throw new Error(`internal: the code-span search made no progress at ${run}`);
       if (at - run === length) return at;
       last.set(at - run, run);
       at = text.indexOf('`', at);

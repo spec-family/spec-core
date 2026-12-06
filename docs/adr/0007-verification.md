@@ -95,6 +95,14 @@ merged report, and the rule for an equivalent mutant, whose first form is
 now ADR-0010's precise comment, one a mutant; a mark stays only for a mutant
 that cannot have a verdict. What the record below says of the sweep is its
 history.
+*Amended 2026-12-07*: a loop ends under every mutant of it, not only under
+the code as written: a mutant that loops is a Timeout of the clock unless
+the hit counter catches it first, and one on a hot line seldom is. A loop
+over a known number of things is made by its length, as `Array.from` does,
+with no counter to step the wrong way; a loop whose progress no bound
+holds checks it, and fails with an internal error where it made none,
+which the code as written never does. The record below has the
+measurements.
 
 **Thresholds are measurements, never targets.** The first full sweep sets the
 `break` a little under what it measured; it moves up with the measurement and
@@ -1385,3 +1393,32 @@ last three:
 The static mutants are back in vitest 4's range, as in the experiment,
 and no survivor is new or gone against any of the three: 198 undetected in
 each.
+
+### 2026-12-07: the scanner's loops, bounded
+
+Core's first full run, 47649321816, at 6d60c9c, read nine entries of
+`src/markdown/scan.ts` as Timeouts of the clock, and one as a crash. Hand
+replays put each on its line:
+
+- the front matter's record made `{}` (160) leaves `frontLines`
+  undefined, and the loop over the shapes counted `NaN` for ever;
+- that loop's `i += 1` made `i -= 1` (224) never reached `count`, and
+  `lineStart` clamps, so no read failed;
+- the front matter's loop made `i <= frontLines` (213) made one record
+  too many, and the linear tests ran out of heap: the crash;
+- four mutants of the closing-run search's `while` (283) read a run of
+  none, and `indexOf` found the same run again;
+- `!closable` made `false` (300) searches to the end from every `<!--`:
+  the same answers, in time that grows with the square of the input.
+  `tests/markdown/linear.test.ts` failed it, after 153 seconds.
+
+The front matter's records and the shapes are now `Array.from` by length.
+Of the shapes' length, `count + frontLines` makes shapes past the last
+line, which nothing reads: an equivalent, recorded. The closing-run search
+checks that the run it read is one long at least; its `false` and
+`at < run` are equivalents, and its message has no coverage. Each other
+mutant of those lines was killed by hand in about 15 seconds of the four
+test files that cover them. The test of comments that never close holds
+1,000 openers a unit under instrumentation, where it held 4,000: the
+quadratic scan then fails it in two seconds, its larger scan 1.8 seconds
+against a bound of 0.3, where at 400 the bound was half the scan's time.

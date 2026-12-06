@@ -136,6 +136,18 @@ copies a module names the spec-core commit in its own changelog.
   permissions and never runs on a schedule. Development only: no module a
   tool ships changes.
 
+- **The scanner's loops end under every mutant.** In `markdown/scan.ts`,
+  the front matter's line records and the body's shapes are made by length,
+  not by a counter whose mutants ran past the last line or never reached it.
+  The search for a code span's closing run fails with an internal error
+  where a run would read as none, which no correct run is. The test of
+  comments that never close is a quarter of its size under instrumentation,
+  where a scan that searched to the end from each one ran out the mutation
+  run's clock. Each of those mutants, a crash among them, is now a fast kill
+  or an equivalent recorded beside its line, and leaves
+  `mutation-baseline.json` (ADR-0007, amended 2026-12-07). Development only:
+  the same scan comes out.
+
 - **spec-core runs the family's mutation gate on itself.** A pull request
   runs the mutants of the lines it changes, through `mutation.yml` and
   `scripts/mutation/` as the pull request has them, and fails on one
