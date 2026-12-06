@@ -33,45 +33,59 @@ All of these pass before anything is called done.
 npm run lint            # tsc --noEmit
 npm test                # vitest: unit, oracle, enumeration, differential
 npm run build
-npm run test:mutation   # stryker over all of src/, in one process
 ```
 
-The mutation `break` and the coverage floors sit below the last measurement
-and move up with it, never down to let a change pass
-([ADR-0007](docs/adr/0007-verification.md)).
+The coverage floors sit below the last measurement and move up with it,
+never down to let a change pass ([ADR-0007](docs/adr/0007-verification.md)).
 
-CI runs the same sweep in six shards on every pull request and every push
-to main, and applies the `break` once, to the merged report
-(`scripts/mutation-shards.mjs`); a shard is not a score. A file added under
-`src/` lands in the last shard. When a shard passes the others by more than
-runner variance, re-measure with `scripts/mutation-timeline.mjs` and move
-files in the table there. A mutant's test files run the quickest first in
-the sweep (`vitest.mutation.config.ts`). A mutant that survives still runs
-every test that covers it, and one that runs out its clock waits half as
-long again as those tests take, so time added to a test is paid by each of
-those in every sweep.
+Mutation testing is the family's gate
+([ADR-0010](docs/adr/0010-the-family-mutation-gate.md)), which spec-core
+runs on itself from its own tree. On a pull request the `mutation` job in
+`ci.yml` runs the mutants of the lines it changes, and fails on one that
+survives or has no coverage, unless a precise comment records it as
+equivalent; on a Timeout of Stryker's clock, where one of its hit counter
+is a loop caught; and on a mutant that ended in an error. Every mutant runs
+weekly and by hand against `mutation-baseline.json` (`mutation-full.yml`);
+a mutant undetected and not in it fails that run, whose report writes the
+next record. The score is reported and never a gate: there is no `break`.
+`npm run test:mutation` runs every mutant in one process, by hand. The
+gate's scripts are `scripts/mutation/`, which the tools vendor and call at
+the commit they came from: a change there reaches them by a re-vendor.
+
+A mutant's test files run the quickest first (`vitest.mutation.config.ts`).
+A mutant that survives still runs every test that covers it, and one that
+runs out its clock waits 40 seconds more than one and a half times what
+those tests take, so time added to a test is paid by each of those in every
+run. The mutation suite bounds a test at 30 seconds, under that clock, so
+that a promise a mutant leaves unsettled fails its test, a kill; the bound
+stays over the slowest test of the dry run, where every file is
+instrumented at once.
 
 Stryker makes no mutant of what stands under a TypeScript `as`, and no report
 says so. Nothing a mutator reads stands under one: write `x!` for a lookup
 that cannot miss, put the cast on a name, or say the type on the declaration
 or with `satisfies`. `tests/mutation-unmeasured.test.ts` fails a cast over
-anything else, and the sweep's merge job does too
+anything else, and the weekly full run's `unmeasured` job does too
 (`scripts/mutation-unmeasured.mjs`;
 [ADR-0007](docs/adr/0007-verification.md), 2026-10-12).
 
 An equivalent mutant is not left for the clock to call a timeout on one
 runner and a survivor on another. Write its line so that no mutant of it is
-equivalent; where every way of writing it makes one, mark it
-`// Stryker disable next-line <Mutator>: <why>`. A mark leaves out every
-mutant of those mutators on its line, killed ones too, so write the marked
-line to make no other. The same test holds each mark to that form and to a
-mutant under it, lists what the marks leave out, and counts them
-([ADR-0007](docs/adr/0007-verification.md), 2026-11-08).
+equivalent; where every way of writing it makes one, record it over the
+line, one comment a mutant:
+``// mutation-equivalent next-line <Mutator> `<original>` -> `<replacement>`: <why>``.
+The mutant still runs, and a kill or a Timeout of it refutes the comment. A
+mutant that cannot have a verdict takes
+`// Stryker disable next-line <Mutator>: <why>`, one mutator, which leaves
+out every mutant of it on its line, killed ones too, so write that line to
+make no other. `tests/mutation-unmeasured.test.ts` holds each disable to
+that form and to a mutant under it, lists what they leave out, and counts
+them ([ADR-0007](docs/adr/0007-verification.md), 2026-11-08; ADR-0010).
 
 Vitest is on 5 here since 2026-11-08, when Stryker 10.1's runner read its
 test names and the sweep of the change read as main's;
 [ADR-0008](docs/adr/0008-toolchain.md) has the measurement, and the steps
-the four tools follow, each with a full sweep of its own branch.
+the four tools followed, each with a full sweep of its own branch.
 
 Run a tool through `npm run <script>` or `npx --no-install <tool>`, never a
 bare `npx <name>`: before `npm ci` that fetches whatever the registry has
@@ -80,9 +94,9 @@ holds both. One of the family's own tools takes its package's full name
 ([ADR-0005](docs/adr/0005-the-family-contract.md#names), Names).
 
 Every job names the image it runs on, never a `-latest` label, which GitHub
-moves: coverage and the sweep stay on `ubuntu-24.04`, where their numbers
-were measured. `tests/runner-images.test.ts` fails a label that names no
-image and a gate that leaves its own, and
+moves: coverage and the mutation runs stay on `ubuntu-24.04`, where their
+numbers were measured. `tests/runner-images.test.ts` fails a label that
+names no image and a gate that leaves its own, and
 [ADR-0008](docs/adr/0008-toolchain.md) has the labels and the steps that
 move an image, here and in the four tools.
 

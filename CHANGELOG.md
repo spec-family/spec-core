@@ -127,6 +127,25 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **spec-core runs the family's mutation gate on itself.** A pull request
+  runs the mutants of the lines it changes, through `mutation.yml` and
+  `scripts/mutation/` as the pull request has them, and fails on one
+  undetected and unexplained; every mutant runs weekly, Monday 02:00 UTC,
+  and by hand, against `mutation-baseline.json`, which starts empty. The
+  sweep of every mutant on every pull request and push to main, its six
+  shards, their merge, the timeline that balanced them and the `break`
+  of 94.5 are gone; the score is reported, never a gate. Stryker's clock
+  gives a mutant 40 seconds where it gave 5, and the mutation suite bounds
+  a test at 30 seconds under it, where it allowed a minute, so a promise a
+  mutant leaves unsettled is a kill. `links.ts` records its two equivalent
+  mutants with one precise comment each, where one disable left out both;
+  it behaves as before, and a tool's copy reads as changed until its next
+  re-vendor. A precise comment over an operand now names the operand's
+  mutants, whose replacement Stryker prints after the operand's own
+  comments; a re-vendor of `mutation` brings that (ADR-0007 and ADR-0010,
+  amended 2026-12-06). Development only: no module a tool ships behaves
+  differently.
+
 - **The mutation gate's full run may hold a worker's crash, and its
   baseline records each entry's kind (schemaVersion 2).** A mutant whose
   vitest worker died under it twice, in the exact words Stryker 10.1.1

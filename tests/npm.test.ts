@@ -182,7 +182,7 @@ describe('a tool run through npx, in a tree that may not have it installed', () 
   const faults = (text: string): Array<string | null> => runsOf(text, 'x').map(faultOf);
 
   it.each([
-    ['          npx stryker run stryker.shard.config.mjs --concurrency 4'],
+    ['          npx stryker run "$SCRIPTS/stryker.mjs" --concurrency 4'],
     ["run('npx', ['tsc', '-p', 'tsconfig.build.json', '--outDir', path.join(WORK, 'base')], { shell: true });"],
     ["execSync(`npx vitest run ${SUITE}`, { stdio: 'pipe' });"],
     ['"docs": "npx typedoc && node scripts/x.mjs"'],
@@ -209,7 +209,7 @@ describe('a tool run through npx, in a tree that may not have it installed', () 
   });
 
   it.each([
-    ['          npx --no-install stryker run stryker.shard.config.mjs --concurrency 4'],
+    ['          npx --no-install stryker run "$SCRIPTS/stryker.mjs" --concurrency 4'],
     ["run('npx', ['--no-install', 'tsc', '-p', 'tsconfig.build.json'], { shell: true });"],
     ["execSync(`npx --no-install vitest run ${SUITE}`, { stdio: 'pipe' });"],
     ['started=$SECONDS; npx --no-install stryker run; echo done'],
@@ -238,9 +238,9 @@ describe('a tool run through npx, in a tree that may not have it installed', () 
   it('is looked for where this repository runs one: the workflow, the scripts and the configuration files', () => {
     // A directory that moved, or a line this file no longer reads, would leave
     // the checks below nothing to fail on.
-    expect(sources.map(([name]) => name)).toEqual(expect.arrayContaining(['ci.yml', 'package.json "test:mutation"', 'scripts/mutation-shards.mjs', 'stryker.shard.config.mjs']));
+    expect(sources.map(([name]) => name)).toEqual(expect.arrayContaining(['ci.yml', 'mutation.yml', 'package.json "test:mutation"', 'scripts/mutation-unmeasured.mjs', 'stryker.config.mjs']));
     const found = runs.map(({ where, flags, command }) => [where.split(':')[0], ...flags, command].join(' '));
-    expect(found).toEqual(expect.arrayContaining(['ci.yml --no-install stryker']));
+    expect(found).toEqual(expect.arrayContaining(['mutation.yml --no-install stryker']));
   });
 
   it('is one npm stops at, where the command is not installed: `.npmrc` says `yes=false` for every command here', () => {

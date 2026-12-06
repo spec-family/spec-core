@@ -1,11 +1,11 @@
 /**
- * What the mutation sweep does not read (scripts/mutation-unmeasured.mjs).
+ * What a mutation run does not read (scripts/mutation-unmeasured.mjs).
  *
  * Stryker passes over everything under a TypeScript `as`, and no report says
  * so: a mutant that was never made is in no column. The script counts the
- * places a mutator would have applied there, and the sweep's merge job fails
- * a count above the one recorded as left. A count is only worth failing a
- * sweep for while it is of what Stryker would do, so it is held here to the
+ * places a mutator would have applied there, and the weekly full run's
+ * `unmeasured` job fails a count above the one recorded as left. A count is
+ * only worth failing a run for while it is of what Stryker would do, so it is held here to the
  * instrumenter installed: over one source written with every kind of site,
  * Stryker makes no mutant under a cast, and with the casts taken away it
  * mutates exactly the places the script counted.
@@ -25,8 +25,7 @@ import { pathToFileURL } from 'node:url';
 
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { LEFT, loadParser, main, measure, treeSources, unmeasured, verdict, type Hidden, type Parse } from '../scripts/mutation-unmeasured.mjs';
-import type { Report } from '../scripts/mutation-shards.mjs';
+import { LEFT, loadParser, main, measure, treeSources, unmeasured, verdict, type Hidden, type Parse, type Report } from '../scripts/mutation-unmeasured.mjs';
 import mutationSuite from '../vitest.mutation.config.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
@@ -215,7 +214,7 @@ describe('the gate', () => {
     const over = verdict(measured, TOTAL - 1);
     expect(over.passed).toBe(false);
     expect(over.message).toBe(
-      `${TOTAL} under an \`as\`, and ${TOTAL - 1} recorded as left: the sweep does not mutate the 1 more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (ADR-0007, 2026-10-12).`,
+      `${TOTAL} under an \`as\`, and ${TOTAL - 1} recorded as left: a mutation run does not mutate the 1 more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (ADR-0007, 2026-10-12).`,
     );
     expect(over.lines[0]).toBe(`2 sources, 11 \`as\` expressions and enums, outermost only; 9 of them stand over ${TOTAL} places a mutator applies.`);
     // The most first, so the expression that hides the most is the first read.
@@ -285,8 +284,8 @@ describe('this repository', () => {
 
   it('keeps no more under an `as` than it records as left', async () => {
     const { default: stryker } = (await import(pathToFileURL(path.join(ROOT, 'stryker.config.mjs')).href)) as { default: { mutate: string[] } };
-    const sources = treeSources(stryker.mutate, ROOT);
-    // What a sweep mutates: every module's files, and no module's index.
+    const sources = await treeSources(stryker.mutate, ROOT);
+    // What a mutation run mutates: every module's files, and no module's index.
     for (const file of ['src/jsonrpc/mcp.ts', 'src/markdown/links.ts', 'src/path/posix.ts', 'src/pattern/glob.ts', 'src/text/lines.ts']) expect(Object.keys(sources)).toContain(file);
     expect(Object.keys(sources).filter((file) => file.endsWith('/index.ts'))).toEqual([]);
     const result = verdict(measure(sources, parse));
@@ -294,7 +293,7 @@ describe('this repository', () => {
     expect(LEFT).toBe(0);
   });
 
-  it("fails the sweep's merge job for a merged report with more than that, and passes one without", async () => {
+  it("fails the full run's job for a merged report with more than that, and passes one without", async () => {
     const entry = (source: string): Report['files'][string] => ({ language: 'typescript', source, mutants: [] });
     // A report is read and the summary appended through what the run is
     // handed, so nothing here is written to disk.
@@ -309,14 +308,14 @@ describe('this repository', () => {
     vi.stubEnv('GITHUB_STEP_SUMMARY', 'summary.md');
 
     expect(await main(['over.json'], io)).toBe(1);
-    expect(said.at(-1)).toMatch(new RegExp(`^::error::${TOTAL} under an \`as\`, and 0 recorded as left: the sweep does not mutate the ${TOTAL} more\\. `));
+    expect(said.at(-1)).toMatch(new RegExp(`^::error::${TOTAL} under an \`as\`, and 0 recorded as left: a mutation run does not mutate the ${TOTAL} more\\. `));
     expect(said[0]).toContain('The report has 0 mutants of those places.');
 
     expect(await main(['within.json'], io)).toBe(0);
     expect(said.at(-1)).toBe('0 under an `as`, and 0 recorded as left.');
     expect(summary).toEqual([
-      ['summary.md', expect.stringMatching(new RegExp(`^What the sweep does not read: ${TOTAL} under an \`as\`, and 0 recorded as left: .*\\n\\n$`))],
-      ['summary.md', 'What the sweep does not read: 0 under an `as`, and 0 recorded as left.\n\n'],
+      ['summary.md', expect.stringMatching(new RegExp(`^What the mutation run does not read: ${TOTAL} under an \`as\`, and 0 recorded as left: .*\\n\\n$`))],
+      ['summary.md', 'What the mutation run does not read: 0 under an `as`, and 0 recorded as left.\n\n'],
     ]);
 
     // One report or none: anything else is a usage error, and reads nothing.
@@ -338,20 +337,23 @@ describe('this repository', () => {
     expect(summary).toEqual([]);
   });
 
-  it("runs in the sweep's merge job, on the merged report, and is left out of a mutation run", () => {
-    const workflow = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-    const job = workflow.slice(workflow.indexOf('\n  mutation:\n'));
-    const merge = job.indexOf('run: node scripts/mutation-shards.mjs merge reports/shards');
-    const count = job.indexOf('run: node scripts/mutation-unmeasured.mjs reports/mutation/mutation.json');
-    expect(merge).toBeGreaterThan(-1);
-    // After the merge, which writes the report it reads.
-    expect(count).toBeGreaterThan(merge);
+  it("runs in the weekly full run, on the report job's merged report, and is left out of a mutation run", () => {
+    const workflow = readFileSync(path.join(ROOT, '.github/workflows/mutation-full.yml'), 'utf8');
+    const job = workflow.slice(workflow.indexOf('\n  unmeasured:\n'));
+    // After the full run, and when it failed too: a new undetected mutant
+    // fails the run, and the report still holds every source.
+    expect(job).toContain('\n    needs: full\n    if: ${{ !cancelled() }}\n');
+    const download = job.indexOf('          name: mutation-report\n');
+    const count = job.indexOf('run: node scripts/mutation-unmeasured.mjs "$RUNNER_TEMP/report/merged.json"');
+    expect(download).toBeGreaterThan(-1);
+    // After the download of the artifact that holds the report it reads.
+    expect(count).toBeGreaterThan(download);
     expect(mutationSuite.test?.exclude).toContain('tests/mutation-unmeasured.test.ts');
   });
 });
 
 /**
- * A mark, `// Stryker disable next-line <Mutator>: <why>`, has the sweep leave
+ * A mark, `// Stryker disable next-line <Mutator>: <why>`, has a mutation run leave
  * the mutants of the mutators it names on the line under it out, reported as
  * ignored and in no score. One is written only where every way of writing
  * the line makes an equivalent mutant: a test whose only work is to shape
@@ -365,7 +367,7 @@ describe('this repository', () => {
  * marks leave out is listed, so that a killed mutant joining them fails here,
  * and the marks are counted, so that one joins on purpose.
  */
-describe('the marks that leave a mutant out of the sweep', () => {
+describe('the marks that leave a mutant out of a mutation run', () => {
   const MARKED = 1;
   const MARK = /\bStryker\s+(?:disable|restore)\b/i;
   const FORM = /^\/\/ Stryker disable next-line [A-Z][A-Za-z]+: \S/;

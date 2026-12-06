@@ -1,7 +1,11 @@
 // Types for the test that imports scripts/mutation-unmeasured.mjs. A syntax
 // tree is Babel's, typed only as far as the script's callers hand it on.
 
-import type { Report } from './mutation-shards.mjs';
+/** A Stryker report, the merged one of a full run, as far as the script reads it. */
+export interface Report {
+  files: Record<string, { source?: string | undefined; mutants: { location: { start: { line: number; column: number }; end: { line: number; column: number } }; [field: string]: unknown }[]; [field: string]: unknown }>;
+  [field: string]: unknown;
+}
 
 export type Parse = (source: string) => { program: unknown };
 
@@ -31,7 +35,7 @@ export declare const LEFT: number;
 export declare class UnmeasuredError extends Error {}
 export declare function loadParser(from?: string): Promise<Parse>;
 export declare function unmeasured(source: string, parse: Parse): { expressions: number; hidden: Hidden[] };
-export declare function treeSources(patterns: string[], root?: string): Record<string, string>;
+export declare function treeSources(patterns: string[], root?: string): Promise<Record<string, string>>;
 export declare function measure(sources: Record<string, string>, parse: Parse): Measured;
 export declare function verdict(measured: Measured, left?: number, report?: Report): { passed: boolean; lines: string[]; message: string };
 export declare function main(argv: string[], io?: Io): Promise<number>;

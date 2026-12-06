@@ -1,7 +1,8 @@
 /**
  * The family's mutation gate (scripts/mutation/, docs/adr/0010-the-family-mutation-gate.md): what
  * its comments, its configuration check, its scope, its shards, its two kinds of Timeout, the
- * worker crashes it reads, its baseline and its merged report say, and how the report exits.
+ * worker crashes it reads, its baseline and its merged report say, how the report exits, and
+ * spec-core's own run of it.
  * Stryker's instrumenter is called as a library here, on files written for the test, and Stryker's
  * own files are read for the templates of a crash's reason; no mutant is run.
  */
@@ -33,6 +34,7 @@ import {
   instrument,
   isWorkerCrash,
   matchEquivalent,
+  mutatedFiles,
   mutatesWith,
   mergeTests,
   mutantKey,
@@ -939,5 +941,86 @@ describe('the report', () => {
       ['0-0', 'Killed', ['0']],
       ['1-0', 'Survived', ['0']],
     ]);
+  });
+});
+
+/**
+ * spec-core's own run of the gate: its Stryker configuration, its comments over mutants, the two
+ * workflows that call mutation.yml from this tree, and the baseline the weekly run reads.
+ */
+describe('this repository', () => {
+  const read = (name: string): string => readFileSync(join(ROOT, name), 'utf8');
+  /** A job of a workflow as written, from its key to the blank line after it. */
+  const job = (workflow: string, name: string): string[] => {
+    const lines = read(`.github/workflows/${workflow}`).split('\n');
+    const from = lines.indexOf(`  ${name}:`);
+    expect(from, `${workflow} has no job ${name}`).toBeGreaterThan(-1);
+    const to = lines.indexOf('', from);
+    return lines.slice(from, to === -1 ? undefined : to);
+  };
+  const config = async (): Promise<Record<string, unknown>> => ((await import(pathToFileURL(join(ROOT, 'stryker.config.mjs')).href)) as { default: Record<string, unknown> }).default;
+
+  it("holds its Stryker configuration to the gate's rules: no break, and no concurrency of its own", async () => {
+    const stryker = await config();
+    expect(configProblems(stryker)).toEqual([]);
+    expect(stryker['thresholds']).toEqual({ high: 97, low: 93, break: null });
+    // The workflow runs four mutants at once, one to each of the runner's cores.
+    expect(stryker['concurrency']).toBeUndefined();
+    expect(stryker['mutate']).toEqual(['src/**/*.ts', '!src/**/index.ts']);
+  });
+
+  it('writes every comment over a mutant in a form the plan takes, and each precise one names a mutant Stryker makes', async () => {
+    const stryker = await config();
+    const mutator = (stryker['mutator'] ?? {}) as Record<string, unknown>;
+    const files = await mutatedFiles(ROOT, stryker['mutate'] as string[]);
+    expect(files).toContain('src/markdown/scan.ts');
+    expect(await directiveProblems(ROOT, files, mutator)).toEqual([]);
+    const { directives, problems } = equivalentDirectives(ROOT, files);
+    expect(problems).toEqual([]);
+    expect(directives.length).toBeGreaterThan(0);
+    const withComments = [...new Set(directives.map((d) => d.file))];
+    const { named, unmatched } = matchEquivalent(ROOT, await instrument(ROOT, mutator, new Map(withComments.map((file) => [file, true]))), directives);
+    expect(unmatched).toEqual([]);
+    expect(named.size).toBe(directives.length);
+  }, 60_000);
+
+  it('runs the gate on each pull request, from its own tree, and on no push', () => {
+    expect(job('ci.yml', 'mutation')).toEqual([
+      '  mutation:',
+      "    if: github.event_name == 'pull_request'",
+      '    uses: ./.github/workflows/mutation.yml',
+      '    with:',
+      '      scope: diff',
+      '      base: origin/${{ github.base_ref }}',
+      '      gate: true',
+      '      scripts: scripts/mutation',
+    ]);
+    expect(job('ci.yml', 'all-green')).toContain('    needs: [test, coverage, mutation]');
+  });
+
+  it('runs every mutant weekly, Monday 02:00 UTC and by hand, against the baseline', () => {
+    const on = read('.github/workflows/mutation-full.yml').split('\n');
+    const from = on.indexOf('on:');
+    expect(on.slice(from, on.indexOf('', from)).filter((line) => !line.trimStart().startsWith('#'))).toEqual(['on:', '  schedule:', "    - cron: '0 2 * * 1'", '  workflow_dispatch:']);
+    expect(job('mutation-full.yml', 'full')).toEqual([
+      '  full:',
+      '    uses: ./.github/workflows/mutation.yml',
+      '    with:',
+      '      scope: full',
+      '      baseline: mutation-baseline.json',
+      '      gate-baseline: true',
+      '      scripts: scripts/mutation',
+    ]);
+  });
+
+  it('keeps its baseline as the report writes one, which the report reads', () => {
+    const text = read('mutation-baseline.json');
+    expect(`${JSON.stringify(baselineFile(readBaseline(JSON.parse(text))), null, 1)}\n`).toBe(text);
+  });
+
+  it('starts Stryker only through the gate, and through `npm run test:mutation` by hand', () => {
+    for (const workflow of ['ci.yml', 'mutation-full.yml']) expect(read(`.github/workflows/${workflow}`)).not.toMatch(/stryker run/);
+    const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(Object.entries(scripts).flatMap(([name, script]) => (script.includes('stryker') ? [name] : []))).toEqual(['test:mutation']);
   });
 });

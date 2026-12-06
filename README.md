@@ -124,7 +124,7 @@ node scripts/vendor.mjs --check ../spec-brief
 The first copies the modules (and the modules they import) into
 `src/vendor/spec-core/` and writes `VENDOR.json` with the commit and a SHA-256
 per file. The tool keeps a test that recomputes those hashes, excludes
-`src/vendor/**` from its own mutation sweep and coverage, and commits the copy
+`src/vendor/**` from its own mutation runs and coverage, and commits the copy
 as an ordinary diff.
 
 The second compares the tool's copy with its record and with spec-core as it

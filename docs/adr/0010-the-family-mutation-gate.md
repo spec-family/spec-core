@@ -84,6 +84,9 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   block comment, a directive split over two lines or one after code fails the plan as Stryker
   would honour it, and a JSDoc comment or prose, which Stryker reads as none, passes. A Stryker
   release whose source no longer holds that expression fails the plan on its own pull request.
+- A precise comment over an operand names the operand's mutants: Stryker prints a replaced
+  node's leading comments before its replacement, and the plan compares the replacement less the
+  comments printed first.
 
 ### The plan, the shards and the report
 
@@ -207,8 +210,11 @@ next, and no comment can say which.
   that pin to a re-vendor.
 - Each tool keeps its own `stryker.config.mjs`, `vitest.mutation.config.ts` with the order of a
   mutant's test files, and `scripts/mutation-unmeasured.mjs`, which reads a full run's
-  `merged.json`.
-- Removed from every tool as it moves: the core sweeps, `stryker.shard.config.mjs`,
+  `merged.json`. So does spec-core.
+- spec-core runs the gate on itself from its own tree: `ci.yml`'s `mutation` job and
+  `mutation-full.yml` call `./.github/workflows/mutation.yml` with `scripts: scripts/mutation`,
+  so a change to the gate runs under itself as the pull request has it.
+- Removed from every tool as it moves, and from spec-core: the core sweeps, `stryker.shard.config.mjs`,
   `scripts/mutation-shards.mjs`, `mutation-compare.mjs`, `mutation-timeline.mjs` and their tests,
   the incremental cache, the sweeps on a push to main or a tag, and every `thresholds.break`.
 
@@ -282,3 +288,33 @@ JavaScript parser does. And the test of directive spellings now says, for each, 
 instrumenter leaves out: a restore, a block comment on one line and a directive after code, which
 the plan refuses, are each honoured by Stryker, and the rule's own spelling leaves out the next
 line's mutants of its one mutator and nothing else.
+
+### 2026-12-06: spec-core on its own gate
+
+spec-core swept every mutant on every pull request and every push to main, in six shards whose
+merged score met a `break` of 94.5 (ADR-0007). It now runs the gate on itself, as the tools do,
+from its own tree (Packaging above):
+
+- A pull request runs the mutants of the lines it changes, and a push to main runs none. Every
+  mutant runs weekly, Monday 02:00 UTC as the crons above have it, and by hand
+  (`mutation-full.yml`), against `mutation-baseline.json`. The baseline starts as an empty
+  schemaVersion 2 file, as each tool's did: the first full run fails on each undetected mutant
+  and writes the first record as its `baseline.next.json`, which a pull request then records.
+  GitHub dispatches a workflow only once main has it, so that run comes after the merge.
+- The count of what stands under an `as` reads the full run's `merged.json`, in a job after it,
+  where it read the sweep's merged report.
+- Gone with the sweep: the shards and their configuration, the merge and its gate, the timeline
+  that balanced the shards, their tests and the `break`. The order of a mutant's test files stays,
+  and its tests moved to `tests/mutation-order.test.ts`.
+- The clock. The sweep gave a mutant five seconds of `timeoutMS`, and the mutation suite bounded
+  a test at a minute, over the clock. Under the gate a Timeout of the clock fails, and
+  `src/jsonrpc` holds promises a mutant can leave unsettled, whose test then waits: a test's bound
+  under the clock makes that a kill. The bound cannot go under five seconds, since the dry run
+  instruments every file of the scope at once, where the whole suite took 69 to 90 seconds
+  (ADR-0007), and a test past its bound there stops Stryker before its first mutant. The bound is
+  30 seconds and `timeoutMS` 40, spec-graph's pair; a dry run that meets the bound says to raise
+  both. A mutant that loops past the hit counter now waits 40 seconds where it waited 5, and a
+  survivor a slower runner timed out finishes.
+- `links.ts` had one disable of two mutators, both equivalent. It has two precise comments now,
+  one a mutant, which the change to the plan's comparison above lets name their mutants. The one
+  disable left in `src/`, `scan.ts`'s of one mutator, passes the plan.

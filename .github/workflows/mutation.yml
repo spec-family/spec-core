@@ -4,7 +4,8 @@ name: mutation
 # It runs in the caller's repository, on the caller's checkout, with the scripts the caller vendors
 # from spec-core's scripts/mutation/ (`node scripts/vendor.mjs --into <tool> --modules mutation
 # --dir scripts/vendor/spec-core`); each caller pins this file by the commit its copy came from,
-# and its own test holds the two together.
+# and its own test holds the two together. spec-core calls it from its own tree, with
+# `scripts: scripts/mutation` (ci.yml and mutation-full.yml).
 #
 # Scopes:
 # - diff: the mutants that span a line changed since the merge base of `base` and the run's commit,

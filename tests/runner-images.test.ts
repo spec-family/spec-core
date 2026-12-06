@@ -4,7 +4,7 @@
  * A `-latest` label is GitHub's to move. `ubuntu-latest` goes from Ubuntu
  * 24.04 to 26.04 between 2026-10-19 and 2026-11-19, and for that month a job
  * is handed either (actions/runner-images issue 14748); `windows-latest` and
- * `macos-latest` both moved in June 2026. The sweep's timeout comes from
+ * `macos-latest` both moved in June 2026. A mutation run's clock comes from
  * timings measured on one image, and a score read on two is two scores. So a
  * job names its image, as it names its actions by commit
  * (tests/action-pins.test.ts), and an image moves by an edit made on purpose:
@@ -26,8 +26,8 @@ const ROOT = join(import.meta.dirname, '..');
 const IMAGES: readonly string[] = ['ubuntu-24.04', 'ubuntu-26.04', 'windows-2025-vs2026', 'macos-26'];
 
 /**
- * Where every job but the suite's matrix runs: the image the sweep's timings
- * and the coverage floors were measured on. Moving it is ADR-0008's
+ * Where every job but the suite's matrix runs: the image the mutation runs'
+ * timings and the coverage floors were measured on. Moving it is ADR-0008's
  * procedure.
  */
 const GATES = 'ubuntu-24.04';
@@ -162,7 +162,7 @@ describe('the workflows here', () => {
     expect(fromMatrix).toHaveLength(1);
     expect(labels.filter(({ matrix }) => !matrix)).toHaveLength(written.length - fromMatrix.length);
     expect(written.length).toBeGreaterThanOrEqual(4);
-    // The suite runs where its coverage and its sweep are measured.
+    // The suite runs where its coverage and its mutation runs are measured.
     expect(labels.filter(({ matrix }) => matrix).map(({ label }) => label)).toContain(GATES);
   });
 
@@ -174,7 +174,7 @@ describe('the workflows here', () => {
     expect(shown(labels.filter(({ label }) => faultOf(label) !== null))).toEqual([]);
   });
 
-  it('run everything but the matrix on the one image the sweep and the coverage were measured on', () => {
+  it('run everything but the matrix on the one image the mutation runs and the coverage were measured on', () => {
     // A gate on another image is another measurement: ADR-0008 says what
     // moving one takes, and this constant moves with it.
     expect(labels.filter(({ matrix, label }) => !matrix && label !== GATES).map(({ where, label }) => `${where}: ${label}, where the gates run on ${GATES}`)).toEqual([]);
