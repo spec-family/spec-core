@@ -139,6 +139,14 @@
   },
   {
    "file": "src/markdown/inline.ts",
+   "mutator": "AssignmentOperator",
+   "original": "at += 1",
+   "replacement": "at -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
    "mutator": "BlockStatement",
    "original": "{ let end = at; while (source.charCodeAt(end) === SPACE || source.charCodeAt(end) === TAB) end += 1; return end; }",
    "replacement": "{}",
@@ -555,6 +563,22 @@
   },
   {
    "file": "src/markdown/links.ts",
+   "mutator": "AssignmentOperator",
+   "original": "x += 1",
+   "replacement": "x -= 1",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
+   "mutator": "BlockStatement",
+   "original": "{ if (inside !== null && Math.min(at, inside.end) === inside.end) { at = inside.resume; inside = null; continue; } const ch = structure.charCodeAt(at); if (ch === BACKSLASH) { at += 2; continue; } if (ch !== OPEN_BRACKET) { at += 1; continue; } const line = lineAt(at); const image = brackets.images.has(at); const start = image ? at - 1 : at; const link = wiki(at, start, image, line) ?? bracket(at, start, image, line); if (inside !== null) { // An image that closes inside the text; its own text is alt text, and // holds nothing a reader follows. if (link !== null && link.image && link.form !== 'wiki' && link.end <= inside.end) { out.push(link); at = link.end; } else { at += 1; } } else if (link === null) { at += 1; } else { out.push(link); if (!link.image && link.form !== 'wiki') { inside = { end: pairs.get(at)!, resume: link.end }; // Into the text. A step back instead reads the character before // the `[`, which opens nothing there - it opened no link before // this one, or it is escaped - and comes back here. at += 1; } else { at = link.end; } } }",
+   "replacement": "{}",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/links.ts",
    "mutator": "ConditionalExpression",
    "original": "around !== undefined",
    "replacement": "true",
@@ -715,6 +739,14 @@
   },
   {
    "file": "src/markdown/scan.ts",
+   "mutator": "ArithmeticOperator",
+   "original": "i + 1",
+   "replacement": "i - 1",
+   "kind": "crash",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/scan.ts",
    "mutator": "AssignmentOperator",
    "original": "at += 1",
    "replacement": "at -= 1",
@@ -862,6 +894,14 @@
    "mutator": "EqualityOperator",
    "original": "content.charCodeAt(i) === SPACE",
    "replacement": "content.charCodeAt(i) !== SPACE",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/syntax.ts",
+   "mutator": "EqualityOperator",
+   "original": "content.charCodeAt(i) === TAB",
+   "replacement": "content.charCodeAt(i) !== TAB",
    "kind": "clock",
    "count": 1
   },
