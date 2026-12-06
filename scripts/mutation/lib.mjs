@@ -217,8 +217,12 @@ export async function mutatedFiles(root, patterns) {
  * DirectiveBookkeeper tests a comment's value with, read from the instrumenter's source. A Stryker
  * whose source no longer holds that expression fails here, on the pull request that moves it.
  * Stryker reads only a node's leading comments; every comment of the file is read here.
+ *
+ * `mutator` is the configuration's `mutator` options. Stryker's JavaScript parser takes its
+ * `plugins`, where set, in place of its own list of parser plugins, and so does the JavaScript
+ * branch here; its TypeScript parser takes none, and neither does that branch.
  */
-export async function strykerDirectives() {
+export async function strykerDirectives(mutator = {}) {
   const { createRequire } = await import('node:module');
   const { fileURLToPath } = await import('node:url');
   const entry = import.meta.resolve('@stryker-mutator/instrumenter');
@@ -235,7 +239,7 @@ export async function strykerDirectives() {
     const extension = path.extname(file).toLowerCase();
     if (['.ts', '.mts', '.cts'].includes(extension)) return { parserOpts: { ranges: true }, configFile: false, babelrc: false, presets: ts, plugins };
     if (extension === '.tsx') return { parserOpts: { ranges: true }, configFile: false, babelrc: false, presets: [...ts, from.resolve('@babel/preset-react')], plugins };
-    if (['.js', '.jsx', '.mjs', '.cjs'].includes(extension)) return { parserOpts: { plugins: js }, sourceType: 'module' };
+    if (['.js', '.jsx', '.mjs', '.cjs'].includes(extension)) return { parserOpts: { plugins: [...(mutator.plugins ?? js)] }, sourceType: 'module' };
     throw new Error(`the gate reads the comments of JavaScript and TypeScript files only, not ${file}`);
   };
   const comments = async (text, file) => {
@@ -255,10 +259,11 @@ export async function strykerDirectives() {
  * parser finds is tested with Stryker's own expression (strykerDirectives), so a block comment, a
  * directive split over lines, or one after code is read as Stryker reads it, and prose that Stryker
  * reads as none is none. A precise equivalence comment must read as parseEquivalentComment says and
- * stand above a line of code.
+ * stand above a line of code. `mutator` is the configuration's `mutator` options, which Stryker's
+ * JavaScript parser reads its plugins from.
  */
-export async function directiveProblems(root, files) {
-  const { directive, comments } = await strykerDirectives();
+export async function directiveProblems(root, files, mutator = {}) {
+  const { directive, comments } = await strykerDirectives(mutator);
   const strict = new RegExp(`^ Stryker disable next-line (${MUTATOR_NAMES.join('|')}): \\S.*$`);
   const problems = [];
   for (const file of files) {

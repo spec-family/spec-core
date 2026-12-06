@@ -7,6 +7,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +47,10 @@ import { planReporter } from '../scripts/mutation/plugins.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPORT = join(ROOT, 'scripts', 'mutation', 'report.mjs');
+
+/** The installed @stryker-mutator/core, and the version a package.json gives. */
+const STRYKER = dirname(createRequire(import.meta.url).resolve('@stryker-mutator/core/package.json'));
+const versionAt = (packageJson: string): string => (JSON.parse(readFileSync(packageJson, 'utf8')) as { version: string }).version;
 
 const made: string[] = [];
 afterEach(() => {
@@ -146,31 +151,74 @@ describe('the comments the plan reads', () => {
     ]);
   });
   it("read a directive where Stryker's own instrumenter honours one, and pass what it reads as none", async () => {
-    // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more.
+    // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more. Beside each,
+    // what the plan says of it, and the mutants Stryker's own instrumenter leaves out under it, by
+    // line and mutator: each spelling the plan refuses is one Stryker honours.
     const code = ['export const a = 1 + 1 - 1;', "export const b = 'x';", ''];
-    const cases: Array<[string, string[], boolean]> = [
-      ['a block comment split over two lines', ['/*', 'Stryker disable all */'], true],
-      ['a JSDoc comment', ['/** Stryker disable all */'], false],
-      ['a restore', ['// Stryker restore all'], true],
-      ['a block comment on one line', ['/* Stryker disable next-line ArithmeticOperator: in a block */'], true],
-      ['a directive after code', ["export const z = 'z'; // Stryker disable all"], true],
-      ['prose', ['// a note: Stryker disable all, as said'], false],
-      ['the rule', ['// Stryker disable next-line ArithmeticOperator: the sum is never read'], false],
+    const cases: Array<{ name: string; spelling: string[]; refused: string[]; ignored: string[] }> = [
+      {
+        name: 'a block comment split over two lines',
+        spelling: ['/*', 'Stryker disable all */'],
+        refused: ['src/a.ts:1: /* Stryker disable all */'],
+        ignored: ['3 ArithmeticOperator', '3 ArithmeticOperator', '4 StringLiteral'],
+      },
+      { name: 'a JSDoc comment', spelling: ['/** Stryker disable all */'], refused: [], ignored: [] },
+      {
+        // The restore is honoured: `z` stays left out and `a` and `b` are mutated again, where a
+        // restore Stryker read as none would leave every mutant below the disable out.
+        name: 'a restore',
+        spelling: ['// Stryker disable all', 'export const z = 2 + 2;', '// Stryker restore all'],
+        refused: ['src/a.ts:1: // Stryker disable all', 'src/a.ts:3: // Stryker restore all'],
+        ignored: ['2 ArithmeticOperator'],
+      },
+      {
+        name: 'a block comment on one line',
+        spelling: ['/* Stryker disable next-line ArithmeticOperator: in a block */'],
+        refused: ['src/a.ts:1: /* Stryker disable next-line ArithmeticOperator: in a block */'],
+        ignored: ['2 ArithmeticOperator', '2 ArithmeticOperator'],
+      },
+      {
+        // Babel leads the next statement with it, so every mutant from `a` on is left out.
+        name: 'a directive after code',
+        spelling: ["export const z = 'z'; // Stryker disable all"],
+        refused: ["src/a.ts:1: export const z = 'z'; // Stryker disable all"],
+        ignored: ['2 ArithmeticOperator', '2 ArithmeticOperator', '3 StringLiteral'],
+      },
+      { name: 'prose', spelling: ['// a note: Stryker disable all, as said'], refused: [], ignored: [] },
+      { name: 'the rule', spelling: ['// Stryker disable next-line ArithmeticOperator: the sum is never read'], refused: [], ignored: ['2 ArithmeticOperator', '2 ArithmeticOperator'] },
     ];
-    for (const [name, spelling, refused] of cases) {
+    for (const { name, spelling, refused, ignored } of cases) {
       const root = tree({ 'src/a.ts': [...spelling, ...code].join('\n') });
-      const problems = await directiveProblems(root, ['src/a.ts']);
-      expect(problems.length > 0, name).toBe(refused);
-      const ignored = (await instrument(root, {}, new Map([['src/a.ts', true]]))).filter((m) => m.status === 'Ignored');
-      // Stryker reads it as a directive exactly where the plan does: a spelling the plan passes
-      // leaves out nothing, or only what the rule allows, the next line's mutants of one mutator.
-      if (!refused) expect(ignored.every((m) => m.sl === spelling.length + 1 && m.mutator === 'ArithmeticOperator'), name).toBe(true);
-      if (name === 'a JSDoc comment' || name === 'prose') expect(ignored, name).toEqual([]);
-      if (name === 'a block comment split over two lines') {
-        expect(ignored.length, name).toBeGreaterThan(2);
-        expect(problems, name).toEqual(['src/a.ts:1: /* Stryker disable all */']);
-      }
+      expect(await directiveProblems(root, ['src/a.ts']), name).toEqual(refused);
+      const left = (await instrument(root, {}, new Map([['src/a.ts', true]]))).filter((m) => m.status === 'Ignored');
+      expect(left.map((m) => `${m.sl} ${m.mutator}`), name).toEqual(ignored);
+      if (refused.length > 0) continue;
+      // A spelling the plan passes leaves out nothing, or only what the rule allows: the next
+      // line's mutants of one mutator. The rule's own spelling leaves some out.
+      if (name === 'the rule') expect(left.length, name).toBeGreaterThan(0);
+      expect(left.every((m) => m.sl === spelling.length + 1 && m.mutator === 'ArithmeticOperator'), name).toBe(true);
     }
+  });
+
+  it("read a JavaScript file with the parser plugins the configuration names, as Stryker's own JavaScript parser does", async () => {
+    const root = tree({ 'src/a.js': ['// Stryker disable next-line ArithmeticOperator: the sum is never read', 'export const a = <b>{1 + 1}</b>;', ''].join('\n') });
+    const files = new Map<string, true>([['src/a.js', true]]);
+    // Stryker's own plugins read JSX.
+    expect(await directiveProblems(root, ['src/a.js'])).toEqual([]);
+    expect((await instrument(root, {}, files)).map((m) => `${m.sl} ${m.mutator} ${m.status}`)).toEqual(['2 ArithmeticOperator Ignored']);
+    // `mutator.plugins` takes their place: without `jsx`, neither Stryker nor the plan reads the file.
+    const unread = "Support for the experimental syntax 'jsx' isn't currently enabled";
+    await expect(instrument(root, { plugins: [] }, files)).rejects.toThrow(unread);
+    await expect(directiveProblems(root, ['src/a.js'], { plugins: [] })).rejects.toThrow(unread);
+    expect(await directiveProblems(root, ['src/a.js'], { plugins: ['jsx'] })).toEqual([]);
+  });
+
+  it('are read with the instrumenter of Stryker 10.1.1, whose directive expression and parsers the plan was checked against', () => {
+    // As the plan resolves it, from scripts/mutation/, and as Stryker's core does. Another version
+    // fails here until the reader is checked against it again (docs/adr/0010-the-family-mutation-gate.md).
+    const fromPlan = createRequire(join(ROOT, 'scripts', 'mutation', 'lib.mjs')).resolve('@stryker-mutator/instrumenter/package.json');
+    const fromStryker = createRequire(join(STRYKER, 'package.json')).resolve('@stryker-mutator/instrumenter/package.json');
+    expect([versionAt(fromPlan), versionAt(fromStryker)]).toEqual(['10.1.1', '10.1.1']);
   });
 });
 
