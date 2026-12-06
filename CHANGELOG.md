@@ -127,6 +127,15 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **`measure-scan.yml` measures a change to the Markdown scanner on its
+  branch.** Dispatched by hand with `ref` set to the branch, it builds the
+  branch and another commit (`baseline`, main unless named), compares every
+  scan of a corpus whole, and times each build over it, the two taken in
+  turn (`scripts/bench-scan.mjs`). The corpus is the Markdown of the
+  dependencies, of `docs/`, and of the four tools. It reads with read-only
+  permissions and never runs on a schedule. Development only: no module a
+  tool ships changes.
+
 - **spec-core runs the family's mutation gate on itself.** A pull request
   runs the mutants of the lines it changes, through `mutation.yml` and
   `scripts/mutation/` as the pull request has them, and fails on one
