@@ -132,7 +132,10 @@ since fixed, and only a person running `--check` would see it. So
 against each tool's main every Monday, and on demand, and fails for each
 tool whose copy differs, naming the files and the command that copies them
 again. It writes nothing: a tool behind is a red run that a person acts on,
-not a pull request opened for them.
+not a pull request opened for them. A tool that copies the mutation gate's
+scripts keeps them in `scripts/vendor/spec-core`, a copy with its own
+record, and a second step checks that one with `--dir`, even when the first
+is red; a tool with no such copy yet is named so in the run's summary.
 
 ## Alternatives
 

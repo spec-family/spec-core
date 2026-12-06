@@ -43,3 +43,17 @@ jobs:
         env:
           TOOL: ${{ matrix.tool }}
         run: node scripts/vendor.mjs --check "tools/$TOOL" | tee -a "$GITHUB_STEP_SUMMARY"
+      # The scripts a tool copies, the mutation gate's, sit apart from its
+      # sources, in a copy of their own with its own record. Run even when
+      # the step above is red, so one copy behind does not hide the other.
+      - name: Compare the scripts copy with spec-core's main
+        if: always()
+        shell: bash
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          if [ -f "tools/$TOOL/scripts/vendor/spec-core/VENDOR.json" ]; then
+            node scripts/vendor.mjs --check "tools/$TOOL" --dir scripts/vendor/spec-core | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$TOOL: no scripts copy yet" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
