@@ -197,19 +197,6 @@ interface Brackets {
   readonly nested: Set<number>;
 }
 
-/**
- * `at`, which lies past `last`: every walk here moves on at each turn, so one
- * that has not is the walk's fault, and fails here where a loop without an
- * end would hang the run. `at > last` is false for `NaN` too.
- */
-function onward(at: number, last: number): number {
-  // mutation-equivalent next-line ConditionalExpression `!(at > last)` -> `false`: every walk moves on at each turn, so the check never holds
-  // mutation-equivalent next-line EqualityOperator `at > last` -> `at >= last`: every walk moves on at each turn, so `at` never equals `last`
-  // mutation-equivalent next-line StringLiteral `` `internal: a walk made no progress at ${at}` `` -> ```` `` ````: every walk moves on at each turn, so the error is never thrown
-  if (!(at > last)) throw new Error(`internal: a walk made no progress at ${at}`);
-  return at;
-}
-
 function pairBrackets(structure: string, from: number, to: number): Brackets {
   const brackets: Brackets = { pairs: new Map(), outer: new Map(), before: new Map(), images: new Set(), nested: new Set() };
   const { pairs } = brackets;
@@ -494,10 +481,24 @@ function readBrackets(layout: Layout, definitions: ReadonlyMap<string, Definitio
     // therefore written with `Math.min`, as the walk's own end is (the header,
     // ADR-0007, 2026-11-08).
     let inside: { readonly end: number; readonly resume: number } | null = null;
-    // Each turn is checked to have moved on in the loop's own update, which
-    // a turn that does nothing, or reads a link's end as `undefined`, cannot
-    // leave out; a `continue` runs it too.
-    for (let last = from - 1; Math.min(at, to) !== to; last = onward(at, last)) {
+    // Whether the walk goes on, asked before each turn. Each turn moves on,
+    // so how far the walk has reached, `reached`, grows from turn to turn, and a
+    // turn that has not moved it is the walk's fault: it fails here, where a
+    // loop without an end would hang the run. A turn that does nothing, a
+    // link's end read as `undefined` (no number is less than `NaN`), and a
+    // turn past `to` all fail it, and an emptied check ends the walk at once.
+    let before = from - 1;
+    const goesOn = (): boolean => {
+      const reached = Math.min(at, to);
+      // mutation-equivalent next-line ConditionalExpression `!(reached > before)` -> `false`: each turn moves on, so the check never holds
+      // mutation-equivalent next-line ConditionalExpression `reached > before` -> `true`: each turn moves on, so `reached > before` always holds
+      // mutation-equivalent next-line EqualityOperator `reached > before` -> `reached >= before`: each turn moves on, so `reached` never equals `before`
+      // mutation-equivalent next-line StringLiteral `` `internal: the link walk made no progress at ${at}` `` -> ```` `` ````: each turn moves on, so the error is never thrown
+      if (!(reached > before)) throw new Error(`internal: the link walk made no progress at ${at}`);
+      before = reached;
+      return reached !== to;
+    };
+    while (goesOn()) {
       if (inside !== null && Math.min(at, inside.end) === inside.end) {
         at = inside.resume;
         inside = null;

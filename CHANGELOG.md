@@ -139,7 +139,7 @@ copies a module names the spec-core commit in its own changelog.
 - **The link walk ends under every mutant.** The walk over a paragraph's
   links in `markdown/links.ts` checks at each turn that it moved on, and
   fails with an internal error where it did not, which no correct walk
-  does. The check runs in the loop's update, so a mutant that empties the
+  does. The check is the loop's condition, so a mutant that empties the
   walk's body, steps back, or reads a link's end as `undefined` fails at
   once where it ran out the mutation run's clock, and leaves
   `mutation-baseline.json` (ADR-0007, amended 2026-12-07). Development

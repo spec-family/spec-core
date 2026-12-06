@@ -1426,10 +1426,15 @@ against a bound of 0.3, where at 400 the bound was half the scan's time.
 The walk over a paragraph's links in `src/markdown/links.ts` had nine
 such entries: its body emptied, three steps made to step back, and the five
 link records made `{}`, whose `end` the walk then read as `undefined`.
-It now checks, in its loop's update, that each turn moved on, with
-`!(at > last)`, which `NaN` fails too; its `false` and `at >= last`
-are equivalents, and its message has no coverage. Each of the nine was
-killed by hand within 16 seconds of `links.test.ts`. The same check in
+It now asks before each turn, in the loop's condition, whether the walk
+moved on: `reached`, `Math.min(at, to)`, must pass the last turn's, with
+`!(reached > before)`, which `NaN` fails too, and so does a turn past
+`to`. The condition is that check, so an emptied check ends the walk at
+once rather than leaving it to run without one. Its `false`, its inner
+`true` and `reached >= before` are equivalents, and its message has no
+coverage. Each of the nine was killed by hand within 16 seconds of
+`links.test.ts`, and so were the check's other mutants, `return true`
+among them. The same check in
 the bracket pairing and in the escape pass of `endsOf`, which closes
 their two, cost the scan 4.7% and 5.7% in two runs of `measure-scan.yml`
 (47684888404, 47685029032), where main against itself read -0.9%; with the
