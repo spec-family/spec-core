@@ -127,6 +127,14 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **`lineStarts` in `text` finds line ends with `indexOf`**, the engine's
+  own scan, instead of a loop over every UTF-16 unit, which took two to
+  three times as long on a large file. spec-guard's whole-engine bench was
+  22% slower on the loop than on its own `indexOf` table, and is within 4%
+  on this one. The table is the same for every text: an exhaustive test
+  holds it to the loop it replaces over every text of up to seven
+  characters of `a`, LF and CR.
+
 - **A pull request runs no macOS leg**: GitHub could not supply a
   `macos-26` runner several times on 2026-11-12, and a leg it cannot start
   fails `all green`, which main's ruleset requires. macOS runs on main and in
