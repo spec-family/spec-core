@@ -1,0 +1,59 @@
+name: Vendor check
+
+on:
+  # Mondays, off the hour, when GitHub's scheduled runs queue.
+  schedule:
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+
+# Nothing here writes anywhere: a tool behind is a red run, not a change.
+permissions:
+  contents: read
+
+jobs:
+  # Each tool keeps a copy of the modules it uses and the commit it came from
+  # (ADR-0001). A copy that falls behind main ships a module spec-core has
+  # since fixed, and nothing else says so. This reads each tool's main and
+  # fails where its copy differs from spec-core's main, naming the files and
+  # the command that copies them again (scripts/vendor.mjs --check).
+  check:
+    name: vendor (${{ matrix.tool }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [spec-brief, spec-graph, spec-guard, spec-harness]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: spec-family/${{ matrix.tool }}
+          path: tools/${{ matrix.tool }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Compare the copy with spec-core's main
+        # Named, bash runs with pipefail, so the check's exit code is the
+        # step's and not tee's; left to its default it has no pipefail.
+        shell: bash
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: node scripts/vendor.mjs --check "tools/$TOOL" | tee -a "$GITHUB_STEP_SUMMARY"
+      # The scripts a tool copies, the mutation gate's, sit apart from its
+      # sources, in a copy of their own with its own record. Run even when
+      # the step above is red, so one copy behind does not hide the other.
+      - name: Compare the scripts copy with spec-core's main
+        if: always()
+        shell: bash
+        env:
+          TOOL: ${{ matrix.tool }}
+        run: |
+          if [ -f "tools/$TOOL/scripts/vendor/spec-core/VENDOR.json" ]; then
+            node scripts/vendor.mjs --check "tools/$TOOL" --dir scripts/vendor/spec-core | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$TOOL: no scripts copy yet" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
