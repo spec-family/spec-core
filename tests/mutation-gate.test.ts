@@ -38,6 +38,7 @@ import {
   mutantKey,
   parseEquivalentComment,
   pieces,
+  printedCode,
   readBaseline,
   share,
   shardIgnorer,
@@ -160,6 +161,34 @@ describe('a precise equivalence comment', () => {
     const { named, unmatched } = matchEquivalent(root, all, directives);
     expect([...named.keys()].map((k) => k.split(' ').slice(1).join(' '))).toEqual(['EqualityOperator "a < b"']);
     expect(unmatched.map((d) => d.line)).toEqual([5]);
+  });
+
+  it('names a mutant of the expression the comments lead, which Stryker prints with them before its replacement', async () => {
+    const root = tree({
+      'src/a.ts': [
+        'export function f(a: boolean, b: boolean, c: boolean): boolean {',
+        '  return (',
+        '    a &&',
+        '    // mutation-equivalent next-line ConditionalExpression `b && c` -> `true`: r',
+        '    // mutation-equivalent next-line LogicalOperator `b && c` -> `b || c`: r',
+        '    (b && c)',
+        '  );',
+        '}',
+        '',
+      ].join('\n'),
+    });
+    const all = await instrument(root, {}, new Map([['src/a.ts', true]]));
+    const or = all.find((m) => m.sl === 6 && m.mutator === 'LogicalOperator')!;
+    expect(or.replacement).toMatch(/^\/\/ mutation-equivalent next-line ConditionalExpression [^\n]*\n\/\/ [^\n]*\nb \|\| c$/);
+    expect(printedCode(or.replacement)).toBe('b || c');
+    const { directives } = equivalentDirectives(root, ['src/a.ts']);
+    const { named, unmatched } = matchEquivalent(root, all, directives);
+    expect([...named.values()].map((d) => d.mutator).sort()).toEqual(['ConditionalExpression', 'LogicalOperator']);
+    expect(unmatched).toEqual([]);
+    // Only what is printed first goes: a comment after code is code's, a comment never closed
+    // stays, and so do the parentheses Babel prints around a node it leads with a block comment,
+    // whose comment then names no mutant and fails the plan.
+    expect([printedCode('a // b'), printedCode('/* open'), printedCode('  // x\n  /* y */ z'), printedCode('(/* y */\nb || c)')]).toEqual(['a // b', '/* open', 'z', '(/* y */\nb || c)']);
   });
 });
 

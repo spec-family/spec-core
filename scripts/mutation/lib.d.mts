@@ -129,6 +129,7 @@ export function mutatedFiles(root: string, patterns: string[]): Promise<string[]
 export function strykerDirectives(mutator?: Record<string, unknown>): Promise<{ directive: RegExp; comments(text: string, file: string): Promise<Array<{ type: 'CommentLine' | 'CommentBlock'; value: string; loc: { start: { line: number; column: number } } }>> }>;
 export function directiveProblems(root: string, files: string[], mutator?: Record<string, unknown>): Promise<string[]>;
 export function normalizeCode(text: string): string;
+export function printedCode(replacement: string): string;
 export function codeSpan(text: string, i: number): { value: string; end: number } | undefined;
 export function parseEquivalentComment(line: string): { mutator: string; original: string; replacement: string; reason: string } | { problem: string };
 export function equivalentDirectives(root: string, files: string[]): { directives: Directive[]; problems: string[] };

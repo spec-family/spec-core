@@ -323,10 +323,13 @@ export async function directiveProblems(root, files, mutator = {}) {
 //
 // It names the mutants of <Mutator> that start on the first line of code below it (the next line
 // that is neither blank nor a // comment, so such comments stack), that replace the source text
-// <original> with <replacement>, both compared with each run of whitespace read as one space. The
-// plan fails on a comment that does not read so or that names no mutant; the shards run the
-// mutants it names; the report counts each as Ignored while it survives, and fails when one of
-// them is Killed or times out, of either kind, since the comment's reason then does not hold.
+// <original> with <replacement>, both compared with each run of whitespace read as one space.
+// Stryker prints a node's leading comments before its replacement, so where the comments lead the
+// mutated expression itself, inside a statement, those it prints first are left out of the
+// comparison (printedCode). The plan fails on a comment that does not read so or that names no
+// mutant; the shards run the mutants it names; the report counts each as Ignored while it
+// survives, and fails when one of them is Killed or times out, of either kind, since the
+// comment's reason then does not hold.
 //
 // <original> and <replacement> are code spans, as in Markdown: a run of N backticks opens one and
 // the next run of exactly N backticks closes it; when a span's text starts and ends with a space
@@ -341,6 +344,30 @@ const EQUIVALENT_MENTION = /mutation-equivalent/i;
 
 /** Text with each run of whitespace read as one space, as the comments compare code. */
 export const normalizeCode = (text) => String(text).replace(/\s+/g, ' ').trim();
+
+/**
+ * A replacement as Stryker prints it, less the comments it prints first: the leading comments of
+ * the node it replaces, which Babel's generator writes before the code. Code never starts with a
+ * comment otherwise, and a comment is no code, so nothing a mutant does is left out. A node that
+ * was in parentheses and whose first leading comment is a block comment is printed inside
+ * parentheses, comments and all; that stays as printed, and a comment written for it names no
+ * mutant, which fails the plan rather than passing it.
+ */
+export function printedCode(replacement) {
+  let code = String(replacement).trimStart();
+  for (;;) {
+    if (code.startsWith('//')) {
+      const end = code.indexOf('\n');
+      code = end === -1 ? '' : code.slice(end + 1).trimStart();
+    } else if (code.startsWith('/*')) {
+      const end = code.indexOf('*/', 2);
+      if (end === -1) return code;
+      code = code.slice(end + 2).trimStart();
+    } else {
+      return code;
+    }
+  }
+}
 
 /** The code span that starts at `text[i]`, or undefined: { value, end } with `end` after it. */
 export function codeSpan(text, i) {
@@ -419,7 +446,7 @@ export function matchEquivalent(root, mutants, directives) {
     if (m.status === 'Ignored') continue;
     directives.forEach((d, k) => {
       if (d.file !== m.file || d.target !== m.sl || d.mutator !== m.mutator) return;
-      if (normalizeCode(d.replacement) !== normalizeCode(m.replacement)) return;
+      if (normalizeCode(d.replacement) !== normalizeCode(printedCode(m.replacement))) return;
       if (normalizeCode(d.original) !== normalizeCode(originalText(linesOf(m.file), m))) return;
       named.set(mutantKey(m), d);
       hits[k] += 1;
