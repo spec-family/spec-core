@@ -48,6 +48,14 @@ copies a module names the spec-core commit in its own changelog.
 - **ADR-0005: `deferred` and `postponed` keep their open items.** spec-graph's
   `orphaned-obligation` skips them; they stay retired in every other rule.
 
+- **The family mutation gate (ADR-0010): the script module `mutation` and
+  the workflow `.github/workflows/mutation.yml` the tools call.** A pull
+  request fails on an unexplained mutant or a Timeout of the clock on the
+  lines it changes; a Timeout of Stryker's hit counter counts as caught. The
+  full run moves to a weekly schedule and the release, against a baseline.
+  `scripts/vendor.mjs` copies a script module with `--dir`. Development only:
+  no module a tool ships changes. Upgrading: nothing to do until a tool moves.
+
 - **ADR-0005: a `Status:` label may open a bullet list item** (MADR 2's
   `* Status: accepted`): marker `-`, `*` or `+`, at most three spaces before
   it, not ordered or nested. A contract change for spec-graph and spec-guard,
