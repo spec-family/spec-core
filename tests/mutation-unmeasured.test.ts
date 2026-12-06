@@ -357,19 +357,21 @@ describe('this repository', () => {
  * the line makes an equivalent mutant: a test whose only work is to shape
  * the work, a first value nothing reads (ADR-0007, 2026-11-08). It leaves out
  * every mutant of its mutators on its line, killed ones too, so the line is
- * written to make none but the equivalent ones. So each is held to that form,
+ * written to make none but the equivalent ones, and it names one mutator: a
+ * mutant whose replacement can be written takes a precise
+ * `// mutation-equivalent` comment instead, which leaves out that mutant alone
+ * (ADR-0010). So each is held to that form,
  * each must leave out a mutant that Stryker makes there, what each file's
  * marks leave out is listed, so that a killed mutant joining them fails here,
  * and the marks are counted, so that one joins on purpose.
  */
 describe('the marks that leave a mutant out of the sweep', () => {
-  const MARKED = 2;
+  const MARKED = 1;
   const MARK = /\bStryker\s+(?:disable|restore)\b/i;
-  const FORM = /^\/\/ Stryker disable next-line [A-Z][A-Za-z]+(?:,[A-Z][A-Za-z]+)*: \S/;
+  const FORM = /^\/\/ Stryker disable next-line [A-Z][A-Za-z]+: \S/;
   // Each file's marks, by what they leave out: the mutator and its
   // replacement, every one equivalent.
   const LEFT_OUT: Record<string, string[]> = {
-    'src/markdown/links.ts': ['ConditionalExpression: true', 'LogicalOperator: isMarkdown(line) || !line.blank'],
     'src/markdown/scan.ts': ['ArrayDeclaration: ["Stryker was here"]'],
   };
   // A replacement as Stryker prints it carries the mark above the node.
