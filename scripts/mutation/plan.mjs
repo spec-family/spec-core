@@ -133,7 +133,7 @@ async function scope() {
   // A listing of nothing would plan nothing and pass: a pattern Stryker reads otherwise than this
   // listing must fail here, not leave every mutant out of the plan and the report alike.
   if (files.length === 0) fail(`the Stryker configuration's mutate patterns take no file git tracks: ${JSON.stringify(listing.mutate)}`);
-  const badDirectives = directiveProblems(root, files);
+  const badDirectives = await directiveProblems(root, files);
   if (badDirectives.length > 0) {
     for (const p of badDirectives) console.error(p);
     fail(

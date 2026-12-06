@@ -211,28 +211,72 @@ export async function mutatedFiles(root, patterns) {
 // --------------------------------------------------------------------------------- comments
 
 /**
- * Every comment directive in the mutated files that breaks the rule. A Stryker directive must read
- * `// Stryker disable next-line <Mutator>: <reason>`: one mutator, one line, a reason, right above the
- * line of code it is for. Stryker 10.1 itself applies a disable over a blank line, and applies two
- * stacked above one line; the rule is the family's, so that each disable a review reads stands beside
- * the one line it reaches and names one mutant's mutator. A comment is read as a directive where Stryker
- * reads one: `Stryker disable` or `Stryker restore` at the start of a `//` or `/*` comment; prose that
- * mentions one elsewhere is not. A precise equivalence comment must read as parseEquivalentComment says
- * and stand above a line of code.
+ * Stryker's own reader of comment directives, so that no spelling reaches Stryker unread here: the
+ * comments of a file as its instrumenter parses them (Babel, resolved from the instrumenter's own
+ * package, with the presets and plugins its parsers pass), and the regular expression its
+ * DirectiveBookkeeper tests a comment's value with, read from the instrumenter's source. A Stryker
+ * whose source no longer holds that expression fails here, on the pull request that moves it.
+ * Stryker reads only a node's leading comments; every comment of the file is read here.
  */
-export function directiveProblems(root, files) {
-  const strict = new RegExp(`^\\s*// Stryker disable next-line (${MUTATOR_NAMES.join('|')}): \\S.*$`);
-  const directive = /(?:\/\/|\/\*)\s?Stryker\s+(?:disable|restore)\b/i;
+export async function strykerDirectives() {
+  const { createRequire } = await import('node:module');
+  const { fileURLToPath } = await import('node:url');
+  const entry = import.meta.resolve('@stryker-mutator/instrumenter');
+  const from = createRequire(entry);
+  const bookkeeper = path.join(path.dirname(fileURLToPath(entry)), 'transformers', 'directive-bookkeeper.js');
+  const held = /^\s*strykerCommentDirectiveRegex = \/(.+)\/([a-z]*);\s*$/m.exec(fs.readFileSync(bookkeeper, 'utf8'));
+  if (!held) throw new Error(`Stryker's directive expression is not where the gate reads it: ${bookkeeper}`);
+  const directive = new RegExp(held[1], held[2]);
+  const babel = await import(pathToFileURL(from.resolve('@babel/core')).href);
+  const ts = [[from.resolve('@babel/preset-typescript'), { ignoreExtensions: true }]];
+  const plugins = [[from.resolve('@babel/plugin-proposal-decorators'), { version: 'legacy' }], from.resolve('@babel/plugin-transform-explicit-resource-management')];
+  const js = ['doExpressions', 'exportDefaultFrom', 'functionBind', 'functionSent', 'importMeta', ['pipelineOperator', { proposal: 'fsharp' }], 'throwExpressions', 'v8intrinsic', 'partialApplication', 'decorators', 'jsx'];
+  const options = (file) => {
+    const extension = path.extname(file).toLowerCase();
+    if (['.ts', '.mts', '.cts'].includes(extension)) return { parserOpts: { ranges: true }, configFile: false, babelrc: false, presets: ts, plugins };
+    if (extension === '.tsx') return { parserOpts: { ranges: true }, configFile: false, babelrc: false, presets: [...ts, from.resolve('@babel/preset-react')], plugins };
+    if (['.js', '.jsx', '.mjs', '.cjs'].includes(extension)) return { parserOpts: { plugins: js }, sourceType: 'module' };
+    throw new Error(`the gate reads the comments of JavaScript and TypeScript files only, not ${file}`);
+  };
+  const comments = async (text, file) => {
+    const ast = await babel.parseAsync(text, { filename: file, ...options(file) });
+    return ast?.comments ?? [];
+  };
+  return { directive, comments };
+}
+
+/**
+ * Every comment directive in the mutated files that breaks the rule. A Stryker directive must read
+ * `// Stryker disable next-line <Mutator>: <reason>`: one mutator, one line, a reason, in a `//`
+ * comment of its own line, right above the line of code it is for. Stryker 10.1 itself applies a
+ * disable over a blank line, and applies two stacked above one line; the rule is the family's, so
+ * that each disable a review reads stands beside the one line it reaches and names one mutant's
+ * mutator. A comment is a directive when Stryker would read it as one: every comment Stryker's
+ * parser finds is tested with Stryker's own expression (strykerDirectives), so a block comment, a
+ * directive split over lines, or one after code is read as Stryker reads it, and prose that Stryker
+ * reads as none is none. A precise equivalence comment must read as parseEquivalentComment says and
+ * stand above a line of code.
+ */
+export async function directiveProblems(root, files) {
+  const { directive, comments } = await strykerDirectives();
+  const strict = new RegExp(`^ Stryker disable next-line (${MUTATOR_NAMES.join('|')}): \\S.*$`);
   const problems = [];
   for (const file of files) {
-    const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
-    lines.forEach((line, i) => {
-      if (EQUIVALENT_MENTION.test(line)) return;
-      if (!directive.test(line)) return;
-      const next = (lines[i + 1] ?? '').trim();
-      if (!strict.test(line)) problems.push(`${file}:${i + 1}: ${line.trim()}`);
-      else if (next === '' || next.startsWith('//')) problems.push(`${file}:${i + 1}: a Stryker disable stands right above the line of code it is for, one to a line: ${line.trim()}`);
-    });
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    const lines = text.split(/\r\n?|[\n\u2028\u2029]/);
+    for (const comment of await comments(text, path.resolve(root, file))) {
+      if (!directive.test(comment.value)) continue;
+      const at = comment.loc.start.line;
+      const line = lines[at - 1] ?? '';
+      const alone = line.slice(0, comment.loc.start.column).trim() === '';
+      const shown = comment.type === 'CommentLine' ? line.trim() : `/* ${normalizeCode(comment.value)} */`;
+      if (comment.type !== 'CommentLine' || !alone || !strict.test(comment.value)) {
+        problems.push(`${file}:${at}: ${shown}`);
+        continue;
+      }
+      const next = (lines[at] ?? '').trim();
+      if (next === '' || next.startsWith('//') || next.startsWith('/*')) problems.push(`${file}:${at}: a Stryker disable stands right above the line of code it is for, one to a line: ${shown}`);
+    }
   }
   problems.push(...equivalentDirectives(root, files).problems);
   return problems;

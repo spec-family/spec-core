@@ -117,7 +117,7 @@ describe('a precise equivalence comment', () => {
 });
 
 describe('the comments the plan reads', () => {
-  it('take a Stryker disable of one mutator on one line with a reason, and refuse every other', () => {
+  it('take a Stryker disable of one mutator on one line with a reason, and refuse every other', async () => {
     const root = tree({
       'src/a.ts': [
         '// Stryker disable next-line StringLiteral: the label is never read',
@@ -136,7 +136,7 @@ describe('the comments the plan reads', () => {
         '',
       ].join('\n'),
     });
-    expect(directiveProblems(root, ['src/a.ts'])).toEqual([
+    expect(await directiveProblems(root, ['src/a.ts'])).toEqual([
       'src/a.ts:3: // Stryker disable next-line StringLiteral',
       'src/a.ts:5: // Stryker disable next-line StringLiteral,BooleanLiteral: two at once',
       'src/a.ts:6: // Stryker disable all',
@@ -144,6 +144,33 @@ describe('the comments the plan reads', () => {
       'src/a.ts:9: a Stryker disable stands right above the line of code it is for, one to a line: // Stryker disable next-line Regex: stacked above another comment',
       'src/a.ts:8: the original must be followed by " -> ": // mutation-equivalent next-line Regex `a` b: unreadable',
     ]);
+  });
+  it("read a directive where Stryker's own instrumenter honours one, and pass what it reads as none", async () => {
+    // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more.
+    const code = ['export const a = 1 + 1 - 1;', "export const b = 'x';", ''];
+    const cases: Array<[string, string[], boolean]> = [
+      ['a block comment split over two lines', ['/*', 'Stryker disable all */'], true],
+      ['a JSDoc comment', ['/** Stryker disable all */'], false],
+      ['a restore', ['// Stryker restore all'], true],
+      ['a block comment on one line', ['/* Stryker disable next-line ArithmeticOperator: in a block */'], true],
+      ['a directive after code', ["export const z = 'z'; // Stryker disable all"], true],
+      ['prose', ['// a note: Stryker disable all, as said'], false],
+      ['the rule', ['// Stryker disable next-line ArithmeticOperator: the sum is never read'], false],
+    ];
+    for (const [name, spelling, refused] of cases) {
+      const root = tree({ 'src/a.ts': [...spelling, ...code].join('\n') });
+      const problems = await directiveProblems(root, ['src/a.ts']);
+      expect(problems.length > 0, name).toBe(refused);
+      const ignored = (await instrument(root, {}, new Map([['src/a.ts', true]]))).filter((m) => m.status === 'Ignored');
+      // Stryker reads it as a directive exactly where the plan does: a spelling the plan passes
+      // leaves out nothing, or only what the rule allows, the next line's mutants of one mutator.
+      if (!refused) expect(ignored.every((m) => m.sl === spelling.length + 1 && m.mutator === 'ArithmeticOperator'), name).toBe(true);
+      if (name === 'a JSDoc comment' || name === 'prose') expect(ignored, name).toEqual([]);
+      if (name === 'a block comment split over two lines') {
+        expect(ignored.length, name).toBeGreaterThan(2);
+        expect(problems, name).toEqual(['src/a.ts:1: /* Stryker disable all */']);
+      }
+    }
   });
 });
 
@@ -232,10 +259,11 @@ describe('the plan, run on a repository', () => {
   it('lists the mutants of the lines a branch changes, from its merge base, in a file whose name has a space and past a line that reads as a header', () => {
     const root = repository({
       'stryker.config.mjs': CONFIG(['./src/**/*.ts']),
-      'src/a.ts': ['export const a = 1 + 1;', 'export const b = 2 + 2;', 'export const t = `', 'x', '`;', ''].join('\n'),
+      'src/a.ts': ['export const a = 1 + 1;', 'export const b = 2 + 2;', 'export const t = `', 'x', '`;', 'export const e = 5 + 5;', ''].join('\n'),
     });
     git(root, 'checkout', '-q', '-b', 'change');
-    writeFileSync(join(root, 'src/a.ts'), ['export const a = 1 + 1;', 'export const b = 2 - 2;', 'export const t = `', '++ x', '`;', ''].join('\n'));
+    // The line read as a header stands in a hunk with one after it: a hunk the reader lost its place in would lose the last.
+    writeFileSync(join(root, 'src/a.ts'), ['export const a = 1 + 1;', 'export const b = 2 - 2;', 'export const t = `', '++ x', '`;', 'export const e = 5 * 5;', ''].join('\n'));
     writeFileSync(join(root, 'src/x y.ts'), 'export const y = 3 * 3;\n');
     git(root, 'add', '-A');
     git(root, 'commit', '-q', '-m', 'change');
@@ -246,6 +274,7 @@ describe('the plan, run on a repository', () => {
     const scope = JSON.parse(readFileSync(join(out, 'scope.json'), 'utf8'));
     const where = (scope.planned as Mutant[]).map((m) => `${m.file}:${m.sl} ${m.mutator}`);
     expect(where).toContain('src/a.ts:2 ArithmeticOperator');
+    expect(where).toContain('src/a.ts:6 ArithmeticOperator');
     expect(where).toContain('src/x y.ts:1 ArithmeticOperator');
     expect(where.filter((w) => w.startsWith('src/a.ts:1 '))).toEqual([]);
     expect(result.stdout).toBe(`mutants=${where.length}\n`);
@@ -512,6 +541,12 @@ describe('the report', () => {
       { status: 'CompileError', mutant: 'src/a.ts:3:18 ArithmeticOperator → 0', reason: null },
     ]);
     expect(gated.text).toContain('RuntimeError src/a.ts:2:18 ArithmeticOperator → 0: the worker exited\n');
+    const scheduled = run([{ m: at(2), status: 'RuntimeError' }], { scope: 'full' });
+    const baseline = join(scheduled.plan, '..', 'mutation-baseline.json');
+    writeFileSync(baseline, JSON.stringify({ schemaVersion: 1, entries: [] }));
+    const weekly = report(scheduled, '--baseline', baseline, '--gate-baseline');
+    expect(weekly.status).toBe(1);
+    expect(weekly.summary['verdict']).toBe('fails: 1 mutant(s) that ended in an error, with no verdict');
     const plain = report(run([{ m: at(2), status: 'RuntimeError' }]));
     expect(plain.status).toBe(0);
     expect(plain.summary['errors']).toHaveLength(1);

@@ -78,6 +78,12 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
   across a blank line, and would apply two stacked above one line; the rule is the family's, so
   that a review reads each disable beside the one line it reaches. Two equivalent mutants of
   different mutators on one line take two precise comments, which stack.
+- A comment is a directive where Stryker reads one, and the plan reads it with Stryker's own
+  parts: every comment of a mutated file as the instrumenter's Babel parses it, tested with the
+  expression Stryker's directive bookkeeper holds, read from the instrumenter's source. So a
+  block comment, a directive split over two lines or one after code fails the plan as Stryker
+  would honour it, and a JSDoc comment or prose, which Stryker reads as none, passes. A Stryker
+  release whose source no longer holds that expression fails the plan on its own pull request.
 
 ### The plan, the shards and the report
 
@@ -180,3 +186,9 @@ and passed; it matches as Stryker does, and refuses a listing of nothing. A muta
 an error passed in silence; it fails either gate. And this record said Stryker leaves out the
 first of two stacked disables, which the review's run of the 10.1.1 instrumenter refuted: the
 one-to-a-line rule stays, for review.
+
+Its verification found that the directive check, a pattern over lines, passed a block comment
+whose `/*` ended one line and whose `Stryker disable all */` began the next: Stryker honours it,
+and every mutant below it was left out. No second pattern was written. The check reads the
+comments as Stryker does, with its parser and its expression, so no spelling reaches Stryker
+unread.
