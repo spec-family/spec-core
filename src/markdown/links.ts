@@ -338,6 +338,8 @@ function readBrackets(layout: Layout, definitions: ReadonlyMap<string, Definitio
       // mutation-equivalent next-line ConditionalExpression `at < to` -> `true`: the character at `to` is no space or tab
       // mutation-equivalent next-line EqualityOperator `at < to` -> `at <= to`: the character at `to` is no space or tab
       while (at < to && isSpaceOrTab(structure, at)) at += 1;
+      // mutation-equivalent next-line ConditionalExpression `at < to` -> `true`: past the line ending at `to` the next line opens a block of its own: a `<` there finds no `>` before `to`, and none opens with `)`, a quote or `(`
+      // mutation-equivalent next-line EqualityOperator `at < to` -> `at <= to`: past the line ending at `to` the next line opens a block of its own: a `<` there finds no `>` before `to`, and none opens with `)`, a quote or `(`
       if (at < to) {
         if (structure.charCodeAt(at) === CR) at += 1;
         if (structure.charCodeAt(at) === LF) at += 1;
