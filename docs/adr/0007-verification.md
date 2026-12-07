@@ -1489,7 +1489,7 @@ tail `undefined`, which `charCodeAt` reads as 0 while `+= 1` keeps it
 earlier bracket, each turn calls the mutant again, so its hit counter
 stops it. `codeSpanCloser` with its cursor never stored searched again
 from every backtick: the heading-slug test failed it, but in about four
-seconds bare and close to the clock instrumented, six runs of eight a
+seconds bare and close to the clock instrumented, in most full runs a
 Timeout of the clock. Under instrumentation only, the test takes half its
 size, as the comments test takes a quarter, where that search fails four
 times sooner and still over its bound; at a quarter, the bare search
