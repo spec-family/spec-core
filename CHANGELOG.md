@@ -136,6 +136,14 @@ copies a module names the spec-core commit in its own changelog.
   permissions and never runs on a schedule. Development only: no module a
   tool ships changes.
 
+- **The inline reader's loops end under every mutant.** In
+  `markdown/inline.ts`, the inline link's tail takes `skipSpaces`' index
+  with `| 0`, so an emptied `skipSpaces` reads as 0 rather than as `NaN`,
+  which `charCodeAt` reads as 0 for ever. The heading-slug test of
+  `linear.test.ts` takes half its size under instrumentation only. Clock
+  entries leave `mutation-baseline.json` (ADR-0007, amended 2026-12-07).
+  Development only: the same scans are made.
+
 - **The glob matcher's loops end under every mutant.** In
   `pattern/automaton.ts`, the closure over the automaton's empty moves pops
   its stack in the loop's header, so neither its test nor its body made

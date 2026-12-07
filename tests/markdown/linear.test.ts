@@ -237,14 +237,21 @@ describe('linear time on hostile input', () => {
     // Openers of one character before closers of the other each send a
     // naive search back over every opener; a bracket, a code span and a
     // quoted value each look ahead for a closer that is not there.
+    // A code-span search that kept no cursor took about four seconds to
+    // fail at the size the bare code is held at, close to the clock a
+    // mutation run sets over the instrumented code. Only an instrumented run
+    // takes half, where that search fails four times sooner and still well
+    // over its bound, which a quarter is not: the bare code is held at the
+    // full size, as before.
+    const unit = instrumented() ? 1_000 : 2_000;
     const make = (scale: number): string => {
       const parts = [
-        '_a '.repeat(2_000 * scale),
-        'b* '.repeat(2_000 * scale),
-        '[x '.repeat(2_000 * scale),
-        '] '.repeat(2_000 * scale),
-        '<a b="c '.repeat(500 * scale),
-        '`z` '.repeat(2_000 * scale),
+        '_a '.repeat(unit * scale),
+        'b* '.repeat(unit * scale),
+        '[x '.repeat(unit * scale),
+        '] '.repeat(unit * scale),
+        '<a b="c '.repeat((unit / 4) * scale),
+        '`z` '.repeat(unit * scale),
       ];
       for (let k = 1; k <= 120 * Math.sqrt(scale); k += 1) parts.push(`${'`'.repeat(k)} y `);
       return parts.join('');
