@@ -2011,14 +2011,6 @@
   },
   {
    "file": "src/text/lines.ts",
-   "mutator": "ArithmeticOperator",
-   "original": "high - low",
-   "replacement": "high + low",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
    "mutator": "ArrowFunction",
    "original": "(line: number): number => Math.min(Math.max(line, 1), lineCount)",
    "replacement": "() => undefined",
@@ -2060,33 +2052,9 @@
   {
    "file": "src/text/lines.ts",
    "mutator": "EqualityOperator",
-   "original": "high - low > 1",
-   "replacement": "high - low <= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
-   "mutator": "EqualityOperator",
-   "original": "high - low > 1",
-   "replacement": "high - low >= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
-   "mutator": "EqualityOperator",
    "original": "i > 0",
    "replacement": "i >= 0",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
-   "mutator": "EqualityOperator",
-   "original": "lf !== -1",
-   "replacement": "lf === -1",
-   "kind": "clock",
    "count": 1
   }
  ]
