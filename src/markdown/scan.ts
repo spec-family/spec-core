@@ -221,8 +221,10 @@ function scanCore(text: string, index: LineIndex, frontLines: number): Core {
   // mutation-equivalent next-line ArithmeticOperator `count - frontLines` -> `count + frontLines`: the shapes past the last line are never read
   const shapes: Shape[] = Array.from({ length: count - frontLines }, (_, k) => {
     const i = frontLines + k;
-    const start = index.lineStart(i + 1);
-    const end = index.lineEnd(i + 1);
+    // `| 0` leaves the line index's int offsets alone and turns an `undefined` from it into 0: `stripQuotes` read `NaN` as offset 0 for ever, and `pairBrackets` never reached an `undefined` end.
+    const start = index.lineStart(i + 1) | 0;
+    // `| 0`: the same, for the line's end.
+    const end = index.lineEnd(i + 1) | 0;
     const q = stripQuotes(text, start, Number.POSITIVE_INFINITY);
     const content = text.slice(q.contentStart, end);
     const indent = measureIndent(content);
@@ -252,7 +254,8 @@ function scanCore(text: string, index: LineIndex, frontLines: number): Core {
     const shape = shapeOf(i);
     const above = shapes[i - frontLines - 1];
     if (above !== undefined && !above.atx && !shape.blank && !shape.interrupts) continues.add(i + 1);
-    stops.set(i, continues.has(i + 2) ? stops.get(i + 1)! : index.lineEnd(i + 1));
+    // `| 0` leaves the line's int end alone and turns an `undefined` from the index into 0, where the sweep never reached an `undefined` stop.
+    stops.set(i, continues.has(i + 2) ? stops.get(i + 1)! : index.lineEnd(i + 1) | 0);
   }
 
   /* ------------------------------------------------------------ inline sweep */
@@ -404,8 +407,10 @@ function scanCore(text: string, index: LineIndex, frontLines: number): Core {
 
   /** Classifies one line and sweeps it; the caller records whether it was blank. */
   const scanLine = (i: number): void => {
-    const start = index.lineStart(i + 1);
-    const end = index.lineEnd(i + 1);
+    // `| 0` leaves the line index's int offsets alone and turns an `undefined` from it into 0, which every loop over the line would read as offset 0 while stepping from `NaN`.
+    const start = index.lineStart(i + 1) | 0;
+    // `| 0`: the same, for the line's end.
+    const end = index.lineEnd(i + 1) | 0;
     const shape = shapeOf(i);
     const content = text.slice(shape.contentStart, end);
     const push = (kind: Kinds): void => {

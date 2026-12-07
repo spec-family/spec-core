@@ -329,14 +329,21 @@ function readBrackets(layout: Layout, definitions: ReadonlyMap<string, Definitio
     let ends: Ends | null = null;
 
     // Spaces and tabs, and at most one line ending inside the paragraph. The
-    // character at `to` ends the paragraph's last line and is none of these.
+    // character at `to` ends the paragraph's last line and is none of these,
+    // so the walks stop there by themselves; `at < to` keeps a mutant of
+    // `isSpaceOrTab` that passes every character inside the paragraph, where
+    // it walked the rest of the document at every call.
     const skipSpace = (start: number): number => {
       let at = start;
-      while (isSpaceOrTab(structure, at)) at += 1;
+      // mutation-equivalent next-line ConditionalExpression `at < to` -> `true`: the character at `to` is no space or tab
+      // mutation-equivalent next-line EqualityOperator `at < to` -> `at <= to`: the character at `to` is no space or tab
+      while (at < to && isSpaceOrTab(structure, at)) at += 1;
       if (at < to) {
         if (structure.charCodeAt(at) === CR) at += 1;
         if (structure.charCodeAt(at) === LF) at += 1;
-        while (isSpaceOrTab(structure, at)) at += 1;
+        // mutation-equivalent next-line ConditionalExpression `at < to` -> `true`: the character at `to` is no space or tab
+        // mutation-equivalent next-line EqualityOperator `at < to` -> `at <= to`: the character at `to` is no space or tab
+        while (at < to && isSpaceOrTab(structure, at)) at += 1;
       }
       return at;
     };
