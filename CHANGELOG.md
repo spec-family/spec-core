@@ -136,6 +136,16 @@ copies a module names the spec-core commit in its own changelog.
   permissions and never runs on a schedule. Development only: no module a
   tool ships changes.
 
+- **The line table's loops end under every mutant.** In `text/lines.ts`,
+  `locate` finds an offset's line by reading the line's index bit by bit,
+  the powers of two from the largest the table holds down to 1, halved by
+  `>>>=`, where three mutants of `while (high - low > 1)` never ended.
+  `lineStarts` goes on while `Math.max(lf, cr) >= 0`, one comparison,
+  where a mutant of `lf !== -1 || cr !== -1` pushed a start at 0 for ever.
+  Four entries of the clock leave `mutation-baseline.json` (ADR-0007,
+  amended 2026-12-07). Development only: the same lines and positions are
+  found.
+
 - **The link walk ends under every mutant.** The walk over a paragraph's
   links in `markdown/links.ts` checks at each turn that it moved on, and
   fails with an internal error where it did not, which no correct walk

@@ -1440,3 +1440,21 @@ their two, cost the scan 4.7% and 5.7% in two runs of `measure-scan.yml`
 (47684888404, 47685029032), where main against itself read -0.9%; with the
 walk's check alone it read -0.3% and -0.7%. Those two stay entries of the
 clock.
+
+The line table, `src/text/lines.ts`, had seven. Three were `locate`'s
+bisection, `while (high - low > 1)` made `>= 1`, `<= 1` and
+`high + low`, each of which stops narrowing at one candidate and turns
+there for ever. `locate` now reads the line's index bit by bit:
+`step` starts at the largest power of two the table's length holds and is
+halved by `>>>=`, which Stryker does not mutate and which reaches 0 from
+any number, so no mutant of the loop runs for ever; a table of no lines
+starts at `step` 0.5, takes one turn and ends at 0. One was
+`lineStarts`' `lf !== -1` made `lf === -1`, which went on once both
+were `-1`; its loop goes on while `Math.max(lf, cr) >= 0`, whose every
+mutant reads no line or stops early. Each of the fifteen mutants of the new
+lines was killed by hand within 20 seconds of `text.test.ts`. The other
+three, `clamp` and `startOf` made `() => undefined` and `endOf`
+emptied, hand the scanner a line with no end, and the scanner's loop is
+what runs on; any function emptied makes that mutant, so they stay
+entries of the clock until the scanner's loops are bounded. Three runs of
+`measure-scan.yml` read -0.6%, -1.2% and +0.0%.
