@@ -1475,4 +1475,7 @@ half did: `codePointAt` answers a lone surrogate's code unit, at most
 back, which met the same backslash again; its loop now asks before each
 turn whether it moved on, as the link walk does, with the same three
 equivalents and an uncovered message. Each mutant of the new lines was
-killed by hand within 4 seconds of the pattern tests.
+killed by hand within 4 seconds of the pattern tests. `measure-scan.yml` now also matches sixteen globs, in each
+dialect, against every path of its corpus and eleven paths off the Basic
+Multilingual Plane, lone surrogates among them; its three runs found every
+answer the same and read the matching -15.7%, +1.6% and +0.3%.
