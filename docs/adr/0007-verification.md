@@ -1480,3 +1480,26 @@ now also matches sixteen globs, in each dialect, against every path of its
 corpus and eleven paths off the Basic Multilingual Plane, lone surrogates
 among them; its three runs found every answer the same and read the
 matching -15.7%, +1.6% and +0.3%.
+
+The Markdown recognisers and the table search had sixteen. Most were a
+function emptied: `opening`, `atxLevel`, and the line index's `clamp`,
+`startOf` and `endOf` handed a caller `undefined` as an index, which
+`charCodeAt` reads as 0 while `+= 1` keeps it `NaN`, so the caller's
+loop never ended: the setext underline's run, `stripQuotes` from a shape's
+start, `pairBrackets` to an `undefined` end, the paragraph sweep to an
+`undefined` stop. Any function emptied makes that mutant, so the callers
+take the index with `| 0`, which leaves an int alone and turns
+`undefined` into 0; every function so wrapped answers an int offset or
+level, never `Infinity`, `NaN` or a fraction. The setext underline's
+`mark !== '=' && mark !== '-'` made `false` read a mark of `''` past
+the end, which `charAt` matched for ever; it reads char codes now, and
+`NaN` matches nothing. `leadIndex` and `isSpaceOrTab` with a test made
+`!==` passed `NaN` for ever: the one is bounded by the length, the other
+by `ch >= 0`, false for `NaN` on either side, since headings walk back
+from a line's end with no other bound; and the link reader's walks over
+spaces stop at the paragraph's end, where that mutant walked the rest of
+the document at every call. The table search, whose step back and whose
+delimiter read a line early met the same header again, checks before each
+turn that it moved on, as the link walk does. `stripQuotes`' own two
+mutants, which climb to an infinite depth, stay entries of the clock.
+Three runs of `measure-scan.yml` read the scan -2.8%, -3.3% and -1.0%.
