@@ -147,27 +147,11 @@
   },
   {
    "file": "src/markdown/inline.ts",
-   "mutator": "BlockStatement",
-   "original": "{ let end = at; while (source.charCodeAt(end) === SPACE || source.charCodeAt(end) === TAB) end += 1; return end; }",
-   "replacement": "{}",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/inline.ts",
    "mutator": "BooleanLiteral",
    "original": "false",
    "replacement": "true",
    "kind": "unexplained",
    "count": 3
-  },
-  {
-   "file": "src/markdown/inline.ts",
-   "mutator": "CallExpression",
-   "original": "cursors.set(length, cursor);",
-   "replacement": ";",
-   "kind": "clock",
-   "count": 1
   },
   {
    "file": "src/markdown/inline.ts",

@@ -1503,3 +1503,17 @@ delimiter read a line early met the same header again, checks before each
 turn that it moved on, as the link walk does. `stripQuotes`' own two
 mutants, which climb to an infinite depth, stay entries of the clock.
 Three runs of `measure-scan.yml` read the scan -2.8%, -3.3% and -1.0%.
+
+The inline reader had two. `skipSpaces` emptied handed the inline link's
+tail `undefined`, which `charCodeAt` reads as 0 while `+= 1` keeps it
+`NaN`; the three calls take it with `| 0`, as the recognisers do, and
+`skipSpaces` answers an int offset from an int one, never `Infinity`,
+`NaN` or a fraction. Where that 0 still sends the reader back to an
+earlier bracket, each turn calls the mutant again, so its hit counter
+stops it. `codeSpanCloser` with its cursor never stored searched again
+from every backtick: the heading-slug test failed it, but in about four
+seconds bare and close to the clock instrumented, in most full runs a
+Timeout of the clock. Under instrumentation only, the test takes half its
+size, as the comments test takes a quarter, where that search fails four
+times sooner and still over its bound; at a quarter, the bare search
+passed. Three runs of `measure-scan.yml` read the scan +1.1%, +0.9% and -0.6%.
