@@ -57,7 +57,7 @@ weekly full run fails for one too (ADR-0007, 2026-10-12).
 | `scripts/mutation/`, `.github/workflows/mutation.yml` | The family's mutation gate: the plan, the shards' plugins, the report and the baseline (ADR-0010). The tools vendor the scripts and call the workflow at the commit they came from; this repository calls both from its own tree (`ci.yml`, `mutation-full.yml`). |
 | `mutation-baseline.json` | The undetected mutants the weekly full run knows, by kind: unexplained, a Timeout of the clock, or a worker's crash. |
 | `scripts/mutation-unmeasured.mjs` | Counts the places a mutator applies that stand under a TypeScript `as`, in the tree or in the full run's merged report, and fails a count above the one it records as left. |
-| `scripts/bench-scan.mjs`, `.github/workflows/measure-scan.yml` | A change to the Markdown scanner, measured on its branch: every scan of a corpus compared whole with another build's, and the time each build takes, dispatched by hand with `ref` set to the branch and read from the log. |
+| `scripts/bench-scan.mjs`, `.github/workflows/measure-scan.yml` | A change to the Markdown scanner or the glob matcher, measured on its branch: every scan of a corpus, and every match of a fixed set of globs against every path in it, compared with another build's, and the time each build takes over each, dispatched by hand with `ref` set to the branch and read from the log. |
 | `docs/adr/` | The decisions, including the family's contract. |
 | `docs/` | The family's shared documentation: adopting the tools, their concepts, a tutorial. |
 

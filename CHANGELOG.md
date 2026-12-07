@@ -136,6 +136,25 @@ copies a module names the spec-core commit in its own changelog.
   permissions and never runs on a schedule. Development only: no module a
   tool ships changes.
 
+- **The glob matcher's loops end under every mutant.** In
+  `pattern/automaton.ts`, the closure over the automaton's empty moves pops
+  its stack in the loop's header, so neither its test nor its body made
+  empty keeps it going, and a match takes the subject a code point at a time
+  through the string's iterator, which reads a surrogate pair as one point
+  and a lone surrogate as a point of its own, as `codePointAt` with a step
+  over a pair's second half did. In `pattern/glob.ts`, the brace
+  expansion's loop checks before each turn that it moved on, as the link
+  walk's does. Four entries of the clock leave `mutation-baseline.json`
+  (ADR-0007, amended 2026-12-07). Development only: every glob matches the
+  same paths.
+
+- **`measure-scan.yml` measures the glob matcher too.** Beside the scan,
+  `scripts/bench-scan.mjs` matches a fixed set of globs, in each dialect and
+  case-sensitively and not, against every path of the corpus and a few
+  paths off the Basic Multilingual Plane, lone surrogates among them,
+  compares each answer with the other build's, and times the matching.
+  Development only.
+
 - **The line table's loops end under every mutant.** In `text/lines.ts`,
   `locate` finds an offset's line by reading the line's index bit by bit,
   the powers of two from the largest the table holds down to 1, halved by

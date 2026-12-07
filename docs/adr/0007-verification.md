@@ -1458,3 +1458,25 @@ emptied, hand the scanner a line with no end, and the scanner's loop is
 what runs on; any function emptied makes that mutant, so they stay
 entries of the clock until the scanner's loops are bounded. Three runs of
 `measure-scan.yml` read -0.6%, -1.2% and +0.0%.
+
+The glob matcher had four that read as Timeouts of the clock in five to
+seven of seven runs. Two were `close` in `src/pattern/automaton.ts`,
+`stack.length > 0` made `>= 0` and its body emptied: the one popped an
+empty stack for ever, the other never popped. The stack is now popped in
+the loop's header, `for (let state = stack.pop(); state !== undefined;
+state = stack.pop())`, so every turn takes a state off it whatever the
+body does. One was `test`'s `i += 1` made `i -= 1`; the subject is now
+read through the string's iterator, a code point at a time, which always
+ends. It reads a surrogate pair as one point and a lone surrogate as a
+point of its own, its code unit, as `codePointAt` with a step over a
+pair's second half did: `codePointAt` answers a lone surrogate's code
+unit, at most `0xffff`, so the step was never taken for one. The fourth,
+in `src/pattern/glob.ts`, was the brace expansion's escape step made a
+step back, which met the same backslash again; its loop now asks before
+each turn whether it moved on, as the link walk does, with the same three
+equivalents and an uncovered message. Each mutant of the new lines was
+killed by hand within 4 seconds of the pattern tests. `measure-scan.yml`
+now also matches sixteen globs, in each dialect, against every path of its
+corpus and eleven paths off the Basic Multilingual Plane, lone surrogates
+among them; its three runs found every answer the same and read the
+matching -15.7%, +1.6% and +0.3%.
