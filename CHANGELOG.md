@@ -136,6 +136,17 @@ copies a module names the spec-core commit in its own changelog.
   permissions and never runs on a schedule. Development only: no module a
   tool ships changes.
 
+- **The line recognisers' and the table search's loops end under every
+  mutant.** In `markdown/`, an index a function hands back is taken with
+  `| 0` where a loop reads it (`opening`, `atxLevel`, and the line
+  index's offsets in the scan), so a function emptied to `undefined` reads
+  as 0 rather than as `NaN`, which `charCodeAt` reads as 0 for ever. The
+  setext underline reads its mark as a char code; `leadIndex` and
+  `isSpaceOrTab` are bounded, and the link reader's walks over spaces stop
+  at the paragraph's end; the table search checks before each turn that it
+  moved on. Clock entries leave `mutation-baseline.json` (ADR-0007,
+  amended 2026-12-07). Development only: the same scans are made.
+
 - **The inline reader's loops end under every mutant.** In
   `markdown/inline.ts`, the inline link's tail takes `skipSpaces`' index
   with `| 0`, so an emptied `skipSpaces` reads as 0 rather than as `NaN`,
