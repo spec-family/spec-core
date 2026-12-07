@@ -332,6 +332,14 @@
   {
    "file": "src/markdown/inline.ts",
    "mutator": "EqualityOperator",
+   "original": "at < source.length",
+   "replacement": "at >= source.length",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/markdown/inline.ts",
+   "mutator": "EqualityOperator",
    "original": "closer.char === STAR",
    "replacement": "closer.char !== STAR",
    "kind": "unexplained",
@@ -1235,6 +1243,14 @@
   },
   {
    "file": "src/pattern/glob.ts",
+   "mutator": "MethodExpression",
+   "original": "pattern.slice(i + 1)",
+   "replacement": "pattern",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/pattern/glob.ts",
    "mutator": "Regex",
    "original": "/\\/+$/",
    "replacement": "/\\/$/",
@@ -1884,6 +1900,14 @@
   {
    "file": "src/text/lines.ts",
    "mutator": "ConditionalExpression",
+   "original": "cr === -1",
+   "replacement": "false",
+   "kind": "clock",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "ConditionalExpression",
    "original": "i > 0",
    "replacement": "true",
    "kind": "unexplained",
@@ -1895,6 +1919,14 @@
    "original": "merged.length === 0",
    "replacement": "false",
    "kind": "unexplained",
+   "count": 1
+  },
+  {
+   "file": "src/text/lines.ts",
+   "mutator": "EqualityOperator",
+   "original": "cr === -1",
+   "replacement": "cr !== -1",
+   "kind": "clock",
    "count": 1
   },
   {
