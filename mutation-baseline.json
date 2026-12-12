@@ -139,14 +139,6 @@
   },
   {
    "file": "src/markdown/inline.ts",
-   "mutator": "AssignmentOperator",
-   "original": "at += 1",
-   "replacement": "at -= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/inline.ts",
    "mutator": "BooleanLiteral",
    "original": "false",
    "replacement": "true",
@@ -316,14 +308,6 @@
   {
    "file": "src/markdown/inline.ts",
    "mutator": "EqualityOperator",
-   "original": "at < source.length",
-   "replacement": "at >= source.length",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/inline.ts",
-   "mutator": "EqualityOperator",
    "original": "closer.char === STAR",
    "replacement": "closer.char !== STAR",
    "kind": "unexplained",
@@ -459,14 +443,6 @@
   },
   {
    "file": "src/markdown/inline.ts",
-   "mutator": "MethodExpression",
-   "original": "source.slice(end, close)",
-   "replacement": "source",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/inline.ts",
    "mutator": "Regex",
    "original": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
    "replacement": "/<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-][A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>/y",
@@ -526,32 +502,8 @@
    "mutator": "UnaryOperator",
    "original": "-1",
    "replacement": "+1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/inline.ts",
-   "mutator": "UnaryOperator",
-   "original": "-1",
-   "replacement": "+1",
    "kind": "unexplained",
    "count": 2
-  },
-  {
-   "file": "src/markdown/links.ts",
-   "mutator": "AssignmentOperator",
-   "original": "at += 1",
-   "replacement": "at -= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/links.ts",
-   "mutator": "AssignmentOperator",
-   "original": "x += 1",
-   "replacement": "x -= 1",
-   "kind": "clock",
-   "count": 1
   },
   {
    "file": "src/markdown/links.ts",
@@ -683,38 +635,6 @@
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "ArithmeticOperator",
-   "original": "i + 1",
-   "replacement": "i - 1",
-   "kind": "crash",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "AssignmentOperator",
-   "original": "at += 1",
-   "replacement": "at -= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "AssignmentOperator",
-   "original": "run += 1",
-   "replacement": "run -= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "BlockStatement",
-   "original": "{ at += 1; }",
-   "replacement": "{}",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
    "mutator": "ConditionalExpression",
    "original": "at < stop",
    "replacement": "true",
@@ -726,14 +646,6 @@
    "mutator": "ConditionalExpression",
    "original": "run < end",
    "replacement": "true",
-   "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
-   "mutator": "ConditionalExpression",
-   "original": "seen !== null && from < seen.end && (seen.last.get(length) ?? -1) < from",
-   "replacement": "false",
    "kind": "unexplained",
    "count": 1
   },
@@ -803,34 +715,10 @@
   },
   {
    "file": "src/markdown/scan.ts",
-   "mutator": "ObjectLiteral",
-   "original": "{ end: stop, last }",
-   "replacement": "{}",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/scan.ts",
    "mutator": "UnaryOperator",
    "original": "-1",
    "replacement": "+1",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/syntax.ts",
-   "mutator": "ConditionalExpression",
-   "original": "text.charCodeAt(j) !== GREATER_THAN",
-   "replacement": "false",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/markdown/syntax.ts",
-   "mutator": "EqualityOperator",
-   "original": "text.charCodeAt(j) !== GREATER_THAN",
-   "replacement": "text.charCodeAt(j) === GREATER_THAN",
-   "kind": "clock",
    "count": 1
   },
   {
@@ -951,14 +839,6 @@
    "original": "parts.length === 0",
    "replacement": "false",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/pattern/automaton.ts",
-   "mutator": "ConditionalExpression",
-   "original": "seen.has(id)",
-   "replacement": "false",
-   "kind": "clock",
    "count": 1
   },
   {
@@ -1147,14 +1027,6 @@
   },
   {
    "file": "src/pattern/glob.ts",
-   "mutator": "AssignmentOperator",
-   "original": "i += 1",
-   "replacement": "i -= 1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/pattern/glob.ts",
    "mutator": "ConditionalExpression",
    "original": "chars[i + 1] !== undefined",
    "replacement": "true",
@@ -1223,14 +1095,6 @@
    "original": "i < text.length",
    "replacement": "i <= text.length",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/pattern/glob.ts",
-   "mutator": "MethodExpression",
-   "original": "pattern.slice(i + 1)",
-   "replacement": "pattern",
-   "kind": "clock",
    "count": 1
   },
   {
@@ -1884,14 +1748,6 @@
   {
    "file": "src/text/lines.ts",
    "mutator": "ConditionalExpression",
-   "original": "cr === -1",
-   "replacement": "false",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
-   "mutator": "ConditionalExpression",
    "original": "i > 0",
    "replacement": "true",
    "kind": "unexplained",
@@ -1908,25 +1764,9 @@
   {
    "file": "src/text/lines.ts",
    "mutator": "EqualityOperator",
-   "original": "cr === -1",
-   "replacement": "cr !== -1",
-   "kind": "clock",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
-   "mutator": "EqualityOperator",
    "original": "i > 0",
    "replacement": "i >= 0",
    "kind": "unexplained",
-   "count": 1
-  },
-  {
-   "file": "src/text/lines.ts",
-   "mutator": "UnaryOperator",
-   "original": "-1",
-   "replacement": "+1",
-   "kind": "clock",
    "count": 1
   }
  ]
