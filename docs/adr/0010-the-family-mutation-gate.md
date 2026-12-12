@@ -57,6 +57,10 @@ per-file kill.
   in a full run. A tool's tests carry their own bounds below Stryker's (`testTimeout` in its
   `vitest.mutation.config.ts` under `timeoutMS`), so an asynchronous hang fails its test, a kill.
 - The report counts the two apart in every table, so a Timeout given the wrong kind is visible.
+- **A Timeout of the clock is a question until a rerun answers it** (2026-12-12, below). Each
+  shard reruns its own, alone, with every limit four times wider, and the rerun's result is the
+  mutant's; a rerun that does not finish leaves the Timeout, which fails as above. So "every other
+  Timeout" in this section is one the rerun met again, or one it could not finish.
 - Stryker's clock is `timeoutFactor × netTime + timeoutMS`, and the overhead it measured, where `netTime` is the time of the
   tests that cover the mutant. A tool raises `timeoutMS` or `timeoutFactor` where a mutant that
   survives comes near it, and the configuration says, beside the number, the slowest test or
@@ -224,7 +228,8 @@ next, and no comment can say which.
 ### Packaging
 
 - `scripts/mutation/` here holds the scripts: `plan.mjs`, `report.mjs`, `lib.mjs`, `plugins.mjs`
-  (the shard ignorer and the plan reporter) and `stryker.mjs` (the tool's own configuration with
+  (the shard ignorer and the plan reporter), `confirm.mjs` (a shard's rerun of its stops on time
+  alone) and `stryker.mjs` (the tool's own configuration with
   the plugins and the run's `mutate` on top). They are copied into each tool as the script module
   `mutation`: `node scripts/vendor.mjs --into <tool> --modules mutation --dir
   scripts/vendor/spec-core`, with a `VENDOR.json` of its own, apart from the sources' copy.
@@ -354,3 +359,46 @@ from its own tree (Packaging above):
 - `links.ts` had one disable of two mutators, both equivalent. It has two precise comments now,
   one a mutant, which the change to the plan's comparison above lets name their mutants. The one
   disable left in `src/`, `scan.ts`'s of one mutator, passes the plan.
+
+### 2026-12-12: a stop on time alone is rerun before it counts
+
+Every full run of spec-harness ended five to eight mutants on Stryker's clock, three or four of
+them new against the baseline and a different few each run, though each was killed within a
+second when replayed alone, and the order of the test files was not the cause (spec-harness#209).
+The release sweep of 0.27.0 failed on them twice (runs 47789548501 and 47806496390). Those
+runs also had 65 to 84 kills each on the mutation suite's own 15 s bound, which Stryker's vitest
+runner reports as Killed with vitest's message `Test timed out in 15000ms.`: a failed test,
+whatever failed it. dev-method 1.8.0 calls both a stop on time alone: unconfirmed until a rerun in
+the same instrumented code with every limit wider confirms it, never refuting a record before
+that, and killed once confirmed. The maintainer took that rule on 2026-12-12, and not a lower
+concurrency (three mutants at once on the runner's four cores), which might make fewer such stops
+but could never make none.
+
+- **What is rerun.** After a shard's first pass, `confirm.mjs pick` takes from its report every
+  Timeout of the clock, and every kill on a test's or a hook's own limit (vitest's message, which
+  the test holds to vitest 5.1.0's template) of a mutant a precise comment names. Other kills on a
+  limit change no verdict and stay kills, counted apart and listed one by one; rerunning each at
+  four times its bound would cost about an hour of a harness run.
+- **How.** A second Stryker run in the same job, with the same share and ranges, so the same
+  mutants are placed in the same code, and as its incremental file the first report less the
+  mutants to rerun: Stryker reuses every other result and runs those. An ignorer could not narrow
+  it, since Stryker places no mutant an ignorer ignores. `MUTATION_LIMIT_FACTOR` 4 multiplies
+  `timeoutMS` and `timeoutFactor` in `stryker.mjs` and each tool's test bounds in its
+  `vitest.mutation.config.ts`; `--concurrency 1`, so no rerun shares the runner. The test runs
+  Stryker 10.1.1's own incremental reader and differ over a trimmed file.
+- **The verdict.** `confirm.mjs merge` takes the rerun's result for each, beside its first
+  (`confirm` in the shard's report; the first report stays as `mutation.first.json`). A mutant
+  the rerun left no result for, because the step met its 45 minutes, failed, or left it Pending,
+  keeps its first result: a Timeout of the clock still fails the gate and stands in a full run. A
+  kill on a limit four times wider is `confirmed-time`, a kill; a Timeout of the clock again is
+  one, as dev-method keeps the tool's own Timeout.
+- **The report** counts the kills by evidence (assertion, test limit unconfirmed, rerun,
+  confirmed-time) and, in a table of its own, how the reruns of the clock's Timeouts ended: the
+  count overturned is what the runner's load cost, on every run, in place of a paired run at
+  three mutants at once. A precise comment is refuted by a confirmed stop only.
+- **Cost.** A shard with nothing to rerun pays nothing. One with a stop pays a second dry run and
+  the reruns alone: about half of harness's sixteen shards, five to ten minutes each.
+- **Baselines.** Clock entries whose mutants the reruns now kill show as gone. The first full run
+  of each tool under this rule commits its `baseline.next.json` where that only removes entries.
+- **Not yet.** Limits relative to each test file's own dry-run time, which dev-method 1.8.0
+  recommends and 2.0 requires; the fixed bounds stay until a design of its own.

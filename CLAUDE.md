@@ -44,7 +44,11 @@ runs on itself from its own tree. On a pull request the `mutation` job in
 `ci.yml` runs the mutants of the lines it changes, and fails on one that
 survives or has no coverage, unless a precise comment records it as
 equivalent; on a Timeout of Stryker's clock, where one of its hit counter
-is a loop caught; and on a mutant that ended in an error. Every mutant runs
+is a loop caught; and on a mutant that ended in an error. A stop on time
+alone is no verdict yet: each shard reruns its Timeouts of the clock alone,
+with every limit four times wider (`MUTATION_LIMIT_FACTOR`, which
+`vitest.mutation.config.ts` multiplies its bounds by), and the rerun's
+result is the mutant's (ADR-0010, 2026-12-12). Every mutant runs
 weekly and by hand against `mutation-baseline.json` (`mutation-full.yml`);
 a mutant undetected and not in it fails that run, whose report writes the
 next record. The score is reported and never a gate: there is no `break`.

@@ -7,6 +7,21 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Added
 
+- **The mutation gate reruns a stop on time alone before it counts**
+  (ADR-0010, amended 2026-12-12; dev-method 1.8.0). Each shard reruns its
+  Timeouts of the clock, and its kills on a test's own time limit of a
+  mutant a precise comment names, alone, in the same instrumented code, with
+  every limit four times wider (`scripts/mutation/confirm.mjs`). The rerun's
+  result is the mutant's; one that does not finish leaves the first. A kill
+  on a test's limit that no rerun confirmed counts as killed, is listed, and
+  refutes no comment. The report counts kills by evidence, and how many
+  clock Timeouts the reruns overturned. Each tool's
+  `vitest.mutation.config.ts` multiplies its test bounds by
+  `MUTATION_LIMIT_FACTOR`. Development only: no module a tool ships
+  changes. Upgrading: re-vendor `mutation`, move the workflow pin, and
+  multiply the test bounds by `limitFactor(process.env)` from the vendored
+  `lib.mjs`.
+
 - **`globsApart` in `pattern`, and `globWitness` asks it first.** Two globs
   are proved to share no path from the patterns alone: for every pair of
   their brace alternatives, the directories each lies under are apart, or
