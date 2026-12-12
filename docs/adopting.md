@@ -224,8 +224,8 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for the releases of 2026-12-07 - spec-brief
-0.16.0, spec-graph 0.27.0 and spec-guard 0.36.0, with spec-harness 0.26.0 -
+The jobs below are written for spec-brief 0.16.0 and spec-guard 0.36.0 of
+2026-12-07 and spec-graph 0.28.0 of 2026-12-12, with spec-harness 0.26.0 -
 and later ones; each tool's CHANGELOG says what an older release does
 otherwise.
 
