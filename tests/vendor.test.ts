@@ -169,7 +169,7 @@ describe('vendor, a script module', () => {
     const root = tool('mutation', SCRIPTS);
     const record = JSON.parse(readFileSync(join(root, SCRIPTS, 'VENDOR.json'), 'utf8')) as VendorRecord;
     const names = Object.keys(record.modules['mutation']!.files);
-    expect(names).toEqual(expect.arrayContaining(['lib.mjs', 'lib.d.mts', 'plan.mjs', 'plugins.mjs', 'report.mjs', 'stryker.mjs']));
+    expect(names).toEqual(expect.arrayContaining(['confirm.mjs', 'lib.mjs', 'lib.d.mts', 'plan.mjs', 'plugins.mjs', 'report.mjs', 'stryker.mjs']));
     expect(names.every((name) => name.endsWith(".mjs") || name.endsWith(".d.mts"))).toBe(true);
     expect(vendor('--check', root, '--dir', SCRIPTS)).toEqual({ status: 0, lines: ['mutation: the copy matches spec-core'], stderr: '' });
     writeFileSync(join(root, SCRIPTS, 'mutation', 'lib.mjs'), 'edited');

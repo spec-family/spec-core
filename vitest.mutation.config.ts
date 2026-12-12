@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { BaseSequencer, type Reporter, type TestModule, type TestSpecification } from 'vitest/node';
 
+import { limitFactor } from './scripts/mutation/lib.mjs';
+
 /**
  * Whether each test file failed when this process last ran it, as vitest 4's
  * cache had it and vitest 5's does not.
@@ -184,8 +186,11 @@ export default defineConfig({
     // where every file of the scope is instrumented at once: the whole suite
     // took 69 to 90 seconds so (ADR-0007), and a test past its bound there
     // stops Stryker before its first mutant. `npm test` keeps its minute.
-    testTimeout: 30_000,
-    hookTimeout: 30_000,
+    // Times the factor the gate's confirm pass sets, four, as it does
+    // Stryker's clock: a mutant stopped on time alone is rerun with every
+    // limit that much wider before its stop counts (ADR-0010, 2026-12-12).
+    testTimeout: 30_000 * limitFactor(process.env),
+    hookTimeout: 30_000 * limitFactor(process.env),
     sequence: { sequencer: QuickestFirst },
     // Named, so that vitest adds none of its own. A suite that names none
     // gets vitest's github-actions reporter beside the default one on a

@@ -17,6 +17,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  CONFIRM_CONCURRENCY,
+  CONFIRM_FACTOR,
+  CONFIRM_FILE_ENV,
+  CONFIRM_REPORT,
+  FIRST_REPORT,
+  LIMIT_FACTOR_ENV,
+  TIME_LIMIT_REASON,
   V1_KIND,
   WORKER_CRASH_REASONS,
   type WorkerCrash,
@@ -24,6 +31,7 @@ import {
   baselineKey,
   baselineKind,
   compareBaseline,
+  confirmSet,
   configProblems,
   countProblems,
   dealPieces,
@@ -33,8 +41,12 @@ import {
   hunkLines,
   inDiff,
   instrument,
+  isTimeLimitKill,
   isWorkerCrash,
+  killEvidence,
+  limitFactor,
   matchEquivalent,
+  mergeConfirmed,
   mutatedFiles,
   mutatesWith,
   mergeTests,
@@ -50,10 +62,14 @@ import {
   tally,
   timeoutKind,
   undetected,
+  withoutMutants,
   workerCrash,
+  type Confirm,
+  type ConfirmEntry,
   type Location,
   type Mutant,
   type ShardReport,
+  type StrykerReport,
 } from '../scripts/mutation/lib.mjs';
 import { planReporter } from '../scripts/mutation/plugins.mjs';
 
@@ -887,7 +903,7 @@ const SOURCE = ['export const a = 1;', 'export const b = 2;', 'export const c = 
 const at = (sl: number, shard = 0): Planned => ({ file: 'src/a.ts', sl, sc: 17, el: sl, ec: 18, mutator: 'ArithmeticOperator', replacement: '0', shard });
 
 /** A run: a plan of these mutants, and each shard's report with these outcomes. */
-function run(outcomes: Array<{ m: Planned; status: string; reason?: string }>, extra: Record<string, unknown> = {}, shards = 1): { plan: string; reports: string; out: string } {
+function run(outcomes: Array<{ m: Planned; status: string; reason?: string; confirm?: Confirm }>, extra: Record<string, unknown> = {}, shards = 1): { plan: string; reports: string; out: string } {
   const root = directory();
   const plan = join(root, 'plan');
   mkdirSync(plan);
@@ -900,7 +916,7 @@ function run(outcomes: Array<{ m: Planned; status: string; reason?: string }>, e
     mkdirSync(dir, { recursive: true });
     const mutants = outcomes
       .filter((o) => o.m.shard === k)
-      .map((o, n) => ({ id: String(n), mutatorName: o.m.mutator, replacement: o.m.replacement, location: { start: { line: o.m.sl, column: o.m.sc + 1 }, end: { line: o.m.el, column: o.m.ec + 1 } }, status: o.status, statusReason: o.reason, killedBy: o.status === 'Killed' ? ['0'] : [], coveredBy: ['0'] }));
+      .map((o, n) => ({ id: String(n), mutatorName: o.m.mutator, replacement: o.m.replacement, location: { start: { line: o.m.sl, column: o.m.sc + 1 }, end: { line: o.m.el, column: o.m.ec + 1 } }, status: o.status, statusReason: o.reason, killedBy: o.status === 'Killed' ? ['0'] : [], coveredBy: ['0'], ...(o.confirm ? { confirm: o.confirm } : {}) }));
     writeFileSync(join(dir, 'mutation.json'), JSON.stringify({ schemaVersion: '1.0', files: { 'src/a.ts': { language: 'typescript', source: SOURCE, mutants } }, testFiles: { 'tests/a.test.ts': { tests: [{ id: '0', name: 'a', location: { start: { line: 3, column: 3 } } }] } } }));
   }
   return { plan, reports: join(root, 'reports'), out: join(root, 'out') };
@@ -1107,6 +1123,239 @@ describe('the report', () => {
       ['0-0', 'Killed', ['0']],
       ['1-0', 'Survived', ['0']],
     ]);
+  });
+});
+
+/**
+ * A stop on time alone (ADR-0010, 2026-12-12; dev-method 1.8.0): each shard reruns its Timeouts of
+ * the clock, and its kills on a test's own limit of a mutant a precise comment names, alone, in the
+ * same instrumented code, with every limit four times wider, and the rerun's result is the
+ * mutant's. A rerun that does not finish leaves the first result.
+ */
+describe('a stop on time alone', () => {
+  const CONFIRM = join(ROOT, 'scripts', 'mutation', 'confirm.mjs');
+  const LIMIT = 'Test timed out in 15000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".';
+  /** A shard's Stryker report of these outcomes, at the lines `at` places them. */
+  const shardReport = (outcomes: Array<{ m: Planned; status: string; reason?: string }>): StrykerReport => ({
+    schemaVersion: '1.0',
+    files: {
+      'src/a.ts': {
+        language: 'typescript',
+        source: SOURCE,
+        mutants: outcomes.map((o, n) => ({ id: String(n), mutatorName: o.m.mutator, replacement: o.m.replacement, location: { start: { line: o.m.sl, column: o.m.sc + 1 }, end: { line: o.m.el, column: o.m.ec + 1 } }, status: o.status, statusReason: o.reason, killedBy: o.status === 'Killed' ? ['t'] : [], coveredBy: ['t'] })),
+      },
+    },
+    testFiles: { 'tests/a.test.ts': { source: "it('a', () => {});\n", tests: [{ id: 't', name: 'a', location: { start: { line: 1, column: 1 } } }] } },
+  });
+  const statuses = (r: StrykerReport): Array<[string, unknown, unknown]> => r.files['src/a.ts']!.mutants.map((raw) => [String(raw['id']), raw['status'], (raw['confirm'] as Confirm | undefined)?.outcome]);
+
+  it("is read from vitest 5.1.0's own message for a test or a hook past its limit, which Stryker's vitest runner reports as Killed", () => {
+    // The template, as the installed vitest holds it; Stryker 10.1.1's runner keeps a failed test's
+    // first error as the reason, whatever failed it.
+    const chunks = join(VITEST, 'dist', 'chunks');
+    const holder = readdirSync(chunks).map((name) => readFileSync(join(chunks, name), 'utf8')).find((text) => text.includes('timed out in ${timeout}ms${waiting}.'));
+    expect(holder, "vitest's dist holds no test timeout message").toBeDefined();
+    expect(holder).toContain('`${isHook ? "Hook" : "Test"} timed out in ${timeout}ms${waiting}.');
+    const helpers = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@stryker-mutator/vitest-runner/package.json')), 'dist', 'src', 'vitest-helpers.js'), 'utf8');
+    expect(helpers).toMatch(/case 'fail':\s*return TestStatus\.Failed;/);
+    for (const reason of [LIMIT, 'Hook timed out in 30000ms.', 'Test timed out in 60000ms, waiting for a promise.']) expect(isTimeLimitKill({ status: 'Killed', reason })).toBe(true);
+    for (const [status, reason] of [['Killed', 'expected 1 to be 2'], ['Killed', 'AssertionError: Test timed out in 15000ms.'], ['Timeout', 'Test timed out in 15000ms.'], ['Killed', undefined]] as const) {
+      expect(isTimeLimitKill({ status, reason })).toBe(false);
+    }
+    expect(TIME_LIMIT_REASON.test('Test timed out in ms.')).toBe(false);
+  });
+
+  it('multiplies every limit by a whole number from the environment, one where none is set, and refuses anything else', () => {
+    expect(limitFactor({})).toBe(1);
+    expect(limitFactor({ [LIMIT_FACTOR_ENV]: '' })).toBe(1);
+    expect(limitFactor({ [LIMIT_FACTOR_ENV]: '4' })).toBe(4);
+    for (const value of ['0', '-1', '1.5', '04', 'four', '1000', ' 4']) expect(() => limitFactor({ [LIMIT_FACTOR_ENV]: value }), value).toThrow(LIMIT_FACTOR_ENV);
+  });
+
+  it('reruns a Timeout of the clock and a kill on a test limit under a precise comment, and nothing else', () => {
+    const first = shardReport([
+      { m: at(1), status: 'Killed', reason: 'expected 1 to be 2' },
+      { m: at(2), status: 'Timeout' },
+      { m: at(3), status: 'Timeout', reason: 'Hit limit reached (1001/1000)' },
+      { m: at(4), status: 'Killed', reason: LIMIT },
+    ]);
+    const unnamed = confirmSet(first, new Set());
+    expect(unnamed.map((e) => [e.key, e.status])).toEqual([[mutantKey(at(2)), 'Timeout']]);
+    const named = confirmSet(first, new Set([mutantKey(at(4))]));
+    expect(named).toEqual([
+      { key: mutantKey(at(2)), status: 'Timeout', reason: null },
+      { key: mutantKey(at(4)), status: 'Killed', reason: LIMIT },
+    ]);
+    // The incremental file is the report less exactly those.
+    expect(statuses(withoutMutants(first, named.map((e) => e.key))).map(([id]) => id)).toEqual(['0', '2']);
+  });
+
+  it("is run by Stryker's own incremental reader and differ when the incremental file leaves it out, and every other result is reused", async () => {
+    const coreDist = join(STRYKER, 'dist', 'src');
+    const load = async <T,>(file: string): Promise<T> => (await import(pathToFileURL(join(coreDist, file)).href)) as T;
+    type Current = { id: string; fileName: string; mutatorName: string; replacement: string; location: { start: { line: number; column: number }; end: { line: number; column: number } }; status?: string };
+    const { IncrementalDiffer } = await load<{ IncrementalDiffer: new (log: unknown, options: unknown, files: unknown) => { diff(m: Current[], c: unknown, r: unknown, f: Map<string, string>): Current[] } }>('mutants/incremental-differ.js');
+    const { TestCoverage } = await load<{ TestCoverage: { from(run: unknown, log: unknown): unknown } }>('mutants/test-coverage.js');
+    const { ProjectReader } = await load<{ ProjectReader: { prototype: { readIncrementalReport(this: unknown): Promise<unknown> } } }>('fs/project-reader.js');
+    const log = { trace() {}, debug() {}, info() {}, warn() {}, isTraceEnabled: () => false, isDebugEnabled: () => false, isInfoEnabled: () => false };
+    // The differ reads paths relative to the working directory, as Stryker runs in the tool's root.
+    const file = resolve('src/a.ts');
+    const test = { id: 't', name: 'a', status: 'Success', timeSpentMs: 1, fileName: resolve('tests/a.test.ts'), startPosition: { line: 0, column: 0 } };
+    // Stryker's own mutants count lines and columns from 0; its report, from 1.
+    const current = (): Current[] => [1, 2, 3].map((sl) => ({ id: String(sl), fileName: file, mutatorName: 'ArithmeticOperator', replacement: '0', location: { start: { line: sl - 1, column: 17 }, end: { line: sl - 1, column: 18 } } }));
+    const coverage = () => TestCoverage.from({ tests: [test], mutantCoverage: { static: {}, perTest: { t: { '1': 1, '2': 1, '3': 1 } } } }, log);
+    const first = shardReport([
+      { m: at(1), status: 'Killed', reason: 'expected 1 to be 2' },
+      { m: at(2), status: 'Timeout' },
+      { m: at(3), status: 'Survived' },
+    ]);
+    const files = new Map([['src/a.ts', SOURCE], ['tests/a.test.ts', "it('a', () => {});\n"]]);
+    const root = directory();
+    const planned = async (report: StrykerReport): Promise<Array<[string, string]>> => {
+      const incrementalFile = join(root, 'incremental.json');
+      writeFileSync(incrementalFile, JSON.stringify(report));
+      const read = await ProjectReader.prototype.readIncrementalReport.call({ incremental: true, incrementalFile, fs: { readFile: (name: string, encoding: BufferEncoding) => Promise.resolve(readFileSync(name, encoding)) }, log });
+      const differ = new IncrementalDiffer(log, { force: false }, { [file]: { mutate: true } });
+      return differ.diff(current(), coverage(), read, files).map((m) => [m.id, m.status ?? 'runs']);
+    };
+    // The whole first report: Stryker would reuse the Timeout, and rerun nothing.
+    expect(await planned(first)).toEqual([['1', 'Killed'], ['2', 'Timeout'], ['3', 'Survived']]);
+    // Less the confirm set: that mutant runs, and every other keeps its result.
+    expect(await planned(withoutMutants(first, confirmSet(first, new Set()).map((e) => e.key)))).toEqual([['1', 'Killed'], ['2', 'runs'], ['3', 'Survived']]);
+  });
+
+  it("takes the rerun's result where it has one, beside the first, and keeps the first where the rerun has none or left it Pending", () => {
+    const first = shardReport([
+      { m: at(1), status: 'Killed', reason: 'expected 1 to be 2' },
+      { m: at(2), status: 'Timeout' },
+      { m: at(3), status: 'Timeout' },
+    ]);
+    const set: ConfirmEntry[] = confirmSet(first, new Set());
+    const second = shardReport([
+      { m: at(1), status: 'Killed', reason: 'expected 1 to be 2' },
+      { m: at(2), status: 'Killed', reason: 'expected 1 to be 2' },
+      { m: at(3), status: 'Pending' },
+    ]);
+    const merged = mergeConfirmed(first, second, set, CONFIRM_FACTOR);
+    expect(statuses(merged)).toEqual([['0', 'Killed', undefined], ['1', 'Killed', 'rerun'], ['2', 'Timeout', 'unfinished']]);
+    expect(merged.files['src/a.ts']!.mutants[1]!['confirm']).toEqual({ first: { status: 'Timeout', statusReason: null }, factor: 4, outcome: 'rerun' });
+    // No rerun report: a confirm pass stopped at its step's limit.
+    expect(statuses(mergeConfirmed(first, undefined, set, CONFIRM_FACTOR))).toEqual([['0', 'Killed', undefined], ['1', 'Timeout', 'unfinished'], ['2', 'Timeout', 'unfinished']]);
+  });
+
+  it('counts each kill by what it rests on', () => {
+    const rerun: Confirm = { first: { status: 'Timeout', statusReason: null }, factor: 4, outcome: 'rerun' };
+    expect([
+      killEvidence({ status: 'Killed', reason: 'expected 1 to be 2' }),
+      killEvidence({ status: 'Killed', reason: LIMIT }),
+      killEvidence({ status: 'Killed', reason: 'expected 1 to be 2', confirm: rerun }),
+      killEvidence({ status: 'Killed', reason: 'Test timed out in 60000ms.', confirm: rerun }),
+      killEvidence({ status: 'Killed', reason: LIMIT, confirm: { ...rerun, outcome: 'unfinished' } }),
+      killEvidence({ status: 'Timeout' }),
+    ]).toEqual(['assertion', 'test limit', 'rerun', 'confirmed-time', 'test limit', undefined]);
+  });
+
+  /** A shard's first pass, its confirm pass as given, merged by confirm.mjs, then reported. */
+  const confirmed = (outcomes: Array<{ m: Planned; status: string; reason?: string }>, rerun: Array<{ m: Planned; status: string; reason?: string }> | undefined, extra: Record<string, unknown> = {}, ...flags: string[]) => {
+    const dirs = run(outcomes, extra);
+    const shard = join(dirs.reports, 'mutation-shard-0', 'mutation.json');
+    const work = directory();
+    const pick = spawnSync(process.execPath, [CONFIRM, 'pick', '--report', shard, '--plan', dirs.plan, '--out', work], { encoding: 'utf8' });
+    expect(pick.status, pick.stderr).toBe(0);
+    const before = readFileSync(shard, 'utf8');
+    const second = join(work, 'second.json');
+    if (rerun) writeFileSync(second, JSON.stringify(shardReport(rerun)));
+    const merge = spawnSync(process.execPath, [CONFIRM, 'merge', '--first', shard, '--second', second, '--set', join(work, 'set.json'), '--out', shard], { encoding: 'utf8' });
+    expect(merge.status, merge.stderr).toBe(0);
+    // The first pass's report stays beside the merged one, as it was.
+    expect(JSON.parse(readFileSync(join(dirs.reports, 'mutation-shard-0', 'mutation.first.json'), 'utf8'))).toEqual(JSON.parse(before));
+    return { pick: pick.stdout.trim(), ...report(dirs, ...flags) };
+  };
+
+  it('passes the gate where the rerun kills the first pass\'s clock Timeout, and counts it overturned in the table', () => {
+    const gated = confirmed([{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Timeout' }], [{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Killed', reason: 'expected 1 to be 2' }], {}, '--gate');
+    expect(gated.pick).toBe('count=1');
+    expect(gated.status).toBe(0);
+    expect(gated.summary['counts']).toMatchObject({ Killed: 2, Clock: 0 });
+    expect(gated.summary['kills']).toEqual({ assertion: 1, 'test limit': 0, rerun: 1, 'confirmed-time': 0 });
+    expect(gated.summary['confirm']).toEqual({ factor: 4, clock: { first: 1, overturned: 1, killed: 1, 'hit counter': 0, survived: 0, 'clock again': 0, error: 0, unfinished: 0 }, testLimit: { first: 0, killed: 0, 'hit counter': 0, survived: 0, 'clock again': 0, error: 0, unfinished: 0 } });
+    expect(gated.text).toContain('| Timeouts of the clock | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |');
+  });
+
+  it('fails the gate on a clock Timeout whose rerun never finished, as the first pass left it', () => {
+    // The confirm pass was stopped at its step's limit and wrote no report.
+    const gated = confirmed([{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Timeout' }], undefined, {}, '--gate');
+    expect(gated.status).toBe(1);
+    expect(gated.summary['verdict']).toBe('fails: 1 Timeout(s) of the clock');
+    expect(gated.summary['clockTimeouts']).toEqual([{ mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', reason: null }]);
+    expect(gated.text).toContain('| Timeouts of the clock | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |');
+  });
+
+  it('fails the gate where the rerun meets the clock again, and where it survives', () => {
+    const again = confirmed([{ m: at(2), status: 'Timeout' }], [{ m: at(2), status: 'Timeout' }], {}, '--gate');
+    expect(again.summary['verdict']).toBe('fails: 1 Timeout(s) of the clock');
+    expect(again.text).toContain('| Timeouts of the clock | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |');
+    const survived = confirmed([{ m: at(2), status: 'Timeout' }], [{ m: at(2), status: 'Survived' }], {}, '--gate');
+    expect(survived.summary['verdict']).toBe('fails: 1 unexplained mutant(s)');
+  });
+
+  it('keeps a precise comment that only a test limit refutes until a rerun confirms the stop, and lists the stop', () => {
+    const named = { ...at(2), reason: 'the value is never read', comment: 'src/a.ts:1' };
+    // Not confirmed: the rerun did not finish. The comment stands and the stop is listed.
+    const open = confirmed([{ m: at(2), status: 'Killed', reason: LIMIT }], undefined, { equivalent: [named] });
+    expect(open.pick).toBe('count=1');
+    expect(open.status).toBe(0);
+    expect(open.summary['refutedComments']).toEqual([]);
+    expect(open.summary['unconfirmedTimeStops']).toEqual([{ mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', reason: 'Test timed out in 15000ms.', comment: 'src/a.ts:1' }]);
+    // Confirmed: stopped again on a limit four times wider. The comment is refuted.
+    const again = confirmed([{ m: at(2), status: 'Killed', reason: LIMIT }], [{ m: at(2), status: 'Killed', reason: 'Test timed out in 60000ms.' }], { equivalent: [named] });
+    expect(again.status).toBe(1);
+    expect(again.summary['refutedComments']).toEqual([{ mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', comment: 'src/a.ts:1', outcome: 'Killed' }]);
+    expect(again.summary['kills']).toMatchObject({ 'confirmed-time': 1 });
+    // The rerun survives: the comment holds, and counts the mutant Ignored.
+    const holds = confirmed([{ m: at(2), status: 'Killed', reason: LIMIT }], [{ m: at(2), status: 'Survived' }], { equivalent: [named] });
+    expect(holds.status).toBe(0);
+    expect(holds.summary['counts']).toMatchObject({ Ignored: 1, Killed: 0 });
+  });
+
+  it('counts a kill on a test limit that is not rerun as killed, unconfirmed, and lists it', () => {
+    const plain = confirmed([{ m: at(1), status: 'Killed', reason: LIMIT }], undefined, {}, '--gate');
+    expect(plain.pick).toBe('count=0');
+    expect(plain.status).toBe(0);
+    expect(plain.summary['kills']).toEqual({ assertion: 0, 'test limit': 1, rerun: 0, 'confirmed-time': 0 });
+    expect(plain.summary['unconfirmedTimeStops']).toEqual([{ mutant: 'src/a.ts:1:18 ArithmeticOperator → 0', reason: 'Test timed out in 15000ms.' }]);
+    expect(plain.text).toContain("### Kills on a test's time limit alone, unconfirmed");
+  });
+
+  it("is the confirm pass of stryker.mjs: incremental from the file named, its own report, and Stryker's clock times the factor", () => {
+    const root = tree({ 'stryker.config.mjs': "export default { mutate: ['src/**/*.ts'], coverageAnalysis: 'perTest', timeoutMS: 20000, thresholds: { high: 80, low: 60, break: null } };\n" });
+    const read = (env: Record<string, string>): Record<string, unknown> => {
+      const script = `const c = (await import(${JSON.stringify(pathToFileURL(join(ROOT, 'scripts', 'mutation', 'stryker.mjs')).href)})).default; console.log(JSON.stringify({ incremental: c.incremental, incrementalFile: c.incrementalFile, json: c.jsonReporter.fileName, timeoutMS: c.timeoutMS, timeoutFactor: c.timeoutFactor }));`;
+      const ran = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8', env: { ...process.env, [CONFIRM_FILE_ENV]: '', [LIMIT_FACTOR_ENV]: '', ...env } });
+      expect(ran.status, ran.stderr).toBe(0);
+      return JSON.parse(ran.stdout) as Record<string, unknown>;
+    };
+    expect(read({})).toEqual({ incremental: false, json: FIRST_REPORT, timeoutMS: 20000, timeoutFactor: 1.5 });
+    expect(read({ [CONFIRM_FILE_ENV]: '/tmp/x/incremental.json', [LIMIT_FACTOR_ENV]: String(CONFIRM_FACTOR) })).toEqual({ incremental: true, incrementalFile: '/tmp/x/incremental.json', json: CONFIRM_REPORT, timeoutMS: 80000, timeoutFactor: 6 });
+  });
+
+  it('runs in each shard of the workflow after the first pass: with the factor and concurrency lib.mjs holds, a step limit it may not pass, and the merge after it', () => {
+    const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'mutation.yml'), 'utf8');
+    expect(workflow).toContain(`\n  CONFIRM_FACTOR: ${CONFIRM_FACTOR}\n`);
+    expect(workflow).toContain(`\n  CONFIRM_CONCURRENCY: ${CONFIRM_CONCURRENCY}\n`);
+    const steps = workflow.slice(workflow.indexOf('  mutate:'), workflow.indexOf('  report:'));
+    const order = ['- name: Mutate this shard\'s share', '- name: Pick the stops on time alone to rerun', '- name: Rerun them alone, every time limit four times wider', "- name: Take each rerun's result, where it has one", "- name: Keep this shard's report in a directory named for the shard"].map((name) => steps.indexOf(name));
+    expect(order.every((at, n) => at > -1 && (n === 0 || at > order[n - 1]!)), String(order)).toBe(true);
+    const rerun = steps.slice(order[2], order[3]);
+    expect(rerun).toContain('continue-on-error: true');
+    expect(rerun).toMatch(/timeout-minutes: \d+/);
+    expect(rerun).toContain('MUTATION_LIMIT_FACTOR: ${{ env.CONFIRM_FACTOR }}');
+    expect(rerun).toContain('export MUTATION_CONFIRM_FILE="$RUNNER_TEMP/confirm/incremental.json"');
+    expect(rerun).toContain('--concurrency "$CONFIRM_CONCURRENCY"');
+    // The first pass sets no factor: its limits are the tool's own.
+    expect(steps.slice(order[0], order[1])).not.toContain('MUTATION_LIMIT_FACTOR');
+    expect(steps.slice(order[3], order[4])).toContain(`--second ${CONFIRM_REPORT}`);
+    expect(steps.slice(order[3], order[4])).toContain(`--first ${FIRST_REPORT}`);
   });
 });
 

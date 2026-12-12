@@ -26,6 +26,12 @@ name: mutation
 # `gate-baseline`: an undetected mutant new against the baseline, or a mutant that ended in an
 # error, unless it is a worker's crash the baseline holds by a `crash` or `clock` entry. A Timeout
 # of Stryker's hit counter is a mutant that looped, caught.
+#
+# A stop on time alone is no verdict until a rerun gives it one (dev-method 1.8.0): each shard
+# reruns its first pass's Timeouts of the clock, and its kills on a test's own time limit of a
+# mutant a precise comment names, alone, in the same instrumented code, with every limit four
+# times wider, and takes the rerun's result (scripts/mutation/confirm.mjs). A rerun that does not
+# finish leaves the first result as it was.
 
 on:
   workflow_call:
@@ -70,6 +76,10 @@ env:
   # The mutants a shard runs at once, as `CONCURRENCY` in scripts/mutation/lib.mjs: a public
   # repository's hosted runner has four vCPUs.
   CONCURRENCY: 4
+  # The confirm pass: every time limit times CONFIRM_FACTOR, one mutant at a time, as
+  # `CONFIRM_FACTOR` and `CONFIRM_CONCURRENCY` in scripts/mutation/lib.mjs.
+  CONFIRM_FACTOR: 4
+  CONFIRM_CONCURRENCY: 1
   SCRIPTS: ${{ inputs.scripts }}
 
 jobs:
@@ -189,6 +199,31 @@ jobs:
           export MUTATION_SHARD_FILE="$RUNNER_TEMP/plan/shard-$SHARD.json"
           export MUTATION_MUTATE_FILE="$RUNNER_TEMP/plan/shard-$SHARD.mutate.json"
           npx --no-install stryker run "$SCRIPTS/stryker.mjs" --concurrency "$CONCURRENCY"
+      - name: Pick the stops on time alone to rerun
+        id: pick
+        run: node "$SCRIPTS/confirm.mjs" pick --report reports/mutation-run/mutation.json --plan "$RUNNER_TEMP/plan" --out "$RUNNER_TEMP/confirm" >> "$GITHUB_OUTPUT"
+      - name: Rerun them alone, every time limit four times wider
+        if: steps.pick.outputs.count != '0'
+        # A rerun that does not end here leaves its mutants' first results, which the next step
+        # keeps: a Timeout of the clock stays one. A static mutant whose first pass ran out a
+        # clock of about eight minutes may take four times that.
+        timeout-minutes: 45
+        continue-on-error: true
+        env:
+          SHARD: ${{ matrix.shard }}
+          MUTATION_LIMIT_FACTOR: ${{ env.CONFIRM_FACTOR }}
+        # The same share and ranges as the first pass, so the same mutants are placed in the same
+        # code; the incremental file is the first pass's report less the mutants to rerun, so
+        # Stryker reuses every other result and runs those.
+        run: |
+          case "$SHARD" in ''|*[!0-9]*) echo "::error::the shard the matrix gave is no number"; exit 1 ;; esac
+          export MUTATION_SHARD_FILE="$RUNNER_TEMP/plan/shard-$SHARD.json"
+          export MUTATION_MUTATE_FILE="$RUNNER_TEMP/plan/shard-$SHARD.mutate.json"
+          export MUTATION_CONFIRM_FILE="$RUNNER_TEMP/confirm/incremental.json"
+          npx --no-install stryker run "$SCRIPTS/stryker.mjs" --concurrency "$CONFIRM_CONCURRENCY"
+      - name: Take each rerun's result, where it has one
+        if: steps.pick.outputs.count != '0'
+        run: node "$SCRIPTS/confirm.mjs" merge --first reports/mutation-run/mutation.json --second reports/mutation-confirm/mutation.json --set "$RUNNER_TEMP/confirm/set.json" --out reports/mutation-run/mutation.json
       - name: Keep this shard's report in a directory named for the shard
         if: always()
         env:
