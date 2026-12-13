@@ -22,7 +22,8 @@ copies a module names the spec-core commit in its own changelog.
   0.29.0's reading of an H1's number, moved here, with a whole-slug title
   read as no number. `recordNameOfFile` takes its escape from
   `slugReadAsNumber`. The vector gains a `slugNumber` column, ten rows from
-  the review of spec-graph#206, and spec-graph's `declared-id` aspect. A
+  the review of spec-graph#206 and the cases decided on it, and
+  spec-graph's `declared-id` aspect. A
   spec-guard `{slug}` family that copies this refuses
   `docs/records/adr-0007.md` with `id: adr-0007`, which 0.2.0 named, so it
   can turn a run red: version 0.3.0 (ADR-0009, amended 2026-12-13).
