@@ -905,6 +905,15 @@ tool's CLAUDE.md can point.
   it as it treats any such word: spec-guard keeps the document in force, so
   no document goes dark by accident. Each tool names, in its CHANGELOG, the
   release that stops reading Chinese.
+- *Amended 2026-12-13*: **a record's name is read once, in spec-core.** A
+  slug, a dated name such as `2026-12-13-one-grammar-for-record-names`, the
+  reading of a file's stem and the citation `[[name]]` are spec-core's
+  `records` module, and every tool reads them through it: a stem that opens
+  with a date's shape is never a number, and a whole slug is never a
+  heading's id. A tool that reads one differently names the case and its
+  reason in the module's conformance vector, or its suite fails
+  ([the record](../records/2026-12-13-one-grammar-for-record-names.md)).
+  Each tool names, in its CHANGELOG, the release that first reads them.
 
 ### Git and the working tree
 
