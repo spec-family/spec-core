@@ -48,10 +48,15 @@ export const FAMILY_DIRECTORIES: ReadonlyMap<string, string> = new Map([
 const PREFIXED_ID = /^([A-Za-z][A-Za-z0-9_]{0,15}?)[\s._-]*(\d{1,6})$/;
 /** A bare number, `#` before it or not: `7`, `#0007`. */
 const BARE_NUMBER = /^#?(\d{1,6})$/;
-/** What a stem opens with when it opens with a prefix and a number: `kep-1234-foo` -> `kep-1234`. */
-const LEADING_PREFIXED = /^([A-Za-z]{1,15}[\s._-]?\d{1,6})(?:[\s._-]|$)/;
-/** What a stem opens with when it opens with a number: `0007-sharding` -> `0007`. */
-const LEADING_BARE = /^(\d{1,6})(?:[\s._-]|$)/;
+/**
+ * What a stem opens with when it opens with a prefix and a number and goes on:
+ * `kep-1234-foo` -> `kep-1234`. spec-graph's also took the identifier ending
+ * the stem, which decided nothing: a stem that is the identifier alone is
+ * read whole, and reads the same.
+ */
+const LEADING_PREFIXED = /^([A-Za-z]{1,15}[\s._-]?\d{1,6})[\s._-]/;
+/** What a stem opens with when it opens with a number and goes on: `0007-sharding` -> `0007`. */
+const LEADING_BARE = /^(\d{1,6})[\s._-]/;
 
 /** How a file's stem reads: exactly one of these. */
 export type StemReading =

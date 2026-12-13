@@ -97,6 +97,7 @@ describe('whyNotARecordName', () => {
     'oauth2-login',
     'phase-1-x',
     'adr-0007',
+    'x-2026-12-13-y',
     slugOf(3),
     slugOf(SLUG_MAX_LENGTH),
   ])('%j is a slug', (text) => {
