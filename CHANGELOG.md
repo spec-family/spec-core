@@ -7,6 +7,22 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Added
 
+- **`records`: one grammar for record names, one reading of a stem, and a
+  citation scanner** (ADR-0005, amended 2026-12-13;
+  [the record](docs/records/2026-12-13-one-grammar-for-record-names.md)).
+  A slug is two words or more of `a-z` and `0-9`, a letter first, at most
+  100 characters; a dated name is a real day, a hyphen and one word or more.
+  `readStem` reads a stem with a date's shape as a date, never a number,
+  and otherwise as spec-graph 0.29.0 read it; `recordNameOfFile` answers
+  whether a file is a named record, with the `id` escape for a whole slug
+  whose number is foreign to its directory; `scanNameCitations` finds
+  `[[name]]` under a template `makeNameTemplate` accepted, and reports an
+  attempted name that is none with its reason. The family directories move
+  here from spec-graph. `src/records/vector.ts` is the conformance vector
+  every tool's suite runs over. A tool that copies the module reads a dated
+  file as no number where it read one before, which can turn a run red:
+  its release notes say so. Version 0.2.0.
+
 - **The mutation gate reruns a stop on time alone before it counts**
   (ADR-0010, amended 2026-12-12; dev-method 1.8.0). Each shard reruns its
   Timeouts of the clock, and its kills on a test's own time limit of a

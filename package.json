@@ -1,6 +1,6 @@
 {
   "name": "@spec-family/spec-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "The shared, pure core of the spec-* tools: POSIX paths, glob dialects with a non-backtracking matcher and intersection, a Markdown structure scanner, front matter, JSON-RPC framing, and the colour and report formats every tool writes.",
   "license": "MIT",
@@ -36,6 +36,10 @@
     "./report": {
       "types": "./dist/report/index.d.ts",
       "default": "./dist/report/index.js"
+    },
+    "./records": {
+      "types": "./dist/records/index.d.ts",
+      "default": "./dist/records/index.js"
     },
     "./package.json": "./package.json"
   },
