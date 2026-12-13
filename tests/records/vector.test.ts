@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { isSlug, makeNameTemplate, readStem, recordNameOfFile, scanNameCitations } from '../../src/records/index.js';
+import { isSlug, makeNameTemplate, numberOfTitle, parseNumberedId, readStem, recordNameOfFile, scanNameCitations, slugReadAsNumber } from '../../src/records/index.js';
 import { RECORD_VECTOR, type VectorException, type VectorStem } from '../../src/records/vector.js';
 
 /** Each table's keys, as an exception names a row. */
@@ -24,11 +24,11 @@ const stemOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1, p
 
 describe('RECORD_VECTOR', () => {
   it('has the cases it was written with, each once', () => {
-    expect(RECORD_VECTOR.stem).toHaveLength(45);
+    expect(RECORD_VECTOR.stem).toHaveLength(55);
     expect(RECORD_VECTOR.heading).toHaveLength(9);
     expect(RECORD_VECTOR.comment).toHaveLength(24);
     expect(RECORD_VECTOR.branch).toHaveLength(8);
-    expect(RECORD_VECTOR.exception).toHaveLength(25);
+    expect(RECORD_VECTOR.exception).toHaveLength(38);
     for (const keys of Object.values(KEYS)) expect(new Set(keys).size).toBe(keys.length);
   });
 
@@ -52,6 +52,12 @@ describe('RECORD_VECTOR', () => {
     expect(recordNameOfFile(path, null)?.name ?? null).toBe(c.named);
     expect(recordNameOfFile(path, stem)?.name ?? null).toBe(c.declared);
     expect(['front matter', 'directive']).toContain(c.declaredBy);
+    const read = slugReadAsNumber(path, c.title ?? null, null);
+    expect(read === null ? undefined : { from: read.from, prefix: read.prefix, digits: read.digits }).toEqual(c.slugNumber);
+    expect(read?.escaped ?? false).toBe(false);
+    // The stem declared takes the number back exactly where the name took one.
+    expect(slugReadAsNumber(path, c.title ?? null, stem)?.escaped ?? false).toBe(c.slugNumber !== undefined);
+    if (c.reading === 'numbered') expect(c.declared !== null).toBe(c.slugNumber !== undefined);
   });
 
   it('declares one escape in a directive, for the tools that read only front matter', () => {
@@ -61,6 +67,23 @@ describe('RECORD_VECTOR', () => {
   it('holds the Docusaurus case: an id that repeats a numbered file name changes nothing', () => {
     const docusaurus = RECORD_VECTOR.stem.find((c) => c.path === 'docs/adr/adr-0001-use-postgres.md');
     expect(docusaurus).toMatchObject({ reading: 'numbered', named: null, declared: null });
+  });
+
+  it('holds the cases decided on 2026-12-13: an id changes a file only where its name took a foreign number', () => {
+    const row = (path: string): VectorStem => RECORD_VECTOR.stem.find((c) => c.path === path)!;
+    // A known family's number is that family's in any directory, so the id Docusaurus writes changes nothing.
+    expect(row('docs/architecture/adr-0001-use-postgres.md')).toMatchObject({ reading: 'numbered', declared: null });
+    expect(row('docs/adr-001-use-x.md')).toMatchObject({ reading: 'numbered', declared: null });
+    expect(row('docs/records/adr-0007.md')).toMatchObject({ reading: 'numbered', declared: null });
+    expect(row('docs/architecture/use-postgres.md')).toMatchObject({ title: 'ADR-0007: Use Postgres' });
+    expect(row('docs/architecture/use-postgres.md').slugNumber).toBeUndefined();
+    // A name that took no number is no escape.
+    expect(row('docs/sprints/sprint-12.md').slugNumber).toBeUndefined();
+    // A foreign number, from the stem or from the title, is one.
+    expect(row('docs/rules/oauth2-login.md')).toMatchObject({ declared: 'oauth2-login', slugNumber: { from: 'stem' } });
+    expect(row('docs/records/auth-sessions.md')).toMatchObject({ title: 'OAuth2 sessions', declared: 'auth-sessions', slugNumber: { from: 'title' } });
+    // The residue: a prefix of no family core knows still takes the escape.
+    for (const path of ['docs/decisions/dec-0002-y.md', 'docs/proposals/prop-0001-x.md', 'peps/pep-0008.md']) expect(row(path).slugNumber, path).toMatchObject({ from: 'stem' });
   });
 
   it.each(RECORD_VECTOR.heading.map((c) => [c.text, c.slug]))('heading %j is a whole slug: %s', (text, slug) => {
@@ -111,7 +134,7 @@ describe('RECORD_VECTOR', () => {
     // Each tool's aspects are the comparisons its suite makes.
     const aspects = (tool: string): string[] => [...new Set(RECORD_VECTOR.exception.filter((e) => e.tool === tool).map((e) => e.aspect))].sort();
     expect(aspects('spec-guard')).toEqual(['n-glob', 'slug-glob']);
-    expect(aspects('spec-graph')).toEqual(['prose', 'title']);
+    expect(aspects('spec-graph')).toEqual(['declared-id', 'prose', 'title']);
     expect(aspects('spec-brief')).toEqual(['file-name-id']);
     expect(aspects('spec-harness')).toEqual([]);
   });
@@ -145,10 +168,18 @@ describe('RECORD_VECTOR', () => {
     ]);
   });
 
-  it("lists graph's exception on exactly the stems a title numbers while core reads no number", () => {
-    const numberedTitle = (c: VectorStem): boolean => c.title !== undefined && /^\s*[A-Za-z]{1,15}[\s._-]?\d{1,6}\b/.test(c.title) && c.reading !== 'numbered';
+  it("lists graph's title exceptions on exactly the stems a title numbers while core reads no number", () => {
+    const numberedTitle = (c: VectorStem): boolean => c.title !== undefined && numberOfTitle(c.title) !== null && c.reading !== 'numbered';
     expect(RECORD_VECTOR.stem.filter(numberedTitle).map((c) => c.path).sort()).toEqual(listed('spec-graph', 'title'));
-    expect(listed('spec-graph', 'title')).toEqual(['docs/adr/use-postgres.md']);
+    expect(listed('spec-graph', 'title')).toEqual(['docs/adr/use-postgres.md', 'docs/architecture/use-postgres.md', 'docs/records/auth-sessions.md']);
+  });
+
+  it("lists graph's declared-id exceptions on exactly the named stems whose declaration spells a number and takes none back", () => {
+    // graph reads a number from a declaration as spec-graph 0.29.0 did, where
+    // the escape does not name the file instead.
+    const spelled = (c: VectorStem): boolean => c.declared !== null && c.slugNumber === undefined && parseNumberedId(stemOf(c.path)) !== null;
+    expect(RECORD_VECTOR.stem.filter(spelled).map((c) => c.path).sort()).toEqual(listed('spec-graph', 'declared-id'));
+    expect(listed('spec-graph', 'declared-id')).toEqual(['docs/phases/phase-1.md', 'docs/phases/phase2-3.md', 'docs/releases/v1-2.md', 'docs/sprints/sprint-12.md', 'docs/weeks/week-3.md']);
   });
 
   it("lists brief's exception on exactly the stems where an id cut at a '.' is a slug core does not read", () => {

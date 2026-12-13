@@ -1,8 +1,10 @@
 /**
- * The reading of a stem and whether a file is a named record: tables, P2
- * (each stem reads exactly one way, and the escape needs a foreign number)
- * and P3 (a stem with no date shape is numbered here exactly where spec-graph
- * 0.29.0 read a number from it, with the same prefix and digits).
+ * The reading of a stem and of a title's number, and whether a file is a
+ * named record: tables, P2 (each stem reads exactly one way, and the escape
+ * needs a foreign number from the stem or the title) and P3 (a stem with no
+ * date shape is numbered here exactly where spec-graph 0.29.0 read a number
+ * from it, and a title that is no whole slug exactly where it read one from
+ * that, with the same prefix and digits).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -14,13 +16,16 @@ import {
   isFamilyDirectory,
   isForeignNumber,
   isSlug,
+  numberOfTitle,
   parseNumberedId,
   readStem,
   recordNameOfFile,
+  slugReadAsNumber,
 } from '../../src/records/index.js';
 import { RECORD_VECTOR } from '../../src/records/vector.js';
 import { pick, random } from '../markdown/corpus.js';
 import * as graph from '../reference/graph-0.29.0-stem.js';
+import { titleCandidate } from '../reference/graph-0.29.0-title.js';
 import { TRACKED_STEMS } from './corpus.js';
 
 describe('readStem', () => {
@@ -117,16 +122,34 @@ describe('the family directories', () => {
   });
 
   it.each([
-    ['ADR', 'docs/adr/x.md', false],
-    ['adr', 'docs/adr/x.md', false],
-    ['Adr', 'docs/adrs/x.md', false],
-    ['RFC', 'docs/adr/x.md', true],
-    ['oauth', 'docs/records/x.md', true],
-    ['ADR', 'docs/records/x.md', true],
-    [null, 'docs/records/x.md', false],
-    [null, 'docs/adr/x.md', false],
-  ])('%j in %j is foreign: %s', (prefix, path, foreign) => {
-    expect(isForeignNumber(prefix, path)).toBe(foreign);
+    ['ADR', false],
+    ['adr', false],
+    ['Adr', false],
+    ['RFC', false],
+    ['kep', false],
+    ['Proposal', false],
+    ['design', false],
+    ['PRD', false],
+    ['spec', false],
+    ['oauth', true],
+    ['dec', true],
+    ['prop', true],
+    ['pep', true],
+    // A directory's name is not its family's prefix.
+    ['adrs', true],
+    ['decisions', true],
+    ['', true],
+    [null, false],
+  ])('%j is foreign: %s', (prefix, foreign) => {
+    expect(isForeignNumber(prefix)).toBe(foreign);
+  });
+
+  it('knows exactly the families the directories name, in any case', () => {
+    for (const family of new Set(graph.FAMILY_DIRECTORIES.values())) {
+      expect(isForeignNumber(family), family).toBe(false);
+      expect(isForeignNumber(family.toLowerCase()), family).toBe(false);
+      expect(isForeignNumber(`${family}S`), family).toBe(true);
+    }
   });
 });
 
@@ -145,14 +168,98 @@ describe('recordNameOfFile', () => {
     ['docs/records/oauth2-login.md', null, null],
     ['docs/records/oauth2-login.md', 'oauth2-login.md', null],
     ['docs/records/oauth2-login.md', 'OAUTH-2', null],
-    // Docusaurus repeats the file's name as its `id`: the number is its directory's, so nothing changes.
+    // Docusaurus repeats the file's name as its `id`: the number is a known family's, so nothing changes, in any directory.
     ['docs/adr/adr-0001-use-postgres.md', 'adr-0001-use-postgres', null],
-    ['docs/records/adr-0001-use-postgres.md', 'adr-0001-use-postgres', { kind: 'slug', name: 'adr-0001-use-postgres' }],
+    ['docs/records/adr-0001-use-postgres.md', 'adr-0001-use-postgres', null],
+    ['docs/architecture/adr-0001-use-postgres.md', 'adr-0001-use-postgres', null],
+    ['adr-0003-root.md', 'adr-0003-root', null],
+    ['docs/rfcs/adr-0007.md', 'adr-0007', null],
+    // A prefix of no family core knows is foreign wherever it stands.
+    ['docs/decisions/dec-0002-y.md', 'dec-0002-y', { kind: 'slug', name: 'dec-0002-y' }],
+    ['docs/adr/oauth2-login.md', 'oauth2-login', { kind: 'slug', name: 'oauth2-login' }],
     // A number that is no whole slug, or a bare one, is never escaped.
     ['docs/records/ADR-0007-x.md', 'ADR-0007-x', null],
+    ['docs/records/Node-22-floor.md', 'Node-22-floor', null],
     ['docs/records/0014-a.md', '0014-a', null],
   ])('%j declared %j', (path, declared, record) => {
     expect(recordNameOfFile(path, declared)).toEqual(record);
+  });
+});
+
+describe('numberOfTitle', () => {
+  it.each([
+    ['ADR-0007: Use Postgres', { prefix: 'ADR', digits: '0007', number: 7 }],
+    ['OAuth2 sessions', { prefix: 'OAuth', digits: '2', number: 2 }],
+    ['KEP 1234: x', { prefix: 'KEP', digits: '1234', number: 1234 }],
+    ['ADR.7 x', { prefix: 'ADR', digits: '7', number: 7 }],
+    ['ADR_7 x', { prefix: 'ADR', digits: '7', number: 7 }],
+    [' \tADR-7: x', { prefix: 'ADR', digits: '7', number: 7 }],
+    ['X-7: x', { prefix: 'X', digits: '7', number: 7 }],
+    ['abcdefghijklmno-1 x', { prefix: 'abcdefghijklmno', digits: '1', number: 1 }],
+    ['ADR-123456 x', { prefix: 'ADR', digits: '123456', number: 123456 }],
+    ['adr-0007: Sharding', { prefix: 'adr', digits: '0007', number: 7 }],
+    ['ADR-0007', { prefix: 'ADR', digits: '0007', number: 7 }],
+    // A whole slug is a name, trimmed or not.
+    ['adr-0007', null],
+    [' adr-0007 ', null],
+    ['oauth2-login', null],
+    // A part, not a document, in any case.
+    ['Phase 2 plan', null],
+    ['phase 2', null],
+    ['v1 notes', null],
+    // No number where it opens.
+    ['see ADR-7', null],
+    ['Use Postgres', null],
+    ['7 days', null],
+    ['abcdefghijklmnop-1 x', null],
+    ['ADR-1234567 x', null],
+    ['ADR-0007x', null],
+    ['ADR--7', null],
+    ['', null],
+    [null, null],
+  ])('%j', (title, number) => {
+    expect(numberOfTitle(title)).toEqual(number);
+  });
+});
+
+describe('slugReadAsNumber', () => {
+  it.each([
+    // From the stem, with and without the escape.
+    ['docs/rules/oauth2-login.md', null, null, { name: 'oauth2-login', from: 'stem', prefix: 'oauth', digits: '2', number: 2, escaped: false }],
+    ['docs/rules/oauth2-login.md', null, 'oauth2-login', { name: 'oauth2-login', from: 'stem', prefix: 'oauth', digits: '2', number: 2, escaped: true }],
+    ['docs/rules/oauth2-login.md', '# OAuth2', 'OAUTH-2', { name: 'oauth2-login', from: 'stem', prefix: 'oauth', digits: '2', number: 2, escaped: false }],
+    // A stem read as a number has no title read, whatever it says.
+    ['docs/rules/oauth2-login.md', 'Node 22', null, { name: 'oauth2-login', from: 'stem', prefix: 'oauth', digits: '2', number: 2, escaped: false }],
+    ['docs/records/adr-0007-x.md', 'OAuth2 sessions', 'adr-0007-x', null],
+    // From the title of a slug stem.
+    ['auth-sessions.md', 'OAuth2 sessions', 'auth-sessions', { name: 'auth-sessions', from: 'title', prefix: 'OAuth', digits: '2', number: 2, escaped: true }],
+    ['auth-sessions.md', 'OAuth2 sessions', null, { name: 'auth-sessions', from: 'title', prefix: 'OAuth', digits: '2', number: 2, escaped: false }],
+    ['auth-sessions.md', null, 'auth-sessions', null],
+    // A known family's number, from the stem or the title, in any directory.
+    ['docs/adr/adr-0001-use-postgres.md', null, 'adr-0001-use-postgres', null],
+    ['docs/architecture/adr-0001-use-postgres.md', null, 'adr-0001-use-postgres', null],
+    ['docs/adr/use-postgres.md', 'ADR-0007: Use Postgres', 'use-postgres', null],
+    ['docs/architecture/use-postgres.md', 'ADR-0007: Use Postgres', 'use-postgres', null],
+    // A name that took no number.
+    ['docs/sprints/sprint-12.md', null, 'sprint-12', null],
+    ['docs/sprints/sprint-12.md', 'Sprint 12', 'sprint-12', null],
+    ['docs/records/use-postgres.md', 'Use Postgres', 'use-postgres', null],
+    ['docs/records/sharding.md', 'adr-0007', 'sharding', null],
+    // A stem that is no whole slug, or no slug at all, gives no name to escape to.
+    ['docs/records/Node-22-floor.md', null, 'Node-22-floor', null],
+    ['docs/records/foo_bar7.md', null, 'foo_bar7', null],
+    ['docs/records/2026-12-13-x.md', 'OAuth2 sessions', '2026-12-13-x', null],
+    ['docs/records/Use_Postgres.md', 'OAuth2 sessions', 'Use_Postgres', null],
+    ['docs/records/0014-a.md', 'OAuth2 sessions', '0014-a', null],
+  ])('%j titled %j declared %j', (path, title, declared, read) => {
+    expect(slugReadAsNumber(path, title, declared)).toEqual(read);
+  });
+
+  it('is the escape recordNameOfFile takes', () => {
+    expect(recordNameOfFile('docs/rules/oauth2-login.md', 'oauth2-login')).toEqual({ kind: 'slug', name: 'oauth2-login' });
+    expect(recordNameOfFile('docs/rules/oauth2-login.md', null)).toBeNull();
+    // A slug stem names itself, whatever its title or its declaration.
+    expect(recordNameOfFile('auth-sessions.md', null)).toEqual({ kind: 'slug', name: 'auth-sessions' });
   });
 });
 
@@ -177,7 +284,35 @@ function generateStem(rand: () => number): string {
   return out;
 }
 
-const DIRECTORIES = ['docs/adr/', 'docs/records/', 'docs/rfcs/', 'Docs/Decisions/', 'adr/', '', 'docs/adr/sub/', 'proposals/x/'];
+const DIRECTORIES = ['docs/adr/', 'docs/records/', 'docs/rfcs/', 'Docs/Decisions/', 'adr/', '', 'docs/adr/sub/', 'proposals/x/', 'docs/architecture/'];
+
+/** The families spec-graph 0.29.0's directories name: a number of one of them is never foreign. */
+const KNOWN: ReadonlySet<string> = new Set(graph.FAMILY_DIRECTORIES.values());
+
+/** Titles near the title reading's edges: prefixes and numbers with and without separators, parts, slugs, prose. */
+function generateTitle(rand: () => number): string {
+  const pieces = ['ADR', 'adr', 'OAuth', 'Node', 'node', 'Phase', 'phase', 'v', 'X', 'Use', 'postgres', 'abcdefghijklmno', 'abcdefghijklmnop', 'see'];
+  const numbers = ['0', '7', '0007', '22', '123456', '1234567'];
+  const separators = ['-', ' ', '.', '_', '', ': ', '--', '-'];
+  let out = rand() < 0.1 ? pick(rand, [' ', '\t', '  ']) : '';
+  // Half open with a prefix and a number, the shape the reading looks for.
+  if (rand() < 0.5) out += pick(rand, pieces) + pick(rand, separators) + pick(rand, numbers);
+  const count = Math.floor(rand() * 4);
+  for (let i = 0; i < count; i += 1) {
+    if (out.trim() !== '' || rand() < 0.1) out += pick(rand, separators);
+    out += rand() < 0.5 ? pick(rand, pieces) : pick(rand, numbers);
+  }
+  if (rand() < 0.1) out += pick(rand, [' ', 'x', ':']);
+  return out;
+}
+
+/** Stems that are whole slugs more often than not, near the numbered reading's edges. */
+function generateSlugStem(rand: () => number): string {
+  const prefixes = ['oauth', 'node', 'adr', 'rfc', 'dec', 'sprint', 'phase', 'v', 'use', 'x', 'abcdefghijklmno', 'abcdefghijklmnop'];
+  const numbers = ['2', '7', '0007', '22', '123456', '1234567'];
+  const tails = ['', '-login', '-x', '-2', '-floor-x', 'x', '_x'];
+  return pick(rand, prefixes) + pick(rand, ['-', '', '-', '_']) + (rand() < 0.8 ? pick(rand, numbers) : pick(rand, prefixes)) + pick(rand, tails);
+}
 
 describe('P2: every stem reads exactly one way', () => {
   it('on generated stems in generated directories', () => {
@@ -196,13 +331,37 @@ describe('P2: every stem reads exactly one way', () => {
       const declared = recordNameOfFile(path, stem);
       if (reading.kind === 'numbered') {
         expect(plain, path).toBeNull();
-        const escaped = isSlug(stem) && reading.prefix !== null && reading.prefix.toUpperCase() !== graph.familyFromPath(path);
+        const escaped = isSlug(stem) && reading.prefix !== null && !KNOWN.has(reading.prefix.toUpperCase());
         expect(declared, path).toEqual(escaped ? { kind: 'slug', name: stem } : null);
       } else {
         expect(plain, path).toEqual(reading.kind === 'other' ? null : reading.record);
         expect(declared, path).toEqual(plain);
       }
     }
+  });
+
+  it('and a foreign number is read from a whole-slug stem, or else from its title, and taken back exactly by its stem declared', () => {
+    const rand = random(37);
+    let read = 0;
+    let fromTitle = 0;
+    for (let i = 0; i < 20_000; i += 1) {
+      const stem = rand() < 0.5 ? generateStem(rand) : generateSlugStem(rand);
+      const path = `${pick(rand, DIRECTORIES)}${stem}.md`;
+      const title = rand() < 0.2 ? null : generateTitle(rand);
+      const declared = pick(rand, [null, stem, stem.toUpperCase(), `${stem}.md`]);
+      const reading = readStem(stem);
+      const number = reading.kind === 'numbered' && isSlug(stem) ? reading : reading.kind === 'slug' ? numberOfTitle(title) : null;
+      const expected =
+        number !== null && number.prefix !== null && !KNOWN.has(number.prefix.toUpperCase())
+          ? { name: stem, from: reading.kind === 'numbered' ? 'stem' : 'title', prefix: number.prefix, digits: number.digits, number: number.number, escaped: declared === stem }
+          : null;
+      expect(slugReadAsNumber(path, title, declared), JSON.stringify([path, title, declared])).toEqual(expected);
+      if (reading.kind === 'numbered') expect(recordNameOfFile(path, declared), path).toEqual(expected?.escaped === true ? { kind: 'slug', name: stem } : null);
+      if (expected !== null) read += 1;
+      if (expected?.from === 'title') fromTitle += 1;
+    }
+    expect(read).toBeGreaterThan(1_000);
+    expect(fromTitle).toBeGreaterThan(100);
   });
 });
 
@@ -237,5 +396,37 @@ describe('P3: numbered here exactly where spec-graph 0.29.0 read a number', () =
   it('and a stem with a date shape, which graph read as a number, is dated here', () => {
     expect(graph.stemCandidate('2026-11-11-vendor-the-checks')).toEqual({ family: null, digits: '2026' });
     expect(readStem('2026-11-11-vendor-the-checks').kind).toBe('dated');
+  });
+});
+
+/** What `numberOfTitle` gives a title, in the frozen reading's terms. */
+function titleHere(title: string): { family: string; digits: string } | null {
+  const number = numberOfTitle(title);
+  return number === null ? null : { family: number.prefix.toUpperCase(), digits: number.digits };
+}
+
+describe('P3: a title is numbered here exactly where spec-graph 0.29.0 read a number from it, unless it is a whole slug', () => {
+  const expected = (title: string): { family: string; digits: string } | null => (isSlug(title.trim()) ? null : titleCandidate(title));
+
+  it('on 20,000 generated titles', () => {
+    const rand = random(41);
+    let numbered = 0;
+    let slugs = 0;
+    for (let i = 0; i < 20_000; i += 1) {
+      const title = generateTitle(rand);
+      expect(titleHere(title), JSON.stringify(title)).toEqual(expected(title));
+      if (titleHere(title) !== null) numbered += 1;
+      if (isSlug(title.trim()) && titleCandidate(title) !== null) slugs += 1;
+    }
+    expect(numbered).toBeGreaterThan(2_000);
+    expect(numbered).toBeLessThan(18_000);
+    // The one rule in front of the frozen reading is tried too.
+    expect(slugs).toBeGreaterThan(100);
+  });
+
+  it("on the vector's titles and headings", () => {
+    const titles = [...RECORD_VECTOR.stem.flatMap((c) => (c.title === undefined ? [] : [c.title])), ...RECORD_VECTOR.heading.map((c) => c.text)];
+    expect(titles.filter((title) => JSON.stringify(titleHere(title)) !== JSON.stringify(expected(title)))).toEqual([]);
+    expect(titles.filter((title) => titleHere(title) !== null)).toEqual(['ADR-0007: Use Postgres', 'ADR-0007: Use Postgres', 'OAuth2 sessions', 'Node 22 is the floor', 'ADR-0007: Use Postgres']);
   });
 });

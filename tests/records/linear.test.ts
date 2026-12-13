@@ -12,7 +12,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { makeNameTemplate, readStem, scanNameCitations, whyNotARecordName, type NameScan, type NameTemplate } from '../../src/records/index.js';
+import { makeNameTemplate, numberOfTitle, readStem, scanNameCitations, slugReadAsNumber, whyNotARecordName, type NameScan, type NameTemplate } from '../../src/records/index.js';
 import { fastestInTurn, instrumented } from '../timing.js';
 
 function template(text: string): NameTemplate {
@@ -73,5 +73,14 @@ describe.skipIf(instrumented())('linear time on floods of 1 MiB', () => {
     expectSameWork(flood('a ', SMALL), flood('a ', 16 * SMALL), readStem);
     expectSameWork(flood('a.', SMALL), flood('a.', 16 * SMALL), readStem);
     expectSameWork(`a${flood(' ', SMALL)}7`, `a${flood(' ', 16 * SMALL)}7`, readStem);
+  });
+
+  it('reads a title and a whole-slug name in time linear in their length', () => {
+    expectSameWork(`${flood(' ', SMALL)}a`, `${flood(' ', 16 * SMALL)}a`, numberOfTitle);
+    expectSameWork(`a${flood(' ', SMALL)}7`, `a${flood(' ', 16 * SMALL)}7`, numberOfTitle);
+    expectSameWork(flood('a-', SMALL), flood('a-', 16 * SMALL), numberOfTitle);
+    const named = (stem: string): unknown => slugReadAsNumber(`docs/records/${stem}.md`, `OAuth2 ${stem}`, stem);
+    expectSameWork(`x-${flood('a-', SMALL)}a`, `x-${flood('a-', 16 * SMALL)}a`, named);
+    expectSameWork(`oauth2-${flood('a-', SMALL)}a`, `oauth2-${flood('a-', 16 * SMALL)}a`, named);
   });
 });
