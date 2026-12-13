@@ -332,8 +332,10 @@ describe('P7: templates', () => {
     expect(reference('[x-y ]', handMade('[', ' ]'))).toEqual(['citation 0 6 x-y']);
     // A | in a delimiter takes a label's bar: an attempt with a label reads as a citation.
     expect(spans(scanNameCitations('[x-y|label|', handMade('[', '|')))).toEqual(['citation 0 5 x-y']);
-    // Half a surrogate pair lets a name run on into the suffix, and the scan leaves the reference.
-    expect(spans(scanNameCitations('[x-y\ud800\udc00|]', handMade('[', '\udc00|]')))).not.toEqual(reference('[x-y\ud800\udc00|]', handMade('[', '\udc00|]')));
+    // Half a surrogate pair, and no other rule broken: a prefix that ends in the first half of a pair opens a name in its
+    // second, and the scan leaves the reference.
+    expect(reference('[\ud835\udc31-y]', handMade('[\ud835', ']'))).toEqual([]);
+    expect(spans(scanNameCitations('[\ud835\udc31-y]', handMade('[\ud835', ']')))).not.toEqual([]);
     // An empty suffix is found right after the prefix: the scan finds nothing.
     expect(scanNameCitations('[[x-y|z]]', handMade('[[', ''))).toEqual([]);
     expect(scanNameCitations('[[x-y|z]]', { ...WIKI, suffix: '' })).toEqual([]);

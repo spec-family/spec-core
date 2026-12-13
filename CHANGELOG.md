@@ -21,7 +21,8 @@ copies a module names the spec-core commit in its own changelog.
   `[[name]]` under a template `makeNameTemplate` accepted, and reports an
   attempted name that is none with its reason. The family directories move
   here from spec-graph. `src/records/vector.ts` is the conformance vector
-  every tool's suite runs over. A tool that copies the module reads a dated
+  every tool's suite runs over; a tool's exception names the row and the
+  comparison it excuses, and no other. A tool that copies the module reads a dated
   file as no number where it read one before, which can turn a run red:
   its release notes say so. Version 0.2.0 (ADR-0009, amended 2026-12-13).
 
