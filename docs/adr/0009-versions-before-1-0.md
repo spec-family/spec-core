@@ -65,6 +65,16 @@ turn a run red, and a minor is the one upgrade a user reads before taking.
   CHANGELOG says what a tool's next copy brings, and the tool's release that
   copies it classifies each change by this rule.
 
+  *Amended 2026-12-13*: **its version names a generation of what the tools
+  share, not a release.** `package.json` moves from 0.1.0 to 0.2.0 with the
+  `records` module ([the record](../records/2026-12-13-one-grammar-for-record-names.md)),
+  so that the four tools' CHANGELOGs, and the maintainer's check that all
+  four carry one copy of `records` before any of them releases, can name
+  the copy in a word. Nothing is published or tagged, and a copy is still
+  identified by its commit and its hashes (ADR-0001). The version moves by
+  this rule's reading of what a tool's next copy brings: a minor where it
+  can turn a tool's run red.
+
 **The precedent is ESLint's**, a linter that gates CI, where fixing a rule
 changes what the rule reports: its
 [semantic versioning policy](https://github.com/eslint/eslint#semantic-versioning-policy)

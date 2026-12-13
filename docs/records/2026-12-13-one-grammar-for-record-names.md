@@ -6,14 +6,17 @@
 
 dev-method 1.10.0 names a decision record `docs/records/YYYY-MM-DD-<slug>.md`
 and has code cite it as `[[slug]]` or `[[YYYY-MM-DD-slug]]`. The four tools
-each read a record's name with an expression of their own, and every one of
-them read a dated name as a number:
+each read a record's name with an expression of their own, and each misread
+one:
 
 - spec-graph 0.29.0 read the stem `2026-11-11-vendor-the-checks` as ADR-2026,
   so every dated record of one year was one document, and `node-22-floor` as
   NODE-22.
 - spec-guard's `{n}` family read the digits 2026 out of the same stem.
-- spec-harness read the branch `brief/rotate-tokens` as the brief `rotate`.
+- spec-harness read the branch `brief/rotate-tokens` as the brief `rotate`:
+  its id ended at the first hyphen.
+- spec-brief numbers every brief and reads its id from the file name up to
+  the separator, so a brief could not have a slug for its id at all.
 
 A fix in each tool would be four readings that drift apart again, as the
 status words did before ADR-0005 wrote them down once.
@@ -38,7 +41,8 @@ holds:
   characters. A dated name is a real day of the Gregorian calendar, a hyphen,
   and one word or more, a letter first, at most 100 characters after the
   date. `whyNotARecordName` decides both, and gives the first rule a text
-  breaks.
+  breaks; it is exported, so a tool that reports a malformed name gives the
+  same reason as the scanner.
 - **One reading of a stem**, in this order: a date's shape, which is never a
   number; spec-graph 0.29.0's numbered reading, moved here unchanged with
   its words that number a part; a slug; anything else.
@@ -55,13 +59,14 @@ holds:
   nothing, so TOML's `[[package]]` and C++'s `[[deprecated("x")]]` stay
   prose. It is linear in its input.
 - **The conformance vector**, `src/records/vector.ts`, copied with the module
-  and read only by tests, with each tool's allowed exceptions and their
-  reasons.
+  and read only by tests, frozen, with each tool's allowed exceptions keyed
+  to the rows they cover and their reasons.
 
 ## Consequences
 
-- spec-core is 0.2.0. spec-guard, spec-graph, spec-harness and spec-brief each
-  copy `records` and must carry the same hash of it when they release.
+- spec-core is 0.2.0 (ADR-0009, amended 2026-12-13). spec-guard,
+  spec-graph, spec-harness and spec-brief each copy `records` and must carry
+  the same hash of it when they release.
 - A tool's own expression for a record name is a defect: it reads through
   this module or names the exception in the vector.
 - A stem that opens with a date's shape is no number in any tool, which can

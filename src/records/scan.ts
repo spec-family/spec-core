@@ -67,7 +67,8 @@ export function makeNameTemplate(template: string): { readonly template: NameTem
   if (SPACE_OR_BAR.test(prefix) || SPACE_OR_BAR.test(suffix)) return { error: 'a template holds no whitespace and no |' };
   if (NAME_CHARACTER.test(Array.from(prefix).at(-1)!)) return { error: `the text before ${SLOT} ends in a character a name holds` };
   if (NAME_CHARACTER.test(Array.from(suffix)[0]!)) return { error: `the text after ${SLOT} opens with a character a name holds` };
-  const made = { prefix, suffix };
+  // Frozen, so a template cannot be emptied after it was checked.
+  const made = Object.freeze({ prefix, suffix });
   return { template: made as NameTemplate };
 }
 
@@ -105,6 +106,10 @@ function followsNameCharacter(text: string, at: number): boolean {
  */
 export function scanNameCitations(text: string, template: NameTemplate): NameScan[] {
   const { prefix, suffix } = template;
+  // The brand is a type, and a template written by hand and cast past it
+  // reaches here too: an empty prefix is found at every offset, and the scan
+  // would never end.
+  if (prefix === '' || suffix === '') return [];
   const bounded = NAME_CHARACTER.test(Array.from(prefix)[0]!);
   const nextSuffix = ahead((from) => {
     const found = text.indexOf(suffix, from);

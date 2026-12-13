@@ -10,17 +10,37 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isSlug, makeNameTemplate, readStem, recordNameOfFile, scanNameCitations } from '../../src/records/index.js';
-import { RECORD_VECTOR } from '../../src/records/vector.js';
+import { RECORD_VECTOR, type VectorStem } from '../../src/records/vector.js';
+
+/** Each table's keys, as an exception names a row. */
+const KEYS = {
+  stem: RECORD_VECTOR.stem.map((c) => c.path),
+  heading: RECORD_VECTOR.heading.map((c) => c.text),
+  comment: RECORD_VECTOR.comment.map((c) => c.text),
+  branch: RECORD_VECTOR.branch.map((c) => c.branch),
+};
 
 const stemOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.'));
 
 describe('RECORD_VECTOR', () => {
-  it('has the cases it was written with', () => {
-    expect(RECORD_VECTOR.stem).toHaveLength(33);
+  it('has the cases it was written with, each once', () => {
+    expect(RECORD_VECTOR.stem).toHaveLength(45);
     expect(RECORD_VECTOR.heading).toHaveLength(9);
     expect(RECORD_VECTOR.comment).toHaveLength(24);
     expect(RECORD_VECTOR.branch).toHaveLength(8);
-    expect(RECORD_VECTOR.exception).toHaveLength(13);
+    expect(RECORD_VECTOR.exception).toHaveLength(25);
+    for (const keys of Object.values(KEYS)) expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('is frozen through and through', () => {
+    const open: string[] = [];
+    const walk = (value: unknown, at: string): void => {
+      if (typeof value !== 'object' || value === null) return;
+      if (!Object.isFrozen(value)) open.push(at);
+      for (const [key, inner] of Object.entries(value)) walk(inner, `${at}.${key}`);
+    };
+    walk(RECORD_VECTOR, 'RECORD_VECTOR');
+    expect(open).toEqual([]);
   });
 
   it.each(RECORD_VECTOR.stem.map((c) => [c.path, c]))('%s', (path, c) => {
@@ -74,33 +94,55 @@ describe('RECORD_VECTOR', () => {
     expect(candidates(branch)).toEqual(expected);
   });
 
-  it('lists each exception with its tool and a reason', () => {
-    expect(RECORD_VECTOR.exception.map((e) => `${e.tool}: ${e.subject}`)).toEqual([
-      'spec-graph: docs/adr/use-postgres.md titled # ADR-0007: Use Postgres',
-      'spec-graph: a slug in prose whose leading token reads as a number of a family that exists',
-      'spec-guard: a file a {slug} glob reaches whose stem reads as numbered',
-      'spec-guard: docs/records/http2-push.md',
-      'spec-guard: sprint-12',
-      'spec-guard: phase-1',
-      'spec-guard: week-3',
-      'spec-guard: v2',
-      'spec-guard: decision-record-7',
-      'spec-guard: abcdefghijklmnopq-1',
-      'spec-guard: 1234567-x',
-      'spec-guard: 0001x',
-      'spec-brief: idFromName',
+  it('keys each exception to one row of its table, or names a class no row can hold', () => {
+    const seen = new Set<string>();
+    for (const e of RECORD_VECTOR.exception) {
+      expect(['spec-brief', 'spec-graph', 'spec-guard', 'spec-harness']).toContain(e.tool);
+      expect(e.reason.length).toBeGreaterThan(40);
+      if (e.table === 'class') expect(e.key).toMatch(/^[a-z]+(?:-[a-z]+)+$/);
+      else expect(KEYS[e.table], `${e.table} ${e.key}`).toContain(e.key);
+      const id = `${e.tool} ${e.table} ${e.key}`;
+      expect(seen.has(id), id).toBe(false);
+      seen.add(id);
+    }
+    expect(RECORD_VECTOR.exception.filter((e) => e.table === 'class').map((e) => `${e.tool} ${e.key}`)).toEqual([
+      'spec-graph prose-slug-read-as-number',
+      'spec-brief brief-id-from-name',
     ]);
-    for (const e of RECORD_VECTOR.exception) expect(e.reason.length).toBeGreaterThan(40);
   });
 
-  it("lists, as guard's {n} exceptions, stems that core does not read as numbered with those digits", () => {
-    const guardShapes = RECORD_VECTOR.exception.filter((e) => e.tool === 'spec-guard' && /^[a-z0-9-]+$/.test(e.subject));
-    expect(guardShapes).toHaveLength(8);
-    for (const e of guardShapes) {
-      const digits = /\d+/.exec(e.subject)![0];
-      const reading = readStem(e.subject);
-      expect(reading.kind === 'numbered' && reading.digits === digits, e.subject).toBe(false);
-    }
+  /** Whether `tool` lists the stem row at `path` as an exception. */
+  const listed = (tool: string): string[] =>
+    RECORD_VECTOR.exception.filter((e) => e.tool === tool && e.table === 'stem').map((e) => e.key).sort();
+
+  /** The digits a `{n}` files glob reads from a path, as spec-guard reads them: `{n}` is digits, `*` any name characters. */
+  function digitsUnder(glob: string, path: string): string | null {
+    const pattern = glob.replace(/[.+?^$()|[\]\\]/g, '\\$&').replace('{n}', '(\\d+)').replace(/\*/g, '[^/]*');
+    return new RegExp(`^${pattern}$`).exec(path)?.[1] ?? null;
+  }
+
+  it("lists guard's exceptions on exactly the stems where guard's reading differs from core's", () => {
+    const refused = (c: VectorStem): boolean => c.reading === 'numbered' && isSlug(stemOf(c.path));
+    const otherDigits = (c: VectorStem): boolean => {
+      if (c.numberedFiles === undefined) return false;
+      const digits = digitsUnder(c.numberedFiles, c.path);
+      expect(digits, c.path).not.toBeNull();
+      return c.number?.digits !== digits;
+    };
+    for (const c of RECORD_VECTOR.stem) expect(refused(c) && otherDigits(c), c.path).toBe(false);
+    expect(RECORD_VECTOR.stem.filter((c) => refused(c) || otherDigits(c)).map((c) => c.path).sort()).toEqual(listed('spec-guard'));
+    // And the {n} rows where the two agree are there too, so the rule is tried both ways.
+    expect(RECORD_VECTOR.stem.filter((c) => c.numberedFiles !== undefined && !otherDigits(c)).map((c) => c.path)).toEqual([
+      'docs/adr/0007-sharding.md',
+      'docs/notes/abcdefghijklmno-1-x.md',
+      'docs/notes/abcdefghijklmnop-1.md',
+    ]);
+  });
+
+  it("lists graph's exception on exactly the stems a title numbers while core reads no number", () => {
+    const numberedTitle = (c: VectorStem): boolean => c.title !== undefined && /^\s*[A-Za-z]{1,15}[\s._-]?\d{1,6}\b/.test(c.title) && c.reading !== 'numbered';
+    expect(RECORD_VECTOR.stem.filter(numberedTitle).map((c) => c.path).sort()).toEqual(listed('spec-graph'));
+    expect(listed('spec-graph')).toEqual(['docs/adr/use-postgres.md']);
   });
 
   it('is not exported from the module, only copied with it', () => {

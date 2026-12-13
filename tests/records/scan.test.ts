@@ -58,12 +58,6 @@ describe('makeNameTemplate', () => {
   ])('refuses %j', (text, error) => {
     expect(makeNameTemplate(text)).toEqual({ error });
   });
-
-  it('and the refusals are what they say: prose such as decision-making-process is no citation under a template it would be one under', () => {
-    // A witness of the rule `decision-{slug}` breaks: its prefix runs into the words it encloses.
-    const naive = { prefix: 'decision-', suffix: ']' } as NameTemplate;
-    expect(brief(scanNameCitations('the decision-making-process] is ours', naive))).toEqual(['citation decision-making-process] making-process']);
-  });
 });
 
 describe('scanNameCitations', () => {
@@ -228,16 +222,72 @@ describe('P4 to P6: round trip, soundness and completeness', () => {
   });
 });
 
+/**
+ * The scanner as \u00a74 states it, a prefix occurrence at a time and with no
+ * cache: the reference P7 holds the scanner to. Quadratic, and only for
+ * short texts.
+ */
+function reference(text: string, t: { prefix: string; suffix: string }): string[] {
+  const nameCharacter = /^[\p{L}\p{N}_-]$/u;
+  const out: string[] = [];
+  let resume = 0;
+  for (let start = 0; start + t.prefix.length <= text.length; start += 1) {
+    if (start < resume || !text.startsWith(t.prefix, start)) continue;
+    const first = Array.from(t.prefix)[0]!;
+    const before = Array.from(text.slice(Math.max(0, start - 2), start)).at(-1) ?? '';
+    if (nameCharacter.test(first) && nameCharacter.test(before)) continue;
+    const open = start + t.prefix.length;
+    const close = text.indexOf(t.suffix, open);
+    if (close === -1 || /[\n\r]/.test(text.slice(open, close))) continue;
+    const inner = text.slice(open, close);
+    const bar = inner.indexOf('|');
+    const core = (bar === -1 ? inner : inner.slice(0, bar)).replace(/^[ \t]+|[ \t]+$/g, '');
+    if (!/^[\p{L}\p{N}_-]+$/u.test(core) || !core.includes('-')) continue;
+    const end = close + t.suffix.length;
+    const why = whyNotARecordName(core) ?? (bar !== -1 ? 'a label after |' : inner !== core ? 'spaces around the name' : null);
+    out.push(`${why === null ? 'citation' : 'malformed'} ${start} ${end} ${why ?? core}`);
+    resume = end;
+  }
+  return out;
+}
+
+const spans = (found: readonly NameScan[]): string[] => found.map((s) => `${s.kind} ${s.start} ${s.end} ${s.kind === 'citation' ? s.record.name : s.why}`);
+
 describe('P7: templates', () => {
-  it('finds nothing in prose of lower-case hyphenated words, spaces and punctuation with no bracket, under any accepted template that has a bracket', () => {
-    const rand = random(7);
-    const words = ['decision-making-process', 'well-known', 'x-y', 'see', 'adr', 'use-postgres', 'a', '2026-12-13-x'];
-    const marks = [' ', ', ', '. ', '; ', ': ', '\n', ' - '];
-    for (let i = 0; i < 2_000; i += 1) {
-      let text = '';
-      for (let k = 0, n = Math.floor(rand() * 20); k < n; k += 1) text += pick(rand, words) + pick(rand, marks);
-      for (const t of ['[[{slug}]]', '((({slug})))', '<{slug}:>']) expect(scanNameCitations(text, template(t))).toEqual([]);
+  // The guarantee the constructor gives, and so what P7 holds: a delimiter
+  // never runs into a name, and a prefix that opens with a name character
+  // never runs on from one. On a template it accepts, the scanner answers as
+  // the reference does, on text made of its own delimiters right beside
+  // names, attempts and name characters. It does not promise that prose
+  // without brackets is never a citation: `"{slug}"` is accepted, and cites
+  // `a "read-only" flag`.
+  const PARTS = ['[', ']', '[[', ']]', '(', ')', '"', ':', ';', '@', '<', '>', '.', 'a', '-', '_', '7', '\u00e9', 'see', '\u{1d431}'];
+  const NEAR = ['x', '-', 'a-b', 'X', ' ', '\t', '|', '\u00e9', '7', '_', '\n', 'x-y', 'use-postgres', '2026-12-13-x', 'X-Y', ' x-y ', 'x-y|l'];
+
+  it('scans as the reference does, under every template it accepts, text built from the template', () => {
+    const rand = random(70);
+    let templates = 0;
+    let found = 0;
+    for (let i = 0; i < 3_000; i += 1) {
+      const before = ''.concat(...Array.from({ length: 1 + Math.floor(rand() * 3) }, () => pick(rand, PARTS)));
+      const after = ''.concat(...Array.from({ length: 1 + Math.floor(rand() * 3) }, () => pick(rand, PARTS)));
+      const made = makeNameTemplate(`${before}{slug}${after}`);
+      if (!('template' in made)) continue;
+      templates += 1;
+      const t = made.template;
+      for (let k = 0; k < 8; k += 1) {
+        let text = '';
+        for (let m = 0, n = Math.floor(rand() * 12); m < n; m += 1) {
+          text += rand() < 0.3 ? `${t.prefix}${pick(rand, NEAR)}${t.suffix}` : pick(rand, [t.prefix, t.suffix, ...NEAR]);
+        }
+        const expected = reference(text, t);
+        expect(spans(scanNameCitations(text, t)), `${JSON.stringify(t)} ${JSON.stringify(text)}`).toEqual(expected);
+        found += expected.length;
+      }
     }
+    // Worth something only where it reaches many templates and many spans.
+    expect(templates).toBeGreaterThan(500);
+    expect(found).toBeGreaterThan(2_000);
   });
 
   it('accepts a template only where each rule holds, on generated templates', () => {
@@ -262,6 +312,39 @@ describe('P7: templates', () => {
       if ('template' in made) accepted += 1;
     }
     expect(accepted).toBeGreaterThan(100);
+  });
+
+  /** A template the constructor refused, made by hand past the brand, as a witness of what the rule it breaks prevents. */
+  const handMade = (prefix: string, suffix: string): NameTemplate => ({ prefix, suffix }) as NameTemplate;
+
+  it('has a witness for each rule a refused template breaks', () => {
+    // One {slug} and no other brace: a template with two splits reads one text two ways.
+    const text = '[[a-b:{slug}]] [[{slug}:c-d]]';
+    expect(spans(scanNameCitations(text, handMade('[[', ':{slug}]]')))).toEqual(['citation 0 14 a-b']);
+    expect(spans(scanNameCitations(text, handMade('[[{slug}:', ']]')))).toEqual(['citation 15 29 c-d']);
+    // A prefix ending in a name character runs into the words it encloses.
+    expect(spans(scanNameCitations('the decision-making-process] is ours', handMade('decision-', ']')))).toEqual(['citation 4 28 making-process']);
+    // A suffix opening with one runs into the name: `[` x-y `z]` is written, and nothing is found.
+    expect(spans(scanNameCitations('[x-yz]', handMade('[', 'z]')))).toEqual([]);
+    expect(reference('[x-yz]', handMade('[', 'z]'))).toEqual(['citation 0 6 x-y']);
+    // Whitespace in a delimiter reads as padding: `[` x-y ` ]` is written, and nothing is found.
+    expect(spans(scanNameCitations('[x-y ]', handMade('[', ' ]')))).toEqual([]);
+    expect(reference('[x-y ]', handMade('[', ' ]'))).toEqual(['citation 0 6 x-y']);
+    // A | in a delimiter takes a label's bar: an attempt with a label reads as a citation.
+    expect(spans(scanNameCitations('[x-y|label|', handMade('[', '|')))).toEqual(['citation 0 5 x-y']);
+    // Half a surrogate pair lets a name run on into the suffix, and the scan leaves the reference.
+    expect(spans(scanNameCitations('[x-y\ud800\udc00|]', handMade('[', '\udc00|]')))).not.toEqual(reference('[x-y\ud800\udc00|]', handMade('[', '\udc00|]')));
+    // An empty prefix is found at every offset, and an empty suffix right after the prefix: the scan finds nothing, and ends.
+    expect(scanNameCitations('x-y]]', handMade('', ']]'))).toEqual([]);
+    expect(scanNameCitations('[[x-y|z]]', handMade('[[', ''))).toEqual([]);
+    expect(scanNameCitations('[[x-y]]', { ...WIKI, prefix: '' })).toEqual([]);
+  });
+
+  it('makes a template no one can change after it was checked', () => {
+    expect(Object.isFrozen(WIKI)).toBe(true);
+    expect(() => {
+      (WIKI as { prefix: string }).prefix = '';
+    }).toThrow(TypeError);
   });
 });
 
