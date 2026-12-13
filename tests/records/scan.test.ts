@@ -334,9 +334,13 @@ describe('P7: templates', () => {
     expect(spans(scanNameCitations('[x-y|label|', handMade('[', '|')))).toEqual(['citation 0 5 x-y']);
     // Half a surrogate pair lets a name run on into the suffix, and the scan leaves the reference.
     expect(spans(scanNameCitations('[x-y\ud800\udc00|]', handMade('[', '\udc00|]')))).not.toEqual(reference('[x-y\ud800\udc00|]', handMade('[', '\udc00|]')));
-    // An empty prefix is found at every offset, and an empty suffix right after the prefix: the scan finds nothing, and ends.
-    expect(scanNameCitations('x-y]]', handMade('', ']]'))).toEqual([]);
+    // An empty suffix is found right after the prefix: the scan finds nothing.
     expect(scanNameCitations('[[x-y|z]]', handMade('[[', ''))).toEqual([]);
+    expect(scanNameCitations('[[x-y|z]]', { ...WIKI, suffix: '' })).toEqual([]);
+  });
+
+  it('and an empty prefix, found at every offset, finds nothing and ends', () => {
+    expect(scanNameCitations('x-y]]', handMade('', ']]'))).toEqual([]);
     expect(scanNameCitations('[[x-y]]', { ...WIKI, prefix: '' })).toEqual([]);
   });
 

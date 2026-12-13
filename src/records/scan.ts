@@ -107,9 +107,10 @@ function followsNameCharacter(text: string, at: number): boolean {
 export function scanNameCitations(text: string, template: NameTemplate): NameScan[] {
   const { prefix, suffix } = template;
   // The brand is a type, and a template written by hand and cast past it
-  // reaches here too: an empty prefix is found at every offset, and the scan
-  // would never end.
-  if (prefix === '' || suffix === '') return [];
+  // reaches here too. An empty suffix is found right after every prefix.
+  if (suffix.length === 0) return [];
+  // An empty prefix is found at every offset: it would cite whatever follows.
+  if (prefix.length === 0) return [];
   const bounded = NAME_CHARACTER.test(Array.from(prefix)[0]!);
   const nextSuffix = ahead((from) => {
     const found = text.indexOf(suffix, from);
@@ -118,7 +119,12 @@ export function scanNameCitations(text: string, template: NameTemplate): NameSca
   const lineEnd = ahead((from) => runEnd(REST_OF_LINE, text, from));
   const found: NameScan[] = [];
   let from = 0;
-  for (let start = text.indexOf(prefix); start !== -1; start = text.indexOf(prefix, from)) {
+  // The bound on `from` ends the scan whatever the prefix: an empty one is
+  // found at the end of the text again and again. The test above keeps one
+  // from here, so the bound decides nothing on any template that arrives.
+  // mutation-equivalent next-line ConditionalExpression `from <= text.length` -> `true`: a prefix that arrives is not empty, so it is never found at or past the end
+  // mutation-equivalent next-line EqualityOperator `from <= text.length` -> `from < text.length`: a prefix that arrives is not empty, so it is never found at the end
+  for (let start = text.indexOf(prefix); start !== -1 && from <= text.length; start = text.indexOf(prefix, from)) {
     from = start + 1;
     if (bounded && followsNameCharacter(text, start)) continue;
     const open = start + prefix.length;
