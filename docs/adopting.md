@@ -224,10 +224,9 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for spec-brief 0.16.0 and spec-guard 0.36.0 of
-2026-12-07, spec-harness 0.27.0 of 2026-12-12 and spec-graph 0.29.0 of
-2026-12-13 - and later ones; each tool's CHANGELOG says what an older
-release does otherwise.
+The jobs below are written for spec-brief 0.17.0, spec-graph 0.30.0,
+spec-guard 0.37.0 and spec-harness 0.28.0 of 2026-12-13 - and later ones;
+each tool's CHANGELOG says what an older release does otherwise.
 
 Every tool exits `0` when clean, `1` when it found something, and `2` when
 its answer cannot be trusted - a configuration that did not load, an unknown
@@ -282,8 +281,8 @@ last pull request the same way, whose branch archived the brief it names:
 `spec-brief archive` checked the round when it archived it
 ([the tutorial, step 10](tutorial.md#10-archive-and-merge)). A branch that
 names any other brief is audited as it is without the flag, and one that
-names a brief spec-brief does not list, or archived before the branch, still
-exits `2`
+names a brief spec-brief does not list, or archived before the branch, or
+more than one brief it lists, still exits `2`
 ([spec-harness's reference](https://github.com/spec-family/spec-harness/blob/main/docs/reference/audit.md)).
 [`doctor`](#doctor-an-optional-step) has what each forge's checkout
 fetches.
