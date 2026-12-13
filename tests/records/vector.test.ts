@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isSlug, makeNameTemplate, readStem, recordNameOfFile, scanNameCitations } from '../../src/records/index.js';
-import { RECORD_VECTOR, type VectorStem } from '../../src/records/vector.js';
+import { RECORD_VECTOR, type VectorException, type VectorStem } from '../../src/records/vector.js';
 
 /** Each table's keys, as an exception names a row. */
 const KEYS = {
@@ -99,21 +99,26 @@ describe('RECORD_VECTOR', () => {
     for (const e of RECORD_VECTOR.exception) {
       expect(['spec-brief', 'spec-graph', 'spec-guard', 'spec-harness']).toContain(e.tool);
       expect(e.reason.length).toBeGreaterThan(40);
+      // A class names no row, so it can excuse no disagreement on one.
+      expect(e.table === 'class', `${e.table} ${e.key}`).toBe(e.aspect === 'prose');
       if (e.table === 'class') expect(e.key).toMatch(/^[a-z]+(?:-[a-z]+)+$/);
       else expect(KEYS[e.table], `${e.table} ${e.key}`).toContain(e.key);
-      const id = `${e.tool} ${e.table} ${e.key}`;
+      const id = `${e.tool} ${e.table} ${e.key} ${e.aspect}`;
       expect(seen.has(id), id).toBe(false);
       seen.add(id);
     }
-    expect(RECORD_VECTOR.exception.filter((e) => e.table === 'class').map((e) => `${e.tool} ${e.key}`)).toEqual([
-      'spec-graph prose-slug-read-as-number',
-      'spec-brief brief-id-from-name',
-    ]);
+    expect(RECORD_VECTOR.exception.filter((e) => e.table === 'class').map((e) => `${e.tool} ${e.key}`)).toEqual(['spec-graph prose-slug-read-as-number']);
+    // Each tool's aspects are the comparisons its suite makes.
+    const aspects = (tool: string): string[] => [...new Set(RECORD_VECTOR.exception.filter((e) => e.tool === tool).map((e) => e.aspect))].sort();
+    expect(aspects('spec-guard')).toEqual(['n-glob', 'slug-glob']);
+    expect(aspects('spec-graph')).toEqual(['prose', 'title']);
+    expect(aspects('spec-brief')).toEqual(['file-name-id']);
+    expect(aspects('spec-harness')).toEqual([]);
   });
 
-  /** Whether `tool` lists the stem row at `path` as an exception. */
-  const listed = (tool: string): string[] =>
-    RECORD_VECTOR.exception.filter((e) => e.tool === tool && e.table === 'stem').map((e) => e.key).sort();
+  /** The stem rows `tool` lists as exceptions for one of its comparisons. */
+  const listed = (tool: string, aspect: VectorException['aspect']): string[] =>
+    RECORD_VECTOR.exception.filter((e) => e.tool === tool && e.table === 'stem' && e.aspect === aspect).map((e) => e.key).sort();
 
   /** The digits a `{n}` files glob reads from a path, as spec-guard reads them: `{n}` is digits, `*` any name characters. */
   function digitsUnder(glob: string, path: string): string | null {
@@ -130,7 +135,8 @@ describe('RECORD_VECTOR', () => {
       return c.number?.digits !== digits;
     };
     for (const c of RECORD_VECTOR.stem) expect(refused(c) && otherDigits(c), c.path).toBe(false);
-    expect(RECORD_VECTOR.stem.filter((c) => refused(c) || otherDigits(c)).map((c) => c.path).sort()).toEqual(listed('spec-guard'));
+    expect(RECORD_VECTOR.stem.filter(refused).map((c) => c.path).sort()).toEqual(listed('spec-guard', 'slug-glob'));
+    expect(RECORD_VECTOR.stem.filter(otherDigits).map((c) => c.path).sort()).toEqual(listed('spec-guard', 'n-glob'));
     // And the {n} rows where the two agree are there too, so the rule is tried both ways.
     expect(RECORD_VECTOR.stem.filter((c) => c.numberedFiles !== undefined && !otherDigits(c)).map((c) => c.path)).toEqual([
       'docs/adr/0007-sharding.md',
@@ -141,8 +147,20 @@ describe('RECORD_VECTOR', () => {
 
   it("lists graph's exception on exactly the stems a title numbers while core reads no number", () => {
     const numberedTitle = (c: VectorStem): boolean => c.title !== undefined && /^\s*[A-Za-z]{1,15}[\s._-]?\d{1,6}\b/.test(c.title) && c.reading !== 'numbered';
-    expect(RECORD_VECTOR.stem.filter(numberedTitle).map((c) => c.path).sort()).toEqual(listed('spec-graph'));
-    expect(listed('spec-graph')).toEqual(['docs/adr/use-postgres.md']);
+    expect(RECORD_VECTOR.stem.filter(numberedTitle).map((c) => c.path).sort()).toEqual(listed('spec-graph', 'title'));
+    expect(listed('spec-graph', 'title')).toEqual(['docs/adr/use-postgres.md']);
+  });
+
+  it("lists brief's exception on exactly the stems where an id cut at a '.' is a slug core does not read", () => {
+    // Under the separators a slug id allows, brief reads the id up to the first
+    // one: '_' never stands in a slug, so only '.' can cut one short.
+    const cut = (c: VectorStem): boolean => {
+      const stem = stemOf(c.path);
+      const dot = stem.indexOf('.');
+      return dot !== -1 && isSlug(stem.slice(0, dot)) && c.reading !== 'slug';
+    };
+    expect(RECORD_VECTOR.stem.filter(cut).map((c) => c.path).sort()).toEqual(listed('spec-brief', 'file-name-id'));
+    expect(listed('spec-brief', 'file-name-id')).toEqual(['docs/records/use-postgres.draft.md']);
   });
 
   it('is not exported from the module, only copied with it', () => {

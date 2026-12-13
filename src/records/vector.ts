@@ -48,14 +48,24 @@ export type VectorBranch = { readonly branch: string; readonly candidates: reado
 
 /**
  * A case where one tool's reading may differ from this module's, and why,
- * keyed so that a suite finds it by lookup: `table` names the list and `key`
- * the row, its `path`, `text` or `branch`. A class of input no row can hold,
- * such as prose, is `table: 'class'` with a name for the class as its key.
+ * keyed so that a suite finds it by lookup: `table` names the list, `key`
+ * the row, its `path`, `text` or `branch`, and `aspect` which of the
+ * tool's comparisons on that row may differ. A suite excuses a disagreement
+ * only where all four match, so a row listed for one comparison excuses no
+ * other on it.
+ *
+ * - `slug-glob`: spec-guard's answer for the file under a `{slug}` glob.
+ * - `n-glob`: the digits spec-guard reads under the row's `numberedFiles`.
+ * - `title`: the number spec-graph reads from the row's `title`.
+ * - `file-name-id`: the id spec-brief reads from the file name.
+ * - `prose`: a class of input no row can hold, `table: 'class'` with a name
+ *   for the class as its key. It never excuses a disagreement on a row.
  */
 export type VectorException = {
   readonly tool: 'spec-brief' | 'spec-graph' | 'spec-guard' | 'spec-harness';
   readonly table: 'stem' | 'heading' | 'comment' | 'branch' | 'class';
   readonly key: string;
+  readonly aspect: 'slug-glob' | 'n-glob' | 'title' | 'file-name-id' | 'prose';
   readonly reason: string;
 };
 
@@ -163,30 +173,30 @@ export const RECORD_VECTOR: RecordVector = Object.freeze({
     Object.freeze({ branch: 'main', candidates: Object.freeze([]) }),
   ]),
   exception: Object.freeze([
-    Object.freeze({ tool: 'spec-graph', table: 'stem', key: 'docs/adr/use-postgres.md', reason: 'graph keeps the number the title gives an undated slug stem with no escape, ADR-0007 here, as it read before names, and warns when the number is foreign to the directory; a {slug} family names the same document use-postgres' }),
-    Object.freeze({ tool: 'spec-graph', table: 'class', key: 'prose-slug-read-as-number', reason: 'BARE_REF reads a slug in prose whose leading token is numbered, while that family exists, as that number; graph lists it in its positions property, and it fails closed only under --strict' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/adr-0001-use-postgres.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/adr-0007.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/adr-0007.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/oauth2-login.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/node-22-floor.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/sha256-pins.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/wasmtime-50.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/rfc-2119-notes.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/rfcs/rfc-2119-notes.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/http2-push.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record; guard reads the escape from front matter only, so this directive-declared id is refused too, which fails closed' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmno-1-x.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmnop-1.md', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/20200925-use-markdown.md', reason: 'a {n} family reads seven digits or more, where core reads no number' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/sprints/sprint-12.md', reason: 'a {n} family reads the digits after any literal prefix, where core reads a word that numbers a part, so a slug' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/phases/phase-1.md', reason: 'a {n} family reads the digits after any literal prefix, where core reads a word that numbers a part, so a slug' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/weeks/week-3.md', reason: 'a {n} family reads the digits after any literal prefix, where core reads a word that numbers a part, so a slug' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/releases/v2.md', reason: 'a {n} family reads the digits after any literal prefix, where core reads v as a word that numbers a part, and v2 as no name' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/decision-record-7.md', reason: 'a {n} family reads the digits after a prefix of two words, where core reads a slug' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmnop-1-x.md', reason: 'a {n} family reads a prefix of any length, where core reads no number after a prefix of more than 15 letters when more text follows the number' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmnopq-1.md', reason: 'a {n} family reads a prefix of any length, where core reads no number after a prefix of more than 16 characters when the number ends the stem' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/1234567-x.md', reason: 'a {n} family reads seven digits or more, where core reads no number' }),
-    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/0001x.md', reason: 'a {n} family reads digits a letter follows, where core reads no number' }),
-    Object.freeze({ tool: 'spec-brief', table: 'class', key: 'brief-id-from-name', reason: 'brief cuts a file name at its separator to find the id, so it reads a prefix of what core reads as one slug' }),
+    Object.freeze({ tool: 'spec-graph', table: 'stem', key: 'docs/adr/use-postgres.md', aspect: 'title', reason: 'graph keeps the number the title gives an undated slug stem with no escape, ADR-0007 here, as it read before names, and warns when the number is foreign to the directory; a {slug} family names the same document use-postgres' }),
+    Object.freeze({ tool: 'spec-graph', table: 'class', key: 'prose-slug-read-as-number', aspect: 'prose', reason: 'BARE_REF reads a slug in prose whose leading token is numbered, while that family exists, as that number; graph lists it in its positions property, and it fails closed only under --strict' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/adr-0001-use-postgres.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/adr-0007.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/adr-0007.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/oauth2-login.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/node-22-floor.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/sha256-pins.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/wasmtime-50.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/rfc-2119-notes.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/rfcs/rfc-2119-notes.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/http2-push.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record; guard reads the escape from front matter only, so this directive-declared id is refused too, which fails closed' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmno-1-x.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmnop-1.md', aspect: 'slug-glob', reason: 'under a {slug} glob guard refuses a stem that reads as numbered and that no front matter id names, where core reads its number and names no record' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/20200925-use-markdown.md', aspect: 'n-glob', reason: 'a {n} family reads seven digits or more, where core reads no number' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/sprints/sprint-12.md', aspect: 'n-glob', reason: 'a {n} family reads the digits after any literal prefix, where core reads a word that numbers a part, so a slug' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/phases/phase-1.md', aspect: 'n-glob', reason: 'a {n} family reads the digits after any literal prefix, where core reads a word that numbers a part, so a slug' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/weeks/week-3.md', aspect: 'n-glob', reason: 'a {n} family reads the digits after any literal prefix, where core reads a word that numbers a part, so a slug' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/releases/v2.md', aspect: 'n-glob', reason: 'a {n} family reads the digits after any literal prefix, where core reads v as a word that numbers a part, and v2 as no name' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/records/decision-record-7.md', aspect: 'n-glob', reason: 'a {n} family reads the digits after a prefix of two words, where core reads a slug' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmnop-1-x.md', aspect: 'n-glob', reason: 'a {n} family reads a prefix of any length, where core reads no number after a prefix of more than 15 letters when more text follows the number' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/notes/abcdefghijklmnopq-1.md', aspect: 'n-glob', reason: 'a {n} family reads a prefix of any length, where core reads no number after a prefix of more than 16 characters when the number ends the stem' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/1234567-x.md', aspect: 'n-glob', reason: 'a {n} family reads seven digits or more, where core reads no number' }),
+    Object.freeze({ tool: 'spec-guard', table: 'stem', key: 'docs/adr/0001x.md', aspect: 'n-glob', reason: 'a {n} family reads digits a letter follows, where core reads no number' }),
+    Object.freeze({ tool: 'spec-brief', table: 'stem', key: 'docs/records/use-postgres.draft.md', aspect: 'file-name-id', reason: 'under id.separator "." brief reads the id from the file name up to its first separator, use-postgres here, where core reads the stem use-postgres.draft as no name; under the default _ it reads the whole stem, and agrees' }),
   ]),
 });

@@ -77,4 +77,7 @@ holds:
 
 ## Rules changed
 
-None.
+None: spec-core keeps no `docs/rules/`. The decisions it amends are
+[ADR-0005](../adr/0005-the-family-contract.md) and
+[ADR-0009](../adr/0009-versions-before-1-0.md), each with an amendment dated
+2026-12-13 that links here.
