@@ -5,6 +5,31 @@ copies a module names the spec-core commit in its own changelog.
 
 ## Unreleased
 
+### Changed
+
+- **`records`: an `id` that repeats a file's name changes nothing unless
+  the name took a foreign number**
+  ([the record](docs/records/2026-12-13-one-grammar-for-record-names.md),
+  changed 2026-12-13). A number is foreign only when its prefix names no
+  family the family directories name (ADR, RFC, KEP, PROPOSAL, DESIGN, PRD,
+  SPEC), in any directory, so Docusaurus's
+  `docs/architecture/adr-0001-use-postgres.md` with
+  `id: adr-0001-use-postgres` stays a numbered ADR, where 0.2.0 named it.
+  `slugReadAsNumber(path, title, declaredId)` is the one answer for the
+  escape and for spec-graph's `slug-read-as-number`: the foreign number a
+  whole-slug stem takes from itself, or else from its title, and whether
+  its stem declared as its `id` takes it back. `numberOfTitle` is spec-graph
+  0.29.0's reading of an H1's number, moved here, with a whole-slug title
+  read as no number. `recordNameOfFile` takes its escape from
+  `slugReadAsNumber`. The vector gains a `slugNumber` column, ten rows from
+  the review of spec-graph#206, and spec-graph's `declared-id` aspect. A
+  spec-guard `{slug}` family that copies this refuses
+  `docs/records/adr-0007.md` with `id: adr-0007`, which 0.2.0 named, so it
+  can turn a run red: version 0.3.0 (ADR-0009, amended 2026-12-13).
+  Upgrading: re-vendor `records`; call `isForeignNumber(prefix)`, which takes
+  no path now, and read the escape and the rule from `slugReadAsNumber`,
+  with the H1 the tool reads a number from.
+
 ### Added
 
 - **`records`: one grammar for record names, one reading of a stem, and a
@@ -17,7 +42,7 @@ copies a module names the spec-core commit in its own changelog.
   `readStem` reads a stem with a date's shape as a date, never a number,
   and otherwise as spec-graph 0.29.0 read it; `recordNameOfFile` answers
   whether a file is a named record, with the `id` escape for a whole slug
-  whose number is foreign to its directory; `scanNameCitations` finds
+  read as a foreign number; `scanNameCitations` finds
   `[[name]]` under a template `makeNameTemplate` accepted, and reports an
   attempted name that is none with its reason. The family directories move
   here from spec-graph. `src/records/vector.ts` is the conformance vector

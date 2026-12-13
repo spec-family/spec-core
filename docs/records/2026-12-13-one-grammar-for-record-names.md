@@ -46,13 +46,23 @@ holds:
 - **One reading of a stem**, in this order: a date's shape, which is never a
   number; spec-graph 0.29.0's numbered reading, moved here unchanged with
   its words that number a part; a slug; anything else.
-- **Whether a file is a named record**, `recordNameOfFile`. A stem that read
-  as a number before stays numbered. A whole slug whose number is foreign to
-  its directory, `oauth2-login` in `docs/records/`, names itself when the
-  file declares that stem as its `id`. The escape applies only where the
-  number is foreign, so an `id:` that repeats a numbered file's name, as
-  Docusaurus writes one, changes nothing. The family directories move here
-  from spec-graph.
+- **Whether a file is a named record**, `recordNameOfFile`, and **the
+  foreign number a whole-slug name takes**, `slugReadAsNumber` (as changed
+  later that day, below). A stem that read as a number before stays
+  numbered. A number is foreign when its prefix names no family the family
+  directories name: not ADR, RFC, KEP, PROPOSAL, DESIGN, PRD or SPEC, in any
+  directory. A whole-slug stem takes a foreign number from itself where it
+  reads as one, `oauth2-login`, and otherwise from its title,
+  `auth-sessions.md` under `# OAuth2 sessions`. spec-graph reports that
+  number as `slug-read-as-number`, and an `id` that is the stem takes it
+  back and names the file by it: the escape. One function answers both.
+  Anywhere else an `id:` that repeats the file's name changes nothing: as
+  Docusaurus writes it, `adr-0001-use-postgres.md` stays ADR-0001 in
+  `docs/architecture/` as in `docs/adr/`, and `sprint-12.md`, whose name
+  took no number, reads as it did. The family directories move here from
+  spec-graph, and so does its reading of the number a title opens with,
+  `numberOfTitle`, under which a title whose whole text is a slug is no
+  number.
 - **A branded template and a scanner.** `makeNameTemplate` refuses a
   template whose delimiters could run into a name. `scanNameCitations` gives
   each text between them a citation, a malformed attempt with its reason, or
@@ -64,9 +74,9 @@ holds:
 
 ## Consequences
 
-- spec-core is 0.2.0 (ADR-0009, amended 2026-12-13). spec-guard,
-  spec-graph, spec-harness and spec-brief each copy `records` and must carry
-  the same hash of it when they release.
+- spec-core is 0.2.0 (ADR-0009, amended 2026-12-13), and 0.3.0 with the
+  change below. spec-guard, spec-graph, spec-harness and spec-brief each
+  copy `records` and must carry the same hash of it when they release.
 - A tool's own expression for a record name is a defect: it reads through
   this module or names the exception in the vector.
 - A stem that opens with a date's shape is no number in any tool, which can
@@ -74,6 +84,60 @@ holds:
   tool's release notes say so.
 - A change to the grammar is a change here and a re-vendor in four tools
   before any of them releases.
+
+## Changed 2026-12-13: foreign numbers, and the escape only where it is needed
+
+**Decided:** 2026-12-13 by Norman Hsu, on the review of spec-graph#206, by
+one principle: an `id:` that equals the file's name changes nothing unless
+it is needed.
+
+The first reading had a number foreign when its prefix was not the family of
+its file's directory, and spec-graph took the escape for any `id` equal to a
+name `recordNameOfFile` read. The review found two classes:
+
+- **Outside a family directory every prefixed number was foreign.**
+  Docusaurus's `docs/architecture/adr-0001-use-postgres.md` with
+  `id: adr-0001-use-postgres` became a slug, and its citations broken
+  references, errors by default. `docs/architecture/use-postgres.md` under
+  `# ADR-0007: Use Postgres` with `id: use-postgres` lost its number too. A
+  numbered repository with no `id` at all, `adr-0003-root.md` or
+  `docs/adr-001-use-x.md`, warned `slug-read-as-number`.
+- **The escape was wider than the rule.** `docs/sprints/sprint-12.md` with
+  `id: sprint-12` lost the number spec-graph 0.29.0 read from its
+  declaration, though its name took none and the rule could never fire
+  there, and a citation of SPRINT-012 broke. The rule and the escape were two
+  predicates that a comment said agreed.
+
+So:
+
+- **A known family's number is never foreign**, in any directory: ADR, RFC,
+  KEP, PROPOSAL, DESIGN, PRD and SPEC, the families the directories name.
+  `isForeignNumber` takes the prefix alone.
+  - The residue: a slug that opens with `adr-N` or `rfc-N` cannot take the
+    escape, and is that family's number.
+  - A prefix no known family owns is still foreign wherever it stands:
+    `dec-0002-y.md`, `prop-0001-x.md` and `pep-0008.md` warn in spec-graph,
+    and `id: <NUMBER>` keeps such a number where it is meant.
+- **The escape applies only where the stem or the title, read without the
+  declaration, takes a foreign number**, which is where
+  `slug-read-as-number` fires. `slugReadAsNumber(path, title, declaredId)`
+  answers both, and `recordNameOfFile` takes its escape from it. A stem that
+  reads as a number has no title read, so `recordNameOfFile` needs none: a
+  slug stem names itself whatever its title. A tool that numbers a file,
+  spec-graph's identity and spec-guard's `{n}` family, asks
+  `slugReadAsNumber`; one that asks whether a file is a named record, a
+  `{slug}` family, asks `recordNameOfFile`.
+- **The vector** carries the number as a column, `slugNumber`, read with the
+  row's title, and the review's reproductions as rows. spec-graph's
+  exceptions name the two titles of a known family and the one of a foreign
+  number it keeps with no `id`, and, under a new aspect, `declared-id`, the
+  five names whose declaration spells a number spec-graph reads as 0.29.0
+  did. T3's class names the escaped name prose reaches too.
+
+spec-core is 0.3.0: a copy of it refuses, under a spec-guard `{slug}`
+family, `docs/records/adr-0007.md` with `id: adr-0007`, which the copy at
+0.2.0 named, so it can turn a run red (ADR-0009, amended 2026-12-13). No
+tool has released a copy of 0.2.0.
 
 ## Rules changed
 
