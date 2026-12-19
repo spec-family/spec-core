@@ -164,7 +164,7 @@ next, and no comment can say which.
     and `SIGKILL`. The child's output after it is free text. Every crash the family's runs have
     met is this one: Stryker's child dies on vitest's unhandled `error` event of a worker that
     exited, with exit code 1, and vitest's own words are in that output.
-  - `vitest worker`: `Error: Error: ` and vitest 5.1.0's message for a worker that exited under
+  - `vitest worker`: `Error: Error: ` and vitest 5.1.2's message for a worker that exited under
     it (`Worker exited unexpectedly with exit code C during S state`, C over 0, or `with signal
     X`; then the test files it was running, if any), as Stryker writes a run that rejected with
     it: the child sends the error's text, and the parent raises it inside a StrykerError.
@@ -176,9 +176,10 @@ next, and no comment can say which.
   patterns, written there because the report job installs no package; `workerCrash` names the one
   that holds a reason. The test makes each message as the installed Stryker and vitest make it,
   from their templates read out of their dist files, holds every pattern to them and to no other
-  entry's, holds Stryker's version at 10.1.1 and vitest's at 5.1.0, and fails where a template is
-  not where it reads it. Every other RuntimeError, "Test runner crashed" over any other error
-  included, every CompileError and every mutant left Pending stay errors with no verdict.
+  entry's, holds Stryker's version at 10.1.1 and vitest's at 5.1.2, and fails where a template is
+  not where it reads it. (vitest was 5.1.0 when this was written; its templates were read again
+  under 5.1.2 on 2026-12-19, with the pin, in spec-core#95.) Every other RuntimeError, "Test
+  runner crashed" over any other error included, every CompileError and every mutant left Pending stay errors with no verdict.
 - **The pull request's gate is unchanged**: every error fails it, a worker's crash included.
 - **A full run's baseline may hold one.** With `gate-baseline`, an allowlisted crash passes only
   where an entry of its key that is a `crash` or a `clock` holds it; one that no entry holds is
@@ -376,7 +377,7 @@ but could never make none.
 
 - **What is rerun.** After a shard's first pass, `confirm.mjs pick` takes from its report every
   Timeout of the clock, and every kill on a test's or a hook's own limit (vitest's message, which
-  the test holds to vitest 5.1.0's template) of a mutant a precise comment names. Other kills on a
+  the test holds to vitest 5.1.2's template) of a mutant a precise comment names. Other kills on a
   limit change no verdict and stay kills, counted apart and listed one by one; rerunning each at
   four times its bound would cost about an hour of a harness run.
 - **How.** A second Stryker run in the same job, with the same share and ranges, so the same

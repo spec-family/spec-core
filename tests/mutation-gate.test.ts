@@ -391,13 +391,13 @@ describe('a worker that crashed', () => {
     for (const [name, pattern] of Object.entries(WORKER_CRASH_REASONS)) expect(pattern.test(reason), `${name}: ${reason}`).toBe(name === entry);
   };
 
-  it('is read from Stryker 10.1.1 and vitest 5.1.0, whose templates and whose errorToString make the reasons the patterns hold', () => {
+  it('is read from Stryker 10.1.1 and vitest 5.1.2, whose templates and whose errorToString make the reasons the patterns hold', () => {
     // The templates are core's and vitest's, and errorToString util's, as core resolves it; the
     // vitest runner is the one whose worker crashes. Stryker publishes every package at one version.
     const from = createRequire(join(STRYKER, 'package.json'));
     const at = [join(STRYKER, 'package.json'), from.resolve('@stryker-mutator/util/package.json'), createRequire(import.meta.url).resolve('@stryker-mutator/vitest-runner/package.json')];
     expect(at.map(versionAt)).toEqual(['10.1.1', '10.1.1', '10.1.1']);
-    expect(versionAt(join(VITEST, 'package.json'))).toBe('5.1.0');
+    expect(versionAt(join(VITEST, 'package.json'))).toBe('5.1.2');
     expect([...vitestExit.states].sort()).toEqual(['idle', 'start_failure', 'started', 'starting', 'stopped', 'stopping']);
     expect(Object.keys(WORKER_CRASH_REASONS)).toEqual(['child process', 'vitest worker', 'out of memory']);
   });
@@ -1149,7 +1149,7 @@ describe('a stop on time alone', () => {
   });
   const statuses = (r: StrykerReport): Array<[string, unknown, unknown]> => r.files['src/a.ts']!.mutants.map((raw) => [String(raw['id']), raw['status'], (raw['confirm'] as Confirm | undefined)?.outcome]);
 
-  it("is read from vitest 5.1.0's own message for a test or a hook past its limit, which Stryker's vitest runner reports as Killed", () => {
+  it("is read from vitest 5.1.2's own message for a test or a hook past its limit, which Stryker's vitest runner reports as Killed", () => {
     // The template, as the installed vitest holds it; Stryker 10.1.1's runner keeps a failed test's
     // first error as the reason, whatever failed it.
     const chunks = join(VITEST, 'dist', 'chunks');
