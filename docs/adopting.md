@@ -224,9 +224,33 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for spec-brief 0.17.0, spec-graph 0.30.0,
-spec-guard 0.37.0 and spec-harness 0.28.0 of 2026-12-13 - and later ones;
-each tool's CHANGELOG says what an older release does otherwise.
+The jobs below are written for spec-brief 0.17.0 and spec-guard 0.37.0 of
+2026-12-13 and spec-graph 0.31.0 and spec-harness 0.29.0 of 2026-12-19 -
+and later ones; each tool's CHANGELOG says what an older release does
+otherwise.
+
+Upgrading to those two can fail a run that passed:
+
+- spec-harness 0.29.0 reads a run of spec-guard 0.36.0 or later as it is
+  written, `schemaVersion` 2. An earlier spec-harness read only the run's
+  `errors`, which spec-guard 0.36.0 moved to its `findings`, so `audit` and
+  `premises` reported no assertion spec-guard could not read, and `--strict`
+  passed a brief whose assertions spec-guard could not read. Now they report
+  each one, and it fails `--strict`: fix each directive as the audit's hint
+  says. A run document of a version or a shape spec-harness does not read
+  stops the command with exit `2`, which names the version and says to
+  upgrade spec-harness or pin spec-guard.
+- Under spec-graph 0.31.0, the configuration no longer decides what
+  `check --release` answers: `unmet-release-target`,
+  `malformed-release-target` and `duplicate-key` are errors there whatever
+  `severities`, `strict`, a baseline or `historyPatterns` say. A release step
+  that passed because `.spec-graph.json` lowered one now fails: close or
+  retarget the rows the release waits on and give each row a key of its own,
+  or, to keep a rule lowered on purpose, pass `--rule <rule>=warn` in the
+  release step itself. An ordinary `check`, as in the jobs below, is
+  unchanged. Separately, a `slug:` that only repeats the file's name no
+  longer silences `slug-read-as-number`, which warns and so fails a
+  `--strict` run.
 
 Every tool exits `0` when clean, `1` when it found something, and `2` when
 its answer cannot be trusted - a configuration that did not load, an unknown
