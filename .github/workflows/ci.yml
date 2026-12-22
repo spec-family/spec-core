@@ -76,6 +76,8 @@ jobs:
       #   sample of Markdown.
       # - .spec-guard.json, `src/records/scan.ts`: the citation scanner,
       #   whose own comments show a cited name as a sample.
+      # - .spec-guard.json, `dist`: what the step above builds from `src/`,
+      #   so the same comments again, that sample with them.
       - name: Links and cited names
         shell: bash
         run: |
