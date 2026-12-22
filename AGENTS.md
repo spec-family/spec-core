@@ -33,6 +33,8 @@ All of these pass before anything is called done.
 npm run lint            # tsc --noEmit
 npm test                # vitest: unit, oracle, enumeration, differential
 npm run build
+npx --no-install @spec-family/spec-graph check   # every link and anchor resolves
+npx --no-install @spec-family/spec-guard cites   # every name a comment cites is there
 ```
 
 The coverage floors sit below the last measurement and move up with it,
