@@ -1,0 +1,4 @@
+{
+  "patterns": ["*.md", "docs/**/*.md"],
+  "ignore": ["docs/adr/**"]
+}

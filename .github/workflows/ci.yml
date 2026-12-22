@@ -62,6 +62,27 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
+      # The documents hold together: every link and anchor between them
+      # resolves (spec-graph), and every record, rule or todo a code comment
+      # cites as `[[name]]` is there, once (spec-guard). bash on every image:
+      # in PowerShell a first command that fails does not end the step.
+      # The two configuration files take no comment, so what they leave out,
+      # and why, is here:
+      # - .spec-graph.json, `docs/adr/**`: the ten numbered ADRs cite the
+      #   tools' own ADRs by number, which no document here has. A link into
+      #   the folder is a warning, and its anchor is not checked.
+      # - .spec-guard.json, `tests/markdown/reference`: frozen copies of the
+      #   tools' scanners, never edited, whose comments write `[[...]]` as a
+      #   sample of Markdown.
+      # - .spec-guard.json, `src/records/scan.ts`: the citation scanner,
+      #   whose own comments show a cited name as a sample.
+      # - .spec-guard.json, `dist`: what the step above builds from `src/`,
+      #   so the same comments again, that sample with them.
+      - name: Links and cited names
+        shell: bash
+        run: |
+          npx --no-install @spec-family/spec-graph check
+          npx --no-install @spec-family/spec-guard cites
 
   # Coverage and the mutation runs stay on the image their floors and timings
   # were measured on; ADR-0008 says what moving them takes.
