@@ -224,33 +224,73 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for spec-brief 0.17.0 and spec-guard 0.37.0 of
-2026-12-13 and spec-graph 0.31.0 and spec-harness 0.29.0 of 2026-12-19 -
+The jobs below are written for spec-guard 0.37.0 of 2026-12-13 and
+spec-brief 0.18.0, spec-graph 0.32.0 and spec-harness 0.30.0 of 2026-12-22 -
 and later ones; each tool's CHANGELOG says what an older release does
 otherwise.
 
-Upgrading to those two can fail a run that passed:
+Each of the releases below can fail a run that passed under the one before
+it. Read those newer than the release you upgrade from:
 
-- spec-harness 0.29.0 reads a run of spec-guard 0.36.0 or later as it is
-  written, `schemaVersion` 2. An earlier spec-harness read only the run's
-  `errors`, which spec-guard 0.36.0 moved to its `findings`, so `audit` and
-  `premises` reported no assertion spec-guard could not read, and `--strict`
-  passed a brief whose assertions spec-guard could not read. Now they report
-  each one, and it fails `--strict`: fix each directive as the audit's hint
-  says. A run document of a version or a shape spec-harness does not read
-  stops the command with exit `2`, which names the version and says to
-  upgrade spec-harness or pin spec-guard.
-- Under spec-graph 0.31.0, the configuration no longer decides what
-  `check --release` answers: `unmet-release-target`,
-  `malformed-release-target` and `duplicate-key` are errors there whatever
-  `severities`, `strict`, a baseline or `historyPatterns` say. A release step
-  that passed because `.spec-graph.json` lowered one now fails: close or
-  retarget the rows the release waits on and give each row a key of its own,
-  or, to keep a rule lowered on purpose, pass `--rule <rule>=warn` in the
-  release step itself. An ordinary `check`, as in the jobs below, is
-  unchanged. Separately, a `slug:` that only repeats the file's name no
+- **spec-brief 0.18.0.** `lint` fails on two ids where a branch named for one
+  gives spec-harness the other: `rotate` beside `rotate.v2` or `rotate_v2`
+  is now `id-prefix`, as `rotate` beside `rotate-x` was, and `archive`
+  refuses either brief. Give one of the two another id, or set
+  `"rules": { "id-prefix": "off" }` in `.spec-brief.json`. Numeric ids of 16
+  digits or more are compared by every digit, so a dependency that named one
+  by a near number finds none: write the id's own digits.
+- **spec-graph 0.32.0**, where `.spec-graph.json` configures `registers`.
+  `check --release` fails on each register it did not read,
+  `unread-register`, and on each table line in a register that it counted no
+  row on, `uncounted-register-row`. An ordinary `check`, as in the jobs
+  below, warns of both, which fails a `--strict` run and counts toward
+  `--max-warnings`.
+  - Give a register back to the run: a pattern that reaches it, no `ignore`
+    over it and no `@spec-ignore` on it. Correct a pattern in
+    `registers.files` that matches no register.
+  - Give each row a key of its own that is no placeholder such as `TBD`,
+    leave an empty line under each table, and move a table that is no
+    register's out of the register file.
+  - A pattern led by `**`, such as `**/review.md`, now matches under
+    `node_modules/`, `vendor/`, `build/`, `dist/` and the other directories
+    the walk skips by default: keep a copy there out with
+    `!**/<directory>/**` in `registers.files`, such as
+    `!**/node_modules/**`. Under `--release`, a `registers.files` of
+    negations alone is refused, exit `2`.
+  - In a release run these two rules, `malformed-release-target` and
+    `unmet-release-target` are errors whatever `strict`, `severities` or a
+    baseline says. A release step that must pass over one says so itself,
+    with `--rule <rule>=off`. `duplicate-key` keeps its configured severity
+    there, and a row left out for its key fails the run as
+    `uncounted-register-row`.
+  - Pin a release workflow to 0.32.0 or later: an older release runs the
+    older gate over the same command and says nothing of what it did not
+    read.
+- **spec-graph 0.31.0.** A `slug:` that only repeats the file's name no
   longer silences `slug-read-as-number`, which warns and so fails a
   `--strict` run.
+- **spec-harness 0.30.0.**
+  - A branch that two templates read as two listed briefs names neither, as
+    `brief-1_y/brief-5` does with briefs 1 and 5 listed: `audit` exits `2`,
+    with `--if-round` too, and `doctor` exits `1`. Rename the branch, name
+    its brief with `--brief` or `SPEC_BRIEF`, or narrow the later template in
+    `branches`.
+  - Two listed briefs of one number, `012` and `12`, are refused whatever
+    names them: renumber one.
+  - `audit` and `premises` warn of an assertion spec-guard did not run,
+    `assertion-not-run`, and of an `@assert` comment it recorded nothing for,
+    `assertion-unrecorded`, and either fails `--strict`. Close the comment,
+    or the one before it, with `-->`, or move it out of the code block; write
+    an example without the `<!--`.
+- **spec-harness 0.29.0.** It reads a run of spec-guard 0.36.0 or later as it
+  is written, `schemaVersion` 2. An earlier spec-harness read only the run's
+  `errors`, which spec-guard 0.36.0 moved to its `findings`, so `audit` and
+  `premises` reported no assertion spec-guard could not read, and `--strict`
+  passed a brief that held one. Now they report each one, and it fails
+  `--strict`: fix each directive as the audit's hint says. A run document of
+  a version or a shape spec-harness does not read stops the command with
+  exit `2`, which names the version and says to upgrade spec-harness or pin
+  spec-guard.
 
 Every tool exits `0` when clean, `1` when it found something, and `2` when
 its answer cannot be trusted - a configuration that did not load, an unknown
