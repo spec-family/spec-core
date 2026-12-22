@@ -426,6 +426,12 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Documentation
 
+- The working agreements move from `CLAUDE.md` to `AGENTS.md`, as the four
+  tools moved theirs: `CLAUDE.md` is the single line `@AGENTS.md`.
+- `records`: the vector's `file-name-id` aspect says what spec-brief's id
+  is compared with: this module's grammar (`isSlug` of the id against
+  `isSlug` of the stem, and the two where both are slugs), not `readStem`
+  or `recordNameOfFile`. A comment only; nothing reads differently.
 - ADR-0005 writes the family's JSON envelope: `tool`, `toolVersion`,
   `schemaVersion`, `command`, `ok`, `summary` with `errors`, `warnings` and
   `notes`, and `findings`, each with `rule`, `severity`, `message`, `hint`
