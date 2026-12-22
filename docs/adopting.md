@@ -254,8 +254,9 @@ it. Read those newer than the release you upgrade from:
   - A pattern led by `**`, such as `**/review.md`, now matches under
     `node_modules/`, `vendor/`, `build/`, `dist/` and the other directories
     the walk skips by default: keep a copy there out with
-    `!**/node_modules/**` in `registers.files`. Under `--release`, a
-    `registers.files` of negations alone is refused, exit `2`.
+    `!**/<directory>/**` in `registers.files`, such as
+    `!**/node_modules/**`. Under `--release`, a `registers.files` of
+    negations alone is refused, exit `2`.
   - In a release run these two rules, `malformed-release-target` and
     `unmet-release-target` are errors whatever `strict`, `severities` or a
     baseline says. A release step that must pass over one says so itself,
