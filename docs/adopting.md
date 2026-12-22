@@ -224,14 +224,32 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for spec-guard 0.37.0 of 2026-12-13 and
-spec-brief 0.18.0, spec-graph 0.32.0 and spec-harness 0.30.0 of 2026-12-22 -
-and later ones; each tool's CHANGELOG says what an older release does
-otherwise.
+The jobs below are written for spec-guard 0.38.0, spec-brief 0.18.0,
+spec-graph 0.32.0 and spec-harness 0.30.0, all of 2026-12-22, and later
+ones; each tool's CHANGELOG says what an older release does otherwise.
 
 Each of the releases below can fail a run that passed under the one before
 it. Read those newer than the release you upgrade from:
 
+- **spec-guard 0.38.0**, under either grammar.
+  - A `<!-- @...` comment left open over a rule fails the run,
+    `invalid-directive`, whatever its kind: an `@assert` rule,
+    `<!-- @todo` or `<!-- @spec-item`. So does a rule with no `-->` after
+    it. The rules it took in were not read, often in a run that passed.
+    Close the comment with `-->`, and a quote left open in it, before the
+    line or the column the finding names, or at its end where it names none.
+  - A comment that cannot be told from one that lost a rule fails with them.
+    Take the empty `<!-- -->` out of a rule, and the stray character out of
+    a rule whose value quotes an opening; in a `<!-- @todo`, name `@assert`
+    without its `<!--`. Put a comment that shows the syntax in backticks or
+    a code fence.
+  - A rule after an escaped example with no `-->` of its own, such as
+    `\<!-- @todo` in prose, or after `<!-- @todo-->`, is read again, and may
+    fail. Fix the code, or the rule if its decision has changed.
+  - A rule with a code span between its escaped `<!--` and its `@`, as
+    `` \<!-- `x` @assert-absence ... --> ``, no longer runs, and no finding
+    says so. Search your specs for one; if the rule is meant, write it
+    without the backslash and the code span.
 - **spec-brief 0.18.0.** `lint` fails on two ids where a branch named for one
   gives spec-harness the other: `rotate` beside `rotate.v2` or `rotate_v2`
   is now `id-prefix`, as `rotate` beside `rotate-x` was, and `archive`
