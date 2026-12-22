@@ -1,0 +1,8 @@
+{
+  "exclude": ["src/records/scan.ts", "tests/markdown/reference"],
+  "cites": [
+    { "id": "[[{slug}]]", "files": "docs/records/{slug}.md" },
+    { "id": "[[{slug}]]", "headings": "docs/rules/*.md", "level": 2 },
+    { "id": "[[{slug}]]", "headings": "docs/todo.md", "level": 2 }
+  ]
+}
