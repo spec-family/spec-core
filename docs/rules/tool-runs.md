@@ -107,8 +107,9 @@ in harness; a number out of range, in graph: `cli-options.test.ts`; a
 configuration that is a directory: `config.test.ts` in guard,
 `integration/cli.test.ts` in harness; an argument the server does not take:
 `query.test.ts` in guard; a variable that is off for `0`, `false` and empty:
-`report.test.ts` in graph; not so in spec-graph, where some refusals take two
-or three lines
+`report.test.ts` in graph; not so in spec-guard under `--engine auto`, which
+says nothing of a `SPEC_GUARD_RG` that does not run, nor in spec-graph, where
+some refusals take two or three lines
 
 **An input that is set and names nothing is refused.**
 
