@@ -763,8 +763,10 @@ No document in the family's repositories had such a heading on 2026-12-24.
 
 It is done when the text of such a heading is all its lines, its `githubAnchor`
 is what GitHub's Markdown API gives, measured as for the others in
-`tests/markdown/github-anchors.ts`, and spec-graph has a minor release with it
-whose `Upgrading:` line says that the `slug`, the `anchor` and an item id made
-of them move. The check of
+`tests/markdown/github-anchors.ts`, and spec-graph and spec-brief each have a
+minor release with it. The `Upgrading:` line of spec-graph's says that the
+`slug`, the `anchor` and an item id made of them move. spec-brief finds a
+section by the text of its heading, so its line says that a section may be found
+that was not, and that one may no longer be found. The check of
 [anchors-as-rendered](rules/markdown-reading.md#anchors-as-rendered) then no
 longer says "not so in …", and this entry is deleted.

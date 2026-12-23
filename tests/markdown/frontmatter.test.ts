@@ -128,7 +128,27 @@ describe('the block', () => {
     const acute = String.fromCodePoint(0x301);
     // A digit or a mark first, a space, punctuation, a full-width colon, and
     // no space after the colon.
-    for (const line of ['2狀態: x', `${acute}a: x`, '狀 態: x', `狀${wide}態: x`, '狀態！: x', '狀態：已接受', '狀態： x', '狀態:已接受', '（狀態）: x', 'a!b: x', 'a,b: x', 'a?: x', 'a@b: x', 'a/b: x', 'a"b: x']) {
+    for (const line of ['2狀態: x', `${acute}a: x`, '狀 態: x', `狀${wide}態: x`, '狀態！: x', '狀態：已接受', '狀態： x', '狀態:已接受', '（狀態）: x']) {
+      expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
+    }
+  });
+
+  it('takes no punctuation into a key but `_`, `.` and `-`', () => {
+    const ascii = Array.from({ length: 0x7f - 0x21 }, (_, i) => String.fromCodePoint(0x21 + i)).filter((c) => !/[0-9A-Za-z]/.test(c));
+    expect(ascii).toHaveLength(32);
+    const marks = [...ascii.filter((c) => !'_.-'.includes(c)), '，', '、', '。', '：'];
+    // A colon ends a key only before a space or the end of the line, so `a:b: x`
+    // and `a:: x` have none. A quote or a `#` after a letter opens nothing.
+    for (const mark of marks) {
+      for (const line of [`a${mark}b: x`, `a${mark}: x`]) {
+        expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
+      }
+    }
+    // First on the line, `.` and `-` make no key either, nor does a quote. A `#`
+    // there opens a comment, which is no problem.
+    expect(read('---\n#a: x\n---')).toMatchObject({ entries: [], problems: [] });
+    for (const mark of ['.', '-', ...marks.filter((c) => c !== '#')]) {
+      const line = `${mark}a: x`;
       expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
     }
   });

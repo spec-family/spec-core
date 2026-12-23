@@ -301,9 +301,9 @@ document names, so which words name a commit is read here, once
   nothing but blank lines or other comments between. Indented under an item,
   it is about the innermost item it is indented under, unless the one directly
   below is nested in that one. Indented under none and above no item, it is
-  about the last item written above it, where a line of text in its place
-  would still be in that item, so never right after a blank line. Code and
-  raw-text HTML are no blank line. One pass, the open items on a stack.
+  about the item that a line of text in its place would go on with, if there
+  is one, so never right after a blank line. Code and raw-text HTML are no
+  blank line. One pass, the open items on a stack.
 
 - **`findItemIds`**: the name each item's `@spec-item` gives it - a closed
   comment that opens with the directive, attributes quoted with either mark or
