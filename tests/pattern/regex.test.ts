@@ -560,6 +560,14 @@ describe('agrees with RegExp', () => {
     return disagreements;
   };
 
+  it('on a character past U+FFFF, which is two units to both', () => {
+    for (const pattern of ['^.$', '^..$', '^[^a]$', '^[^a]{2}$', '^\u{1F600}$', '^[\u{1F600}]$']) {
+      expect(test(pattern, '\u{1F600}'), pattern).toBe(new RegExp(pattern).test('\u{1F600}'));
+    }
+    expect(test('^.$', '\u{1F600}')).toBe(false);
+    expect(test('^..$', '\u{1F600}')).toBe(true);
+  });
+
   it('on a corpus written to be awkward', () => {
     expect(compare(PATTERNS, SUBJECTS)).toEqual([]);
   });

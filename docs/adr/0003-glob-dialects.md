@@ -63,6 +63,12 @@ Shared by all three:
   after `*`, `?`, `+`, `@` or `!`, which is what one is written for; without
   a `|`, `C++(notes).md` and `*(2017).md` are names with parentheses in them,
   as ripgrep and `.gitignore` read them, and as the tools did before.
+
+  *Amended 2026-12-23*: **a range that runs backwards is malformed too, and so
+  is a `\` before a digit.** The text above leaves out a range such as `[b-a]`,
+  and says "before a letter". Outside a class, a `\` is refused before an
+  ASCII letter or digit, before a `/` and at the end of a pattern.
+
 - The empty pattern is an error: it names nothing, and a list holding one is
   more likely a mistake in a configuration file than a wish to match nothing.
 - A pattern too large to compile is refused as a malformed one is: braces
@@ -74,6 +80,11 @@ Shared by all three:
   still goes on up: it is the caller's failure, not the pattern's.
 - `!` is a list concern, not a pattern's: `parseGlobList` reads entries in
   order, last match wins, as `.gitignore` does.
+
+  *Amended 2026-12-23*: **in a list, a `!` entry takes out all that it
+  matches.** The text above says "as `.gitignore` does", and git does not. After
+  `build/`, `!build/x` takes `build/x` out of the list, and after `*.log`,
+  `!keep/` takes `keep/a.log` out; git leaves both ignored.
 
 **One engine**: a Thompson automaton over code points, simulated with a set of
 live states. Matching costs at most the automaton's size times the path's
@@ -162,6 +173,11 @@ Also shared, found when the three engines were run beside this one
   slashes and `./` is refused as `./` is,
   `the pattern names the root itself, not a path under it`, where `.//./`
   was refused as `/./` is, `the pattern names no path`.
+
+  *Amended 2026-12-23*: **some things are read before the braces.** The text
+  above says "before anything else". Blanks around the pattern, a `!` at its
+  start, an extended glob, and each class and `\` are read in the pattern as
+  typed, so `{!a,b}` is `!a` or `b`, where `!a` alone is refused.
 
 *Amended 2026-09-30*: **a pattern typed below the root is rebased onto it by
 `rebaseGlob`, braces first.** A tool run in a subdirectory that matches whole

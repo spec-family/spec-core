@@ -60,3 +60,19 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0006 | Consequences | [revisit-core-copying](todo.md#revisit-core-copying) | no | of 1 sentence: 1 reworded |
 | ADR-0008 | Decision | [mcp-revisions-served](rules/shared-core.md#mcp-revisions-served) | no | of 1 sentence: 1 reworded |
 | ADR-0009 | Decision | [core-stays-private](rules/shared-core.md#core-stays-private) | no | of 6 sentences: 5 reworded, 1 without the label of an amendment |
+| ADR-0003 | Context | [dialect-is-named](rules/glob-dialects.md#dialect-is-named) | no | of 4 sentences: 2 reworded |
+| ADR-0003 | Context | obsolete | no | how it was before the decision |
+| ADR-0003 | Decision | [dialect-is-named](rules/glob-dialects.md#dialect-is-named) | no | of 7 sentences: 2 reworded |
+| ADR-0003 | Decision | [globstar-is-a-segment](rules/glob-dialects.md#globstar-is-a-segment) | no | of 7 sentences: 4 reworded |
+| ADR-0003 | Decision | [characters-and-case](rules/glob-dialects.md#characters-and-case) | yes | |
+| ADR-0003 | Decision | [malformed-pattern-refused](rules/glob-dialects.md#malformed-pattern-refused) | no | of 7 sentences: 4 reworded |
+| ADR-0003 | Decision | [last-match-wins](rules/glob-dialects.md#last-match-wins) | no | of 1 sentence: 1 reworded |
+| ADR-0003 | Decision | [one-engine-exact-answers](rules/glob-dialects.md#one-engine-exact-answers) | no | of 8 sentences: 2 reworded |
+| ADR-0003 | Decision | [dot-segments-dropped](rules/glob-dialects.md#dot-segments-dropped) | no | of 2 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0003 | Decision | [contents-exclude-the-directory](rules/glob-dialects.md#contents-exclude-the-directory) | no | of 2 sentences: 2 reworded |
+| ADR-0003 | Decision | [braces-expand-first](rules/glob-dialects.md#braces-expand-first) | no | of 14 sentences: 8 reworded, 3 without the label of an amendment |
+| ADR-0003 | Decision | [rebase-by-alternative](rules/glob-dialects.md#rebase-by-alternative) | no | of 8 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0003 | Decision | [alternatives-as-read](rules/glob-dialects.md#alternatives-as-read) | no | of 5 sentences: 2 reworded, 1 without the label of an amendment |
+| ADR-0003 | Decision | [apart-before-any-search](rules/glob-dialects.md#apart-before-any-search) | no | of 16 sentences: 7 reworded, 1 without the label of an amendment |
+| ADR-0003 | Decision | obsolete | no | how a fault was found; a pointer to another passage; how it was before the decision; replaced by a later text; said by another text that stays |
+| ADR-0003 | Consequences for each tool | [regex-without-regexp](rules/glob-dialects.md#regex-without-regexp) | no | of 1 sentence: 1 reworded |

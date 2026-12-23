@@ -20,6 +20,7 @@ import { fastestRatioInTurn } from '../timing.js';
 const PATH: GlobOptions = { dialect: 'path', caseSensitive: true };
 const RIPGREP: GlobOptions = { dialect: 'ripgrep', caseSensitive: true };
 const GITIGNORE: GlobOptions = { dialect: 'gitignore', caseSensitive: true };
+const DIALECTS = [PATH, RIPGREP, GITIGNORE];
 
 function matches(pattern: string, path: string, options: GlobOptions = PATH): boolean {
   return compileGlob(pattern, options).match(path);
@@ -152,7 +153,11 @@ describe('the syntax every dialect shares', () => {
     ['a**b/c', '"**" means any number of directories only as a whole segment: write "a*/**/*b/c" for any depth, or "a*b/c" for one level'],
     ['src/***', '"**" means any number of directories only as a whole segment: write "src/**" for any depth, or "src/*" for one level'],
     ['../src', 'a pattern cannot climb out of its root with ".."'],
+    ['docs/..', 'a pattern cannot climb out of its root with ".."'],
+    ['{a,b/..}', 'a pattern cannot climb out of its root with ".."'],
     ['src\\app', '"\\" escapes glob syntax; separate directories with "/"'],
+    ['docs\\2024', '"\\" escapes glob syntax; separate directories with "/"'],
+    ['src\\/a', '"\\" escapes glob syntax; separate directories with "/"'],
     ['src\\', '"\\" escapes glob syntax; separate directories with "/"'],
     ['.', 'the pattern names no path'],
     ['/', 'the pattern names the root itself, not a path under it'],
@@ -162,7 +167,27 @@ describe('the syntax every dialect shares', () => {
     ['.//', 'the pattern names the root itself, not a path under it'],
     ['.//./', 'the pattern names the root itself, not a path under it'],
   ])('refuses %j: %s', (pattern, reason) => {
-    expect(error(pattern)).toBe(reason);
+    for (const options of DIALECTS) expect(error(pattern, options), options.dialect).toBe(reason);
+  });
+
+  it('reads blanks, a `!` and an extended glob in the pattern as typed, not in what its braces give', () => {
+    for (const options of DIALECTS) {
+      expect(matches('{a, b}', ' b', options), options.dialect).toBe(true);
+      expect(matches('{a, b}', 'b', options), options.dialect).toBe(false);
+      expect(matches('{!a,b}', '!a', options), options.dialect).toBe(true);
+      expect(matches('{+,x}(a|b)', '+(a|b)', options), options.dialect).toBe(true);
+    }
+  });
+
+  it('reads `docs/.` as `docs`, and not as its contents alone', () => {
+    for (const options of DIALECTS) expect(matches('docs/.', 'docs', options), options.dialect).toBe(true);
+  });
+
+  it('leaves the directory out of its contents where the pattern is rooted too', () => {
+    for (const options of [PATH, RIPGREP]) {
+      expect(matches('/docs/**', '/docs/a', options), options.dialect).toBe(true);
+      expect(matches('/docs/**', '/docs', options), options.dialect).toBe(false);
+    }
   });
 
   it('refuses a brace alternative that names no path, as that text alone is, and names it', () => {
@@ -427,7 +452,7 @@ describe('the syntax every dialect shares', () => {
 
   it('refuses a brace explosion', () => {
     const pattern = Array.from({ length: 9 }, () => '{a,b}').join('');
-    expect(error(pattern)).toBe(`the braces expand to more than ${MAX_ALTERNATIVES} patterns`);
+    for (const options of DIALECTS) expect(error(pattern, options), options.dialect).toBe(`the braces expand to more than ${MAX_ALTERNATIVES} patterns`);
     expect(parseGlob(Array.from({ length: 8 }, () => '{a,b}').join(''), PATH).ok).toBe(true);
   });
 
@@ -437,7 +462,7 @@ describe('the syntax every dialect shares', () => {
     // each a long name, outgrow the ceiling. The refusal is an answer, as a
     // malformed pattern's is, and not an exception.
     const wide = `${'{a,b}'.repeat(8)}/${'x'.repeat(300)}`;
-    expect(parseGlob(wide, PATH)).toEqual({ ok: false, error: tooLarge });
+    for (const options of DIALECTS) expect(parseGlob(wide, options), options.dialect).toEqual({ ok: false, error: tooLarge });
     expect(parseGlobList(['docs/*.md', wide], PATH)).toEqual({ ok: false, error: `"${wide}": ${tooLarge}` });
     expect(() => compileGlob(wide, PATH)).toThrow(GlobError);
     // A literal needs a state for each character and one to accept.
@@ -703,6 +728,15 @@ describe('a witness', () => {
     expect(globWitness([glob('*.ts'), glob('*.md')])).toEqual({ kind: 'none' });
   });
 
+  it('is never a path under the root of the filesystem, so any scope covers a rooted one', () => {
+    for (const options of [PATH, RIPGREP]) {
+      expect(globWitness([glob('/docs/**', options)]), options.dialect).toEqual({ kind: 'none' });
+      expect(globCovers([glob('src/a.ts', options)], glob('/docs/**', options)), options.dialect).toBe(true);
+    }
+    // In `gitignore` a leading `/` is the root of the repository.
+    expect(globWitness([glob('/docs/**', GITIGNORE)])).toEqual({ kind: 'found', path: 'docs/x' });
+  });
+
   it('avoids what either side protects', () => {
     const everything = glob('src/**');
     const schema = glob('src/db/schema.ts');
@@ -746,6 +780,23 @@ describe('a list', () => {
     expect(parsed.list.match('docs/drafts/keep.md')).toBe(true);
     expect(parsed.list.match('src/a.ts')).toBe(false);
     expect(parsed.list.entries.map((e) => e.negated)).toEqual([false, true, false]);
+  });
+
+  it('has a ! entry take out all it matches, where git keeps it ignored, in every dialect', () => {
+    for (const options of DIALECTS) {
+      const holds = (patterns: readonly string[], path: string): boolean => {
+        const parsed = parseGlobList(patterns, options);
+        if (!parsed.ok) throw new Error(parsed.error);
+        return parsed.list.match(path);
+      };
+      // Below a directory that the list holds.
+      expect(holds(['build/', '!build/x'], 'build/x'), options.dialect).toBe(false);
+      expect(holds(['build/', '!build/x'], 'build/y'), options.dialect).toBe(true);
+      // Beneath the directory that the entry names.
+      expect(holds(['*.log', '!keep/'], 'keep/a.log'), options.dialect).toBe(false);
+      // A path no entry matches is not in, whatever the list opens with.
+      expect(holds(['!a', 'b'], 'c'), options.dialect).toBe(false);
+    }
   });
 
   it('names the entry that does not parse', () => {
@@ -794,6 +845,15 @@ describe("a pattern's alternatives, as each is read", () => {
     expect(read('{src/,/lib/}')).toEqual({ rooted: false, alternatives: [[false, 'src/'], [true, 'lib/']] });
     // A `\` is a separator when the caller reads it as one.
     expect(read('{\\docs,x}', { backslash: 'separator' })).toEqual({ rooted: false, alternatives: [[true, 'docs'], [false, 'x']] });
+  });
+
+  it('gives a brace no group took as a class, which is no literal any more', () => {
+    expect(read('c}')).toEqual({ rooted: false, alternatives: [[false, 'c[}]']] });
+    expect(matches('c}', 'c}')).toBe(true);
+    expect(matches('c[}]', 'c}')).toBe(true);
+    // A literal stands for what is beneath it as well.
+    expect(matches('c}', 'c}/a')).toBe(true);
+    expect(matches('c[}]', 'c}/a')).toBe(false);
   });
 
   it('gives each rooted alternative as parseGlob reads it, in every dialect', () => {
