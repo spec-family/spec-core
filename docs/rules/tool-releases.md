@@ -13,8 +13,10 @@ them, they win.
 **Check:** `names.test.ts` in spec-core and in each tool; for `npx` alone,
 `test/metadata.test.mjs` in action, `tests/files.test.mjs` in
 spec-kit-extension, and `scripts/check.mjs` for the pages of the website;
-unchecked: the example; not so in spec-guard, whose documents start its server
-and its pre-commit hook with `npx`
+unchecked: that a script names the command alone, that a hook or a server
+entry runs `node`, action's `action.yml`, the example, and the organization's
+page; not so in spec-guard, whose documents start its server and its
+pre-commit hook with `npx`
 
 - **A command names the package it runs.** Each tool is published as
   `@spec-family/<name>` and installs a command called `<name>`. Without the
@@ -25,10 +27,11 @@ and its pre-commit hook with `npx`
   without the install step - fetches the package of the bare name and runs it,
   unasked when no terminal is attached. So wherever the family writes a
   command for `npx` or `npm exec` - a README, a guide, a skill, a hook, a
-  workflow, a message a tool prints - it writes the package's full name: `npx --no-install
-  @spec-family/<name>` where a project has installed the tool, which runs that
-  install or stops with an error that names this package, and `npx
-  @spec-family/<name>` where nothing is installed, which fetches this package.
+  workflow, a message a tool prints - it writes the package's full name:
+  `npx --no-install @spec-family/<name>` where a project has installed the
+  tool, which runs that install or stops with an error that names this
+  package, and `npx @spec-family/<name>` where nothing is installed, which
+  fetches this package.
 
   `--no-install` in front of the bare name is not written either. It stops a
   download and nothing else. Where an earlier `npx <name>` left the bare
@@ -43,12 +46,12 @@ and its pre-commit hook with `npx`
 
   A `package.json` script names the command alone: npm runs a script with the
   project's `node_modules/.bin` first on the path and fetches nothing for it.
-  A hook or a server entry runs `node` with the path of the installed file.
-  spec-core and each tool hold their own files to this in `names.test.ts`,
-  which reads every document, workflow, script and source file for a bare name
-  behind `npx`, `npm exec` or another package manager's equivalent; the few
-  lines that show the bare form as what not to write say so with a
-  `bare-name:` comment above them.
+  A hook or a server entry in a project runs `node` with the path of the
+  installed file. spec-core and each tool hold their own files to this in
+  `names.test.ts`, which reads every document, workflow, script and source
+  file for a bare name behind `npx`, `npm exec` or another package manager's
+  equivalent; the few lines that show the bare form as what not to write say
+  so with a `bare-name:` comment above them.
 
 ## one-organization-and-scope
 
@@ -57,9 +60,9 @@ and its pre-commit hook with `npx`
 **Status:** active  
 **Check:** spec-core's `organization.test.ts`, "the files of this repository";
 `names.test.ts` in spec-brief, `organization.test.ts` in spec-graph,
-`repository.test.ts` in spec-guard and `source.test.ts` in spec-harness;
-unchecked: the name in spec-harness's own `package.json`, and the four
-repositories beside spec-core and the tools
+`repository.test.ts` in spec-guard, and `source.test.ts` and
+`mcp-registry.test.ts` in spec-harness; unchecked: the name in spec-core's own
+`package.json`, and the other repositories of the family
 
 - **The family lives in the spec-family organization, and its packages are
   `@spec-family/<name>`.**
@@ -85,7 +88,7 @@ home named as present", and, for the documents and the source of a tool,
 `names.test.ts` in spec-brief, `organization.test.ts` in spec-graph,
 `repository.test.ts` in spec-guard and `source.test.ts` in spec-harness;
 unchecked: a link in a tool's CHANGELOG, that nobody rewrites an old entry,
-and the four repositories beside spec-core and the tools
+and the other repositories of the family
 
 The family's repositories are `spec-family/<name>`; until 2026-10-26 they were
 under the GitHub organization DescentVTT.
@@ -141,10 +144,10 @@ README or to the reference
 The guides that span the tools - the overview, the tutorial, the adopting
 guide and the concepts - and the rules of the family stay in spec-core's
 `docs/`: a tool's reference links to them and does not restate them. The
-Markdown in each repository is where all of it is written; the family's
-[website](https://spec-family.github.io) has pages of its own, and links to
-these documents. Where a rule says what a tool's documentation lists or names,
-it means the tool's reference documents.
+Markdown in each repository is where the guides, the rules and each reference
+are written. The family's [website](https://spec-family.github.io) has pages
+of its own, and links to these documents. Where a rule says what a tool's
+documentation lists or names, it means the tool's reference documents.
 
 ## version-says-what-changes
 
@@ -157,10 +160,11 @@ the two lists
 The four published tools are at 0.x, and each gates CI: a release that turns a
 passing run red, or changes what a script reads, breaks a pipeline that did
 not ask for it. Semantic versioning says of 0.x only that anything may change
-at any time. npm installs `^0.16.0` by default, which it reads as `>=0.16.0 <0.17.0`:
-a repository that installs a tool that way takes the newest patch of that
-minor at each update, and at each install without a lockfile. So a patch comes
-in unread, unless the repository asks for an exact version.
+at any time. npm installs `^0.16.0` by default, which it reads as
+`>=0.16.0 <0.17.0`: a repository that installs a tool that way takes the
+newest patch of that minor at each update, and at each install without a
+lockfile. So a patch comes in unread, unless the repository asks for an exact
+version.
 
 **The version says what an upgrade can do to a run.** Until a tool reaches
 1.0, its versions mean:
@@ -186,8 +190,8 @@ major, a feature a minor, and a patch reports less or crashes less.
   somewhere, and each such round ends in a minor.
 
 - A repository that takes `^0.17.0` need not read the patches; before it takes
-  a minor it reads the `Upgrading:` lines of the CHANGELOG, which say what to
-  do.
+  a minor it reads what stands under *Breaking* and *Changed*, whose
+  `Upgrading:` lines say what to do.
 
 ## deprecated-before-removed
 
@@ -200,7 +204,10 @@ major, a feature a minor, and a patch reports less or crashes less.
   for at least one minor release before it is removed, unless keeping it is a
   security problem. A JSON field cannot warn: the CHANGELOG says at least one
   minor release ahead, with the same exception, that it goes, and from then on
-  the field that replaces it, if there is one, stands beside it.
+  the field that replaces it, if there is one, stands beside it. A field that
+  keeps its name and gets another type or meaning is announced in the same
+  way; nothing can stand beside it, so the document's `schemaVersion` tells a
+  script which one it reads.
 
 ## one-release-a-round
 
@@ -212,8 +219,9 @@ major, a feature a minor, and a patch reports less or crashes less.
 - **Batching.** One release per tool per round of work, the changes that are
   planned together, carrying everything the round changed in that tool, not
   one per merged fix. A further release in the round is for what cannot wait:
-  a security fix, a fix for a fault that a repository has met, or a change
-  that another tool or repository waits for. Its pull request says which.
+  a security fix, a fix for a fault that a repository outside the family has
+  met, or a change without which another tool's release, or a repository
+  outside the family, cannot go on. Its pull request says which.
 
 ## changelog-states-the-policy
 
@@ -259,7 +267,8 @@ goes, and that of spec-guard that each entry under *Changed* says what to do
 **A new rule warns before it fails a run.**
 
 **Status:** active  
-**Check:** unchecked: the release review
+**Check:** unchecked: the release review; not so in spec-brief 0.17.0, whose
+`id-prefix` was an error from its first release
 
 A new rule ships first as a warning, which does not change the exit code
 unless the run asks for that, as with `--strict`, or behind an option that
@@ -276,7 +285,8 @@ it goes out in a minor, with no warning before it
 **Status:** active  
 **Check:** in spec-harness: `source.test.ts`, which holds each bound to
 `MINIMUM_VERSIONS`; `answers.test.ts` and `cli.test.ts` for a version that it
-does not know; `context.test.ts` for `context`
+does not know; `context.test.ts` for `context`, `audit.test.ts` for `audit`,
+and `premises-cli.test.ts` for `premises`
 
 **spec-harness keeps lower bounds alone in `peerDependencies`.** The harness
 talks to its siblings through their command lines and versioned JSON, and

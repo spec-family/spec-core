@@ -104,7 +104,7 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0005 | Findings and output | [tools-talk-through-clis](rules/tool-output.md#tools-talk-through-clis) | no | of 4 sentences: 2 reworded, 1 with a link in place of a number |
 | ADR-0005 | Findings and output | [kept-answers-list-inputs](rules/tool-output.md#kept-answers-list-inputs) | no | of 7 sentences: 4 reworded, 1 without the label of an amendment |
 | ADR-0005 | Findings and output | obsolete | no | a step that is done; how it was before the decision; said by another text that stays |
-| ADR-0005 | Names | [full-package-names](rules/tool-releases.md#full-package-names) | no | of 13 sentences: 5 reworded, 1 without the label of an amendment |
+| ADR-0005 | Names | [full-package-names](rules/tool-releases.md#full-package-names) | no | of 13 sentences: 6 reworded, 1 without the label of an amendment |
 | ADR-0005 | Names | [one-organization-and-scope](rules/tool-releases.md#one-organization-and-scope) | no | of 4 sentences: 3 reworded, 1 without the label of an amendment |
 | ADR-0005 | Names | [history-keeps-old-names](rules/tool-releases.md#history-keeps-old-names) | no | of 4 sentences: 3 reworded |
 | ADR-0005 | Names | obsolete | no | how it was before the decision; a step that is done; said by another text that stays |
@@ -122,7 +122,7 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0009 | Decision | [new-rules-warn-first](rules/tool-releases.md#new-rules-warn-first) | no | of 1 sentence: 1 reworded |
 | ADR-0009 | Decision | [harness-lower-bounds](rules/tool-releases.md#harness-lower-bounds) | no | of 3 sentences: 3 reworded |
 | ADR-0009 | Decision | obsolete | no | replaced by a later text; said by another text that stays; a step that is done; a pointer to another passage |
-| ADR-0009 | Alternatives | [2026-09-30-minor-can-turn-a-run-red](records/2026-09-30-minor-can-turn-a-run-red.md) | no | |
+| ADR-0009 | Alternatives | [2026-09-30-minor-can-turn-a-run-red](records/2026-09-30-minor-can-turn-a-run-red.md) | no | of 7 sentences: 1 reworded |
 | ADR-0009 | Consequences | [version-says-what-changes](rules/tool-releases.md#version-says-what-changes) | no | of 2 sentences: 2 reworded |
 | ADR-0009 | Consequences | [support-window-at-stable](todo.md#support-window-at-stable) | no | of 1 sentence: 1 reworded |
 | ADR-0009 | Consequences | obsolete | no | a step that is done |

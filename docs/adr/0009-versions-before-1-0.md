@@ -55,19 +55,20 @@ turn a run red, and a minor is the one upgrade a user reads before taking.
   a warning for at least one minor release before it is removed, unless
   keeping it is a security problem.
 
-  *Amended 2026-12-24*: **a JSON field is announced in the CHANGELOG before it
-  goes.** The text above has a field deprecated with a warning too. A document
-  in JSON has no place for one that a script would see. So the CHANGELOG says at
-  least one minor release ahead that the field goes, with the same exception,
-  and from then on the field that replaces it, if there is one, stands beside
-  it.
+  *Amended 2026-12-24*: **a JSON field cannot warn**: the CHANGELOG says at
+  least one minor release ahead, with the same exception, that it goes, and
+  from then on the field that replaces it, if there is one, stands beside it.
+  A field that keeps its name and gets another type or meaning is announced in
+  the same way; nothing can stand beside it, so the document's `schemaVersion`
+  tells a script which one it reads.
 
 - **Batching.** One release per tool per round of work, carrying everything
   the round changed in that tool, not one per merged fix.
 
-  *Amended 2026-12-24*: **a round can have a further release, for what cannot
-  wait**: a security fix, a fix for a fault that a repository has met, or a
-  change that another tool or repository waits for. Its pull request says which.
+  *Amended 2026-12-24*: **a further release in the round is for what cannot
+  wait**: a security fix, a fix for a fault that a repository outside the
+  family has met, or a change without which another tool's release, or a
+  repository outside the family, cannot go on. Its pull request says which.
 
 - **The CHANGELOG says so.** Each tool's CHANGELOG opens with this policy in
   two or three sentences and a link here, and promises nothing its history
@@ -76,9 +77,10 @@ turn a run red, and a minor is the one upgrade a user reads before taking.
   are in the ADR it links to.
 
   *Amended 2026-12-24*: **an entry opens with a bold sentence that says what
-  changes for a user**, and has no fixed length after it. An entry under
-  *Breaking* or *Changed* that asks nothing of a user needs no `Upgrading:`
-  line.
+  changes for a user**; what a user needs for the upgrade follows, and the
+  rest is in the document it links to. An entry under *Breaking* or *Changed*
+  that asks something of a user ends with an `Upgrading:` line saying what to
+  do.
 
 - **spec-core has no versions.** It is not published (ADR-0001); its
   CHANGELOG says what a tool's next copy brings, and the tool's release that
@@ -159,6 +161,10 @@ ADR-0002); a changed or removed field bumps that version (ADR-0005). An upper
 bound such as `<0.3.0` would make npm refuse every sibling minor, which under
 this policy is most releases, until a harness release widened it, and would
 protect against nothing the run-time check does not already refuse.
+
+*Amended 2026-12-24*: **spec-harness's `context` goes on where only
+spec-guard's document is at a version it does not know**: it leaves out the
+rules and says so, as spec-harness's ADR-0002 (amended 2026-12-20) decided.
 
 ## Alternatives
 

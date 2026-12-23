@@ -422,8 +422,10 @@ and `impact` of spec-guard (`unmatchedSpecs`).
 
 What is missing is added beside what a document has, and moves no number. A
 field that goes, is renamed or gets another meaning, as `ok` and `file` do here,
-moves the number of its command, with an `Upgrading:` line in the CHANGELOG, and
-only after a release of spec-harness that reads the new number, where
+moves the number of its command, with an `Upgrading:` line in the CHANGELOG,
+which announces it a minor release ahead
+([deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed)),
+and only after a release of spec-harness that reads the new number, where
 spec-harness reads that command. A command that gets a number of its own starts
 from the one it has today. Where `file` starts elsewhere, an issue in GitLab
 whose fingerprint holds the path closes and opens once more, and the
@@ -545,10 +547,12 @@ so do all three with a pattern under `patterns` in `.spec-graph.json`.
 
 It is done when `check`, `graph` and `query` each refuse such a pattern by name,
 exit `2`, whether it was typed or stands under `patterns`, and a test for each
-of the six cases shows it. That turns runs red that pass today, so it goes out
-in a minor release, with an `Upgrading:` line that says to correct the pattern
-or to take it out. The rule's check then no longer says "not so in …", and this
-entry is deleted.
+of the six cases shows it. The patterns that spec-graph uses when nobody names
+one are not refused. An exclusion that matches nothing is refused, as in
+spec-guard. That turns runs red that pass today, so it goes out in a minor
+release, with an `Upgrading:` line that says to correct the pattern or to take
+it out. The rule's check then no longer says "not so in …", and this entry is
+deleted.
 
 ## guard-entries-run-node
 
@@ -557,8 +561,9 @@ entry is deleted.
 **Next:** when spec-guard next changes its reference
 
 [full-package-names](rules/tool-releases.md#full-package-names) has a hook or a
-server entry run `node` with the path of the installed file. In spec-guard 0.39.0
-two documents show `npx --no-install @spec-family/spec-guard` in its place:
+server entry in a project run `node` with the path of the installed file. In
+spec-guard 0.39.0 two documents show
+`npx --no-install @spec-family/spec-guard` in its place:
 `docs/reference/query-and-mcp.md` in the entry for the server, and
 `docs/reference/ci.md` in the pre-commit hook. On Windows `npx` is a `.cmd`
 file, which a program that uses no shell does not start; the first document says
@@ -566,9 +571,9 @@ so itself.
 
 It is done when both run
 `node node_modules/@spec-family/spec-guard/bin/spec-guard.js` with the
-arguments they have today, and a test in spec-guard fails where one of them
-runs `npx`. The rule's check then no longer says "not so in …", and this entry
-is deleted.
+arguments they have today, the paragraphs beside them no longer explain `npx`,
+and a test in spec-guard fails where one of them runs `npx`. The rule's check
+then no longer says "not so in …", and this entry is deleted.
 
 ## openings-say-what-is-kept
 
@@ -589,6 +594,7 @@ Two promises are not kept:
 
 It is done when the first three say of a JSON field what
 [deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed)
-says, and from which release on, and spec-guard's says of its entries what the
-first rule says. That rule's check then no longer says "not so in …", and this
-entry is deleted.
+says, and from which release on, and spec-guard's says of its entries what
+[changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
+says. The check of `changelog-states-the-policy` then no longer says "not so
+in …", and this entry is deleted.

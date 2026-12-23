@@ -445,6 +445,12 @@ tool's CLAUDE.md can point.
   tool and `npx @spec-family/<name>` where nothing is installed, and the
   names without the scope are still not the family's.
 
+  *Amended 2026-12-24*: **spec-harness still names `@descent-vtt` paths**,
+  only to find what a project holds from before 2026-10-26, and to replace it
+  or say how, as its ADR-0002 (amended 2026-10-26 and 2026-11-08) and its ADR
+  [on Claude Code](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0012-one-way-into-claude-code.md)
+  decided.
+
   History keeps the old names as written: a CHANGELOG entry that records a
   change made under them, a released version's or one of spec-core's, which
   has no versions, and a record or an amendment in an ADR that says what
@@ -485,6 +491,9 @@ tool's CLAUDE.md can point.
   repository is where all of it is written; a website, if one is made,
   renders those files. Where this contract says what a tool's documentation
   lists or names, it is the tool's reference documents.
+
+  *Amended 2026-12-24*: **the maintainer decided on 2026-11-11 to have a
+  website with pages of its own**, and it has been online since.
 
 ### Findings and output
 

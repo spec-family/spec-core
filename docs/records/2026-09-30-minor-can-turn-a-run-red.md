@@ -11,11 +11,12 @@ repositories in CI. Semantic versioning says of 0.x only that anything may
 change at any time, and npm's default range, `^0.16.0`, takes every patch of a
 minor.
 
-An outside review on 2026-09-29 looked at the 70 versions that the tools had
-tagged since 2026-09-07. Of their 39 patch releases 21 had a *Changed* section.
-spec-graph 0.9.8, a patch, stopped a run with exit `2` on the pattern
-`{./,docs}`, which had read every path before. Each change was right by itself.
-What was missing was a rule that says which of them a patch may carry.
+An outside review on 2026-09-29 found that patches of the tools changed what a
+run does. Between 2026-09-07 and 2026-09-30 the tools tagged 70 versions; of
+their 39 patch releases 21 had a *Changed* section. spec-graph 0.9.8, a patch,
+stopped a run with exit `2` on the pattern `{./,docs}`, which had read every
+path before. Each change was right by itself. What was missing was a rule that
+says which of them a patch may carry.
 
 ## Options
 
@@ -25,7 +26,7 @@ What was missing was a rule that says which of them a patch may carry.
 | Go to 1.0 now | Formats and exit codes changed in the last week; a 1.0 whose majors come monthly promises less than this does. |
 | Leave it to users to pin exact versions | Moves the work to every repository, and a pinned tool stops receiving the patches that remove false positives. |
 | Release after every merged fix | Seventy tags in 24 days is more change than a user can read; batching gives each release one CHANGELOG section worth reading. |
-| Upper bounds on spec-harness's `peerDependencies` | As above: a refusal at install time for every sibling minor, where the run-time check already refuses what it cannot read. |
+| Upper bounds on spec-harness's `peerDependencies` | A refusal at install time for every sibling minor, where the run-time check already refuses what it cannot read. |
 
 ## Decision
 
