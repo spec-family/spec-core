@@ -292,10 +292,12 @@ three places:
   there, and in spec-graph only those at the top of the repository. `**/*.md` is
   every document in both.
 - With `true`, a run still warns of front matter whose status it cannot read,
-  and `query` still names the status of a document, the second by a decision of
-  its own (ADR-0010). With a list neither happens.
+  and `query` still names the status of a document. With a list neither happens.
 - `cites` does not read the key, so it still reports a comment that cites a
   retired document.
+
+What `query` and `cites` do is a decision of spec-guard (its ADR-0010), to be
+kept or changed.
 
 It is done when each of the three is as the rule says, with a test in
 spec-guard, or the rule names it as an exception. The rule's check then no
