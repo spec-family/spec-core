@@ -182,7 +182,8 @@ its status cannot be read, the warning a field left unfilled should raise.
 
 **Status:** active  
 **Check:** `ignore-status.test.ts` in spec-guard and spec-graph; not so in
-spec-guard, where a glob with no `/` names a file at any depth
+spec-guard, where a glob with no `/` names a file at any depth, and where
+`true` still warns of a status that cannot be read
 
 **A repository can say which documents' status is not read.** spec-guard and
 spec-graph each take the configuration key `ignoreStatus`: `true` for every

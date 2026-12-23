@@ -281,9 +281,13 @@ document there, and in spec-graph only those at the top of the repository. A
 repository that means every document then writes `**/*.md`, which is the same
 in both today.
 
+The rule also says that a status the key names is not read. With `true`,
+spec-guard still warns of front matter whose status it cannot read; with a list
+it does not.
+
 It is done when spec-guard has a test that `*.md` in `ignoreStatus` leaves
-`docs/a.md` alone. The rule's check then no longer says "not so in
-spec-guard", and this entry is deleted.
+`docs/a.md` alone, and one that `true` gives no such warning. The rule's check
+then no longer says "not so in spec-guard", and this entry is deleted.
 
 ## paths-in-another-case
 
