@@ -22,8 +22,9 @@ approved), `active` (the round may run), `deferred` (put off until the event
 its `trigger` names) and `archived` (closed). How each tool reads status
 words in general is the lifecycle table of
 [ADR-0005](adr/0005-the-family-contract.md#documents-and-state). Those words
-are English, and no tool reads a translation: a document may be written in
-any language, and gives its status in English.
+are English, except those a repository names itself in spec-brief's `status`
+setting: a document may be written in any language, and gives its status in
+English.
 
 ### Round
 

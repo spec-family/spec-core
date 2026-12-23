@@ -21,8 +21,9 @@ repository with no JavaScript of its own, such as a .NET solution, keeps a
 
 The documents may be written in any language, with the status in English -
 `status: accepted` in front matter, or `Accepted` under a `## Status`
-heading - which is the one set of status words every tool reads
-([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)).
+heading - which is the one set of status words for the tools that read one
+([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)); a brief
+has [four words of its own](concepts.md#brief).
 
 Give `npx` the package's full name, and `--no-install` wherever the project
 has installed the tool: `npx --no-install @spec-family/spec-guard`. The

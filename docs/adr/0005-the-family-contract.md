@@ -647,6 +647,13 @@ tool's CLAUDE.md can point.
 
 - Paths are repository-relative POSIX, compared **case-sensitively on every
   host**. Globs are one of three named dialects (ADR-0003).
+
+  *Amended 2026-12-23*: **a path that spec-guard or spec-harness is asked
+  about is first taken as the disk spells it**, so that another spelling does
+  not get past a rule or a protection. The text above has no exception.
+  spec-guard's `query`, `impact`, `cites` and MCP server, and spec-harness's
+  `guard`, hook and `check_path`, do so already.
+
 - *Amended 2026-12-06*: **`roots` names the folders where module names
   start.** A Lean import, like a Java package or a Python module, names a
   file from a source folder and not from the repository root, so a tool that
@@ -758,6 +765,16 @@ tool's CLAUDE.md can point.
   that document in force and says its status cannot be read, the warning a
   field left unfilled should raise.
 
+  *Amended 2026-12-23*: **three differences are deliberate: the two above, and
+  the words.** spec-graph knows more words than spec-guard for a document that
+  is retired or a draft, such as `obsolete` and `in progress`, and spec-guard
+  keeps such a document in force on purpose (its ADR-0010), so that no rule
+  stops because of a word nobody decided about. Any other difference is not
+  decided yet, except what a rule in `docs/rules/document-status.md` says of
+  one tool by its name or leaves to each tool. So which word counts where a
+  value has two of them is open, and the spelling `superceded` too.
+  `docs/todo.md` lists those that are known.
+
   *Amended 2026-11-11*: **a repository can say which documents' status is not
   read.** spec-guard and spec-graph each take the configuration key
   `ignoreStatus`: `true` for every document the tool reads, or an array of
@@ -800,6 +817,12 @@ tool's CLAUDE.md can point.
   person, a sandbox in use - lives **outside the working tree**, under the git
   common directory (`.git/spec-harness/`), and only its outcome is written back
   into a document.
+
+  *Amended 2026-12-23*: **a sandbox in use is in the system's temporary
+  directory.** The text above has it under the git common directory.
+  spec-harness makes it, a worktree of its own, outside the repository, so
+  that a command in it that looks for packages in the folders above does not
+  find those of the person's own checkout.
 
   *Amended 2026-10-19*: an answer kept by the rule under *Findings and
   output* is state of the same kind: outside the working tree, removed at
@@ -917,6 +940,13 @@ tool's CLAUDE.md can point.
   it as it treats any such word: spec-guard keeps the document in force, so
   no document goes dark by accident. Each tool names, in its CHANGELOG, the
   release that stops reading Chinese.
+
+  *Amended 2026-12-23*: **spec-brief reads the key and the words that a
+  repository names itself.** The text above says that no tool reads another
+  language. The `status` setting of spec-brief names the key and the words,
+  in any language, and spec-brief then reads those and no others. spec-guard
+  and spec-graph do not read that setting.
+
 - *Amended 2026-12-13*: **a record's name is read once, in spec-core.** A
   slug, a dated name such as `2026-12-13-one-grammar-for-record-names`, the
   reading of a file's stem and the citation `[[name]]` are spec-core's

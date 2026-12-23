@@ -345,7 +345,8 @@ the two run side by side.
   check of each change against the base branch's rules
   ([adopting](adopting.md#when-agents-write-most-of-the-code)).
 - **Status words are read in English.** A document may be written in any
-  language and gives its status in English
+  language and gives its status in English, except for words that the
+  repository names itself in spec-brief's `status` setting
   ([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)).
 - **The output is not frozen yet.** The tools are before 1.0; from round
   28's batch (spec-brief 0.14.0, spec-graph 0.25.0, spec-guard 0.34.0,
