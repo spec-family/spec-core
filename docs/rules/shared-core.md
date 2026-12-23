@@ -184,12 +184,11 @@ unchecked: a global, such as a clock or the environment
   `serveLines` takes its byte source and its writer as arguments for this
   reason. The one exception is the runtime's Unicode: which class a character
   has (`\p{L}`), what its other case is, and where a grapheme cluster ends
-  ([terminal-width-table](#terminal-width-table)). Two runtimes with the same
-  Unicode version (`process.versions.unicode`) agree on every platform; with
-  different versions they can differ where a character or a rule changed
-  between them. One Node release can have two versions: the downloads of
-  nodejs.org carry their own, and a build against the system's ICU has the
-  system's.
+  ([terminal-width-table](#terminal-width-table)). Two runtimes can differ
+  where their versions of ICU, the library their Unicode comes from
+  (`process.versions.icu`), differ and a character or a rule changed between
+  them. One Node release can have two versions: the downloads of nodejs.org
+  carry their own, and a build against the system's ICU has the system's.
 
   **A request to the client waits on a timer it is given.**
   `createClientRequester` sends a request of the server's own, such as
@@ -214,10 +213,10 @@ spec-brief; unchecked: that the segmenter is given a locale
 `displayWidth`, the columns a text takes in a terminal, counts per grapheme
 cluster with `Intl.Segmenter`, as a terminal draws them, and reads general
 categories and emoji properties with `\p{...}`, since an emoji sequence takes
-two columns; all are of the Unicode version the runtime ships. Its widths are
-a fixed table, Unicode 16.0's East Asian Width, whichever version the runtime
-has, and the segmenter is given a locale, so the host's default is never read.
-Where two runtimes agree is in [pure-functions-only](#pure-functions-only).
+two columns; all of it comes from the runtime's ICU. Its widths are a fixed
+table, Unicode 16.0's East Asian Width, whichever version the runtime has, and
+the segmenter is given a locale, so the host's default is never read. Where
+two runtimes can differ is in [pure-functions-only](#pure-functions-only).
 Segmenting here instead would copy a second Unicode table into every tool to
 settle characters no document the family reads holds.
 
