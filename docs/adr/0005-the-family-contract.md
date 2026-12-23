@@ -232,6 +232,12 @@ tool's CLAUDE.md can point.
   spec-family/spec-harness#84). A brief the line names that is not one is a
   write the guard cannot check, and is `2` as before.
 
+  *Amended 2026-12-23*: **what is wrong with the line of Claude Code's hook
+  is exit `0`.** The text above says `1`. Since 2026-10-19 spec-harness says
+  it to the person, as `systemMessage`, and exits `0`: `1` holds every write
+  of the session too where the hook's entry sets `onFailure: "block"`
+  (spec-harness's ADR-0005, amended 2026-10-19).
+
   **`TERM` is no sign of a terminal that draws.** A tool whose report has
   marks beyond ASCII draws them on Windows where `WT_SESSION` or
   `TERM_PROGRAM` is set to something, and in ASCII otherwise; `TERM` decides

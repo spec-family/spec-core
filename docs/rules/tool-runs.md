@@ -12,7 +12,8 @@ them, they win.
 **Status:** active  
 **Check:** each tool: `cli.test.ts` in guard, graph and brief,
 `integration/cli.test.ts` in harness; a configuration that did not load, in
-guard: `config.test.ts`
+guard: `config.test.ts`; a directory that does not exist:
+`refused-inputs.test.ts` in guard, `cli-refusals.test.ts` in graph
 
 - **Exit codes.** `0` the run was clean. `1` it found something, or refused an
   action. `2` its result cannot be trusted: a configuration that did not load,
@@ -21,7 +22,7 @@ guard: `config.test.ts`
 
 ## unexpected-error-exits-two
 
-**An error no code names is exit 2 with a stack.**
+**A run that ends on an error no code names is exit 2 with a stack.**
 
 **Status:** active  
 **Check:** each tool: `cli-contracts.test.ts` in guard, `cli.test.ts` in graph
@@ -55,7 +56,8 @@ on.
 **Status:** active  
 **Check:** each tool: `cli-contracts.test.ts` in guard, `cli.test.ts` in graph
 and brief, `integration/cli.test.ts` in harness; the launcher: `e2e.test.ts`
-in guard, `bin.test.ts` in graph and brief
+in guard, `bin.test.ts` in graph and brief; unchecked: a launcher whose stream
+fails for another reason, a full disk
 
 **An exit `2` a tool could foresee says so in a line.** `unexpected error:`
 and a stack are for an error none of the tool's code names, so that a report
@@ -95,12 +97,16 @@ exit `2`. The stack is kept for what nothing named.
 
 ## empty-input-refused
 
-**An option or variable set to nothing is refused.**
+**An input that is set and names nothing is refused.**
 
 **Status:** active  
 **Check:** each tool: `refused-inputs.test.ts` in guard,
 `cli-refusals.test.ts` in graph, `cli.test.ts` in brief, `unit/usage.test.ts`
-in harness; a number out of range, in graph: `cli-options.test.ts`
+in harness; a number out of range, in graph: `cli-options.test.ts`; a
+configuration that is a directory: `config.test.ts` in guard,
+`integration/cli.test.ts` in harness; an argument the server does not take:
+`query.test.ts` in guard; a variable that is off for `0`, `false` and empty:
+`report.test.ts` in graph
 
 **An input that is set and names nothing is refused.**
 
@@ -119,8 +125,9 @@ holds and what to do:
 - an argument a command does not take, and a value given to an option that
   takes none;
 
-- a path that is not what the option needs: a root that is a file or is not
-  there, a configuration that is a directory;
+- a path that is not what the option needs: a root that is a file, a root that
+  is not there and that the command does not make, a configuration that is a
+  directory;
 
 - a list that names nothing, `","`;
 
@@ -140,7 +147,9 @@ documented where its option is.
 **`NO_COLOR`, `FORCE_COLOR`, `CI` and `TERM` are read one way.**
 
 **Status:** active  
-**Check:** `tests/color.test.ts`, "colour"
+**Check:** `tests/color.test.ts`, "colour"; that a tool reads them so:
+`reporter.test.ts` in guard, `report.test.ts` in graph, `cli.test.ts` in
+brief; unchecked: `CI` in guard and brief
 
 What is not the family's own stays lenient. `NO_COLOR`, `FORCE_COLOR`, `CI`,
 `TERM` and the terminal's own variables are conventions that other programs
@@ -172,7 +181,7 @@ spelling of off that both read.
 
 ## unmatched-pattern-refused
 
-**A pattern among several that matches no file is refused.**
+**An unmatched pattern among several is named, and most commands refuse it.**
 
 **Status:** active  
 **Check:** spec-guard's `unmatched-specs.test.ts`; spec-graph's
@@ -203,44 +212,49 @@ at all is no failure, and one pattern of several is named and no more
 
 **Status:** active  
 **Check:** each tool: `cli.test.ts` in brief and guard, `cli-refusals.test.ts`
-and `cli-unread.test.ts` in graph, `unit/usage.test.ts` in harness
+and `cli-unread.test.ts` in graph, `unit/usage.test.ts` in harness; not so in
+spec-guard's `mcp`, which refuses `--no-color`
 
-**An option is refused where taking it would say what is not so.** `init --strict`
-tells its reader that something was strict, and `init --config team.json` that
-a configuration was written there, so each is refused, as an option that means
-nothing to a command is in every tool. An option that asks a command to leave
-out what it never does asks for what is already so, and is taken: `--no-color`
-by a command that prints none, and by spec-brief's `init` `--no-git` and
-`--no-config`, since it asks git nothing and opens no configuration. A script
-passes such an option to every command it runs. Two things of which one would
-go unread are refused together: `--config` beside `--no-config`, and an
-argument beside the option that names the same thing.
+**An option is refused where taking it would say what is not so.**
+spec-brief's `init --strict` tells its reader that something was strict, and
+`init --config team.json` that a configuration was written there, so each is
+refused, as an option that means nothing to a command is in every tool. An
+option that asks a command to leave out what it never does asks for what is
+already so, and is taken: `--no-color` by a command that prints none, and by
+spec-brief's `init` `--no-git` and `--no-config`, since it asks git nothing
+and opens no configuration. A script passes such an option to every command it
+runs. Two things of which one would go unread are refused together: `--config`
+beside `--no-config`, and an argument beside the option that names the same
+thing.
 
 ## hook-line-holds-no-write
 
-**A hook's own wrong line is exit 0 and holds no write.**
+**A wrong line of Claude Code's hook is exit 0 and holds no write.**
 
 **Status:** active  
 **Check:** spec-harness's `integration/released-lines.test.ts`
 
-**A hook says what is wrong with its own line with `0`, and holds no write for
-it.** A hook exits `2` for a write its guard could not check:
+**Claude Code's hook says what is wrong with its own line with `0`, and holds
+no write for it.** A hook exits `2` for a write its guard could not check:
 [unexpected-error-exits-two](#unexpected-error-exits-two). What is wrong with
 the line that starts Claude Code's hook - a line it cannot read, a `--root` on
 it that is no directory - is one line to the person (`systemMessage`) and exit
 `0`. That line is in a settings file, and `2` from it holds every write of the
 session, the one that mends the line among them; so does `1` where its entry
 sets `onFailure: "block"`. A brief the line names that is not one is a write
-the guard cannot check, and is `2`.
+the guard cannot check, and is `2`. git's hook is not read this way: a line it
+cannot read is exit `2`, which stops one commit.
 
 ## marks-asked-one-way
 
-**On Windows, marks are drawn only where a drawing terminal said so.**
+**On Windows, marks are ASCII unless asked for or the terminal draws them.**
 
 **Status:** active  
 **Check:** `tests/color.test.ts`, "ASCII marks"; `--ascii` and `--no-ascii`:
 `ascii-report.test.ts` and `cli.test.ts` in guard, `cli-options.test.ts` and
-`cli-unread.test.ts` in graph
+`cli-unread.test.ts` in graph; `TERM`: `reporter-contracts.test.ts` in guard,
+unchecked in graph; `--no-ascii` over the variable: `refused-inputs.test.ts`
+in guard; not so in spec-guard's `mcp`, which refuses `--ascii`
 
 **`TERM` is no sign of a terminal that draws.** A tool whose report has marks
 beyond ASCII draws them on Windows where `WT_SESSION` or `TERM_PROGRAM` is set
@@ -277,10 +291,10 @@ with a list or without one, so a name on the list that has no document costs
 the check nothing by itself: a family listed before its first document, and a
 run over part of a repository with the whole list, read what they would read
 with no list, and are said in a note. The list costs a finding where it also
-leaves out a family the documents do belong to: `RFCS` written for `RFC` turns
-the corpus's exit `1` into `0`. There the check stops, exit `2`, and names
-both. A refusal follows what an input costs the answer, not only that it names
-nothing.
+leaves out a family the documents do belong to: `RFCS` written for `RFC` would
+turn the corpus's exit `1` into `0`. There the check stops, exit `2`, and
+names both. A refusal follows what an input costs the answer, not only that it
+names nothing.
 
 ## opposites-refused-together
 
@@ -299,7 +313,7 @@ opposite alone wins over a configuration, the environment and the terminal.
 
 ## one-value-per-option
 
-**A one-value option given two is refused.**
+**A one-value option given two different values is refused.**
 
 **Status:** active  
 **Check:** each tool: `two-values.test.ts` in guard, `cli-unread.test.ts` in
@@ -310,7 +324,8 @@ graph, `cli.test.ts` in brief, `integration/cli.test.ts` in harness
 Every tool refuses two values that differ: exit `2`, one line that names both.
 Two values are compared as each is read, not as it is written, so `--root .`
 beside `--root ./` names one directory, asks one thing and is taken once. An
-option that is a list stays a list.
+option that adds to a list each time it is given still does; a list written in
+one value is one value.
 
 **On Windows a drive letter names its volume in either case.** Two values of a
 path option are compared as each is resolved, without asking the disk; on
@@ -326,15 +341,18 @@ is compared case-sensitively on every host.
 
 ## wrong-line-before-help
 
-**A wrong line is refused, `--help` on it or not.**
+**A line wrong by itself is refused, `--help` on it or not.**
 
 **Status:** active  
 **Check:** each tool: `two-values.test.ts` in guard, `cli-options.test.ts` in
-graph, `cli.test.ts` in brief, `integration/cli.test.ts` in harness
+graph, `cli.test.ts` in brief, `integration/cli.test.ts` in harness;
+unchecked: an empty value beside `--help` in guard, which is answered today
 
 **A wrong command line is refused with `--help` or `--version` on it.** Each
 of the four tools refuses an option it does not know beside `--help`, exit
-`2`, so a line that is wrong in any other way is refused there too.
+`2`, so a line that is wrong by itself in any other way is refused there too.
+What only the disk can tell, and what a command still needs, may be answered
+with the help.
 
 `--help` beside `--version` asks for two answers of which one would go unread.
 It is refused, exit `2`, with a line that names both.
@@ -346,7 +364,9 @@ It is refused, exit `2`, with a line that names both.
 **Status:** active  
 **Check:** spec-guard's `empty-scope.test.ts` and `spec-status.test.ts`,
 spec-graph's `cli-unread.test.ts`, spec-harness's
-`integration/premises-cli.test.ts`, case by case; unchecked: a new check
+`integration/premises-cli.test.ts`, case by case; unchecked: a new check; not
+so in spec-brief's `lint`, `matrix` and `schedule`, which pass under
+`--strict` with no brief
 
 - **Nothing measured is not clean.** A check that inspected nothing - an empty
   scope, a diff that was never read, a base equal to the head - says so, and

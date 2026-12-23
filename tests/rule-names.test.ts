@@ -13,9 +13,14 @@
  * by the grammar in `src/records`, so a heading here is what the tools take
  * for one. A name never stands under a line of hyphens or below level 2:
  * `cites` finds neither.
+ *
+ * A rule is more than its name: it has a status, a check and a text, and a
+ * test file of this repository that it names is there. No other check asks for
+ * that, and two of them read only what a configuration gives them, so what
+ * each configuration leaves out is held here too.
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -62,13 +67,39 @@ function read(text: string): { readonly names: readonly string[]; readonly wrong
   const names: string[] = [];
   const wrong: string[] = [];
   for (const { form, level, line, text: heading } of scanMarkdown(text).headings) {
-    if (level === 1) continue;
-    if (level > 2) wrong.push(`line ${line}: a heading below level 2: ${heading}`);
+    if (level === 1 && line === 1) continue;
+    if (level === 1) wrong.push(`line ${line}: a title that is not the first line: ${heading}`);
+    else if (level > 2) wrong.push(`line ${line}: a heading below level 2: ${heading}`);
     else if (form === 'setext') wrong.push(`line ${line}: a heading made by the line under it: ${heading}`);
     else if (!isSlug(heading)) wrong.push(`line ${line}: ${whyNotARecordName(heading) ?? 'a date opening it'}: ${heading}`);
     else names.push(heading);
   }
   return { names, wrong };
+}
+
+/** The rules of a document that lack a one line, a status, a check or a text. The only status a rule here has is `active`: the document says what holds today. */
+function unfinished(text: string): string[] {
+  const lines = text.split('\n');
+  const heads = scanMarkdown(text).headings.filter(({ level }) => level === 2);
+  return heads.flatMap(({ line, text: name }, at) => {
+    const [says = '', state = '', ...below] = lines
+      .slice(line, (heads[at + 1]?.line ?? lines.length + 1) - 1)
+      .join('\n')
+      .trim()
+      .split(/\n{2,}/);
+    const [status = '', ...check] = state.split('\n');
+    const wrong: string[] = [];
+    if (!/^\*\*[^*\n]+\.\*\*$/.test(says)) wrong.push('its one line');
+    if (status.trimEnd() !== '**Status:** active') wrong.push('its status');
+    if (!/^\*\*Check:\*\* \S/.test(check.join('\n'))) wrong.push('its check');
+    if (below.length === 0) wrong.push('its text');
+    return wrong.map((what) => `${name}: ${what}`);
+  });
+}
+
+/** The test files of this repository that a document names. One without the folder is a tool's own. */
+function testFiles(text: string): string[] {
+  return [...text.matchAll(/\btests\/[\w./-]*\.test\.ts\b/g)].map(([path]) => path);
 }
 
 /** Each name that is there more than once. */
@@ -99,8 +130,36 @@ describe('reading a document for its names', () => {
     expect(read('## exit-codes\n\n### more-codes\n')).toEqual({ names: ['exit-codes'], wrong: ['line 3: a heading below level 2: more-codes'] });
   });
 
+  it('refuses a second title', () => {
+    expect(read('# Rules\n\n# More\n').wrong).toEqual(['line 3: a title that is not the first line: More']);
+  });
+
   it('counts a name in two places as there twice', () => {
     expect(twice(['exit-codes', 'one-value', 'exit-codes'])).toEqual(['exit-codes']);
+  });
+});
+
+describe('reading a document for its rules', () => {
+  const rule = '## first-rule\n\n**It runs.**\n\n**Status:** active  \n**Check:** `tests/runs.test.ts`\n\nIt runs every day.\n';
+
+  it('takes a rule with a one line, a status, a check and a text', () => {
+    expect(unfinished(`# Rules\n\n${rule}\n${rule.replace('first', 'second')}`)).toEqual([]);
+  });
+
+  it.each([
+    ['its one line', '**It runs.**\n\n', ''],
+    ['its status', 'active', 'retired'],
+    ['its check', 'Check', 'Chek'],
+    ['its status', '**Status:** active  \n', ''],
+    ['its check', ' `tests/runs.test.ts`', ''],
+    ['its text', 'It runs every day.\n', ''],
+  ])('says that a rule lacks %s', (what, from, to) => {
+    expect(unfinished(`${rule.replace(from, to)}\n${rule.replace('first', 'second')}`)).toContain(`first-rule: ${what}`);
+    expect(unfinished(rule.replace(from, to))).toContain(`first-rule: ${what}`);
+  });
+
+  it("finds this repository's test files, and not a tool's", () => {
+    expect(testFiles("`tests/runs.test.ts`, and guard's `cli.test.ts` and `unit/usage.test.ts`")).toEqual(['tests/runs.test.ts']);
   });
 });
 
@@ -125,6 +184,14 @@ describe('the names of this repository', () => {
     expect(read(textOf(path)).names).not.toEqual([]);
   });
 
+  it.each(RULES)('%s: every rule has a one line, a status, a check and a text', (path) => {
+    expect(unfinished(textOf(path))).toEqual([]);
+  });
+
+  it.each(RULES)('%s: a test file of this repository that it names is there', (path) => {
+    expect(testFiles(textOf(path)).filter((file) => !existsSync(join(ROOT, file)))).toEqual([]);
+  });
+
   it.each(RECORDS)('%s: its file name is a name', (path) => {
     expect(path).toMatch(/\.md$/);
     expect(whyNotARecordName(recordName(path))).toBeNull();
@@ -135,8 +202,12 @@ describe('the names of this repository', () => {
   });
 });
 
-describe("spec-graph's configuration", () => {
-  it('leaves out the numbered decisions and nothing else', () => {
-    expect((json('.spec-graph.json') as { readonly ignore: unknown }).ignore).toEqual(['docs/adr/**']);
+describe('what the other checks read', () => {
+  it('is every document for spec-graph, and of docs/ only the numbered decisions are left out', () => {
+    expect(json('.spec-graph.json')).toEqual({ patterns: ['*.md', 'docs/**/*.md'], ignore: ['docs/adr/**'] });
+  });
+
+  it('is every document for spec-guard, which leaves out nothing of docs/', () => {
+    expect((json('.spec-guard.json') as { readonly exclude: unknown }).exclude).toEqual(['dist', 'src/records/scan.ts', 'tests/markdown/reference']);
   });
 });
