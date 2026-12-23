@@ -134,6 +134,7 @@ describe('slugs and anchors', () => {
     ['  trim  ', 'trim'],
     ['! Hello', 'hello'],
     ['a-b_c', 'a-bc'],
+    ['a\tb\u00a0c', 'a-b-c'],
     ['', ''],
   ])('slugs %j as %j', (text, slug) => {
     expect(slugify(text)).toBe(slug);

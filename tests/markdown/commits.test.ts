@@ -52,7 +52,8 @@ describe('commit references', () => {
       'A recommit "a", and commit-ish "b".',
       'commit 123456 is six digits, commit 0123456789abcdef0123456789abcdef012345678 forty-one.',
       'commit abcdef12x runs into a word, commit 1234567_ too, and commit 1234567. ends.',
-      'commit `abcdefg` and commit `123 4567` hold no hash.',
+      'commit `abcdefg` and commit `123 4567` hold no hash, nor does commit `1a2b3c4 x`.',
+      "commit 'c' is between single quotes.",
     );
     expect(references(text)).toEqual([['hash', '1234567', 'commit 1234567']]);
   });

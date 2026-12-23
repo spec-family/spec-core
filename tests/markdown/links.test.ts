@@ -220,7 +220,7 @@ describe('reference links and definitions', () => {
   });
 
   it('is not a definition when prose follows, when it is a footnote, or when the label is empty', () => {
-    for (const text of ['[Note]: this matters', '[^1]: a footnote', '[ ]: x', '    [x]: y', 'a [x]: y', '[x]: <y>"t"', '[x]:']) {
+    for (const text of ['[Note]: this matters', '[^1]: a footnote', '[^1]: footnote', '[ ]: x', '    [x]: y', 'a [x]: y', '[x]: <y>"t"', '[x]:']) {
       expect(links(text).filter((l) => l.form === 'definition'), text).toEqual([]);
     }
   });

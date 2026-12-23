@@ -598,3 +598,101 @@ says, and from which release on, and spec-guard's says of its entries what
 [changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
 says. The check of `changelog-states-the-policy` then no longer says "not so
 in …", and this entry is deleted.
+
+## anchors-no-heading-gives
+
+**Read the anchors that no heading gives here, once two tools need them.**
+
+**Next:** when a second tool resolves an anchor
+
+- **What else names an anchor.** An HTML `id` or `name` in the document,
+  `<a id="x"></a>`, a `{#custom-id}` that a site generator reads, and a
+  fragment written percent-encoded, `#%E6%A6%82%E8%A6%81`, are each an anchor
+  a reader can follow that no heading gives. Each is left to the tool that
+  resolves anchors until two tools need it.
+
+spec-graph is the one tool that resolves anchors, and it reads each of these
+itself. It is done when a second tool resolves an anchor, `src/markdown/` reads
+these for both, each case with a test, and both tools have a release that reads
+them through it. This entry is then deleted.
+
+## inline-comments-end-with-paragraph
+
+**End an inline comment with its paragraph, as CommonMark does.**
+
+**Next:** when `src/markdown/scan.ts` next changes how a comment is read
+
+A comment that opens in the middle of a line runs to the next `-->`, wherever
+that stands
+([commonmark-decides-code](rules/markdown-reading.md#commonmark-decides-code)).
+CommonMark ends it with its paragraph: where no `-->` stands before that, the
+`<!--` is text. The two differ in a document such as this one, which is two
+paragraphs in CommonMark, and here has a comment from the one into the other:
+
+~~~md
+A comment opens with <!-- in the text.
+
+A program closes it with `-->`.
+~~~
+
+No document in the family's repositories had such a comment on 2026-12-24.
+
+A directive that opens in the middle of a line and goes on past a blank line is
+read today, and would be text. No rule may stop running for that without a word.
+
+It is done when an inline comment ends with its paragraph, and each of the four
+tools has a release that reads it so and whose CHANGELOG says so. From that
+release on, a tool that reads directives reports each one that opens in a
+paragraph and is not closed in it. The rule then no longer names the difference,
+and this entry is deleted.
+
+## y-and-n-are-quoted
+
+**Quote `y` and `n` where a front matter value is written back.**
+
+**Next:** when `src/markdown/frontmatter.ts` next changes
+
+[one-key-written-back](rules/markdown-reading.md#one-key-written-back) has a
+value written plain only where it reads back as the same string. YAML 1.1 reads
+`y`, `Y`, `n` and `N` as [booleans](https://yaml.org/type/bool.html), and
+`renderScalar` writes the four plain. So spec-brief, the one tool that writes
+with it, gives a brief of a type named `y` the line `type: y`, which a program
+that reads YAML 1.1 may take for `true`.
+
+It is done when `renderScalar` quotes the four, a test says so, and spec-brief
+has a release with it. The check of
+[one-key-written-back](rules/markdown-reading.md#one-key-written-back) then no
+longer says "not so in …", and this entry is deleted.
+
+## rows-read-alike
+
+**Read a register's rows and an item's name in one way in both tools.**
+
+**Next:** when spec-graph next changes how it reads a register
+
+How a row and a name are read is here once, so that the tools answer alike.
+spec-brief reads both through `findRegisterRows` and `findItemIds`. spec-graph
+finds the item of an annotation through `bindToItems`, and reads the rows and
+the `id` itself. The two tools differ in this:
+
+- **A key cell that opens with an anchor**, as in
+  `` <a id="refund-limit"></a>`refund-limit` ``, which spec-graph's reference
+  shows for a register whose rows a link is to reach. spec-graph reads the key
+  `refund-limit`; spec-brief says that the document has no such row.
+- **An `id` with spaces at its ends**, as in `id=" refund-limit "`. spec-graph
+  takes the spaces off; spec-brief says that the document has no such claim.
+
+The documents of both tools say something else than the rules. spec-brief's
+reference, a hint and its
+[decision on claims and rows](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0012-a-brief-names-the-claims-it-raises.md)
+have the column of the status after that of the key. spec-graph's reference
+names the item below an annotation first, also for one indented under another
+item.
+
+It is done when spec-graph reads the rows and the `id` through spec-core, both
+tools have a release in which the two cases read as they do in spec-graph today,
+and the documents and the hint say what
+[register-rows-by-key](rules/markdown-reading.md#register-rows-by-key) and
+[annotations-bind-below](rules/markdown-reading.md#annotations-bind-below) say.
+The checks of the two rules then no longer say "not so in …", and this entry is
+deleted.

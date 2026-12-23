@@ -126,3 +126,26 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0009 | Consequences | [version-says-what-changes](rules/tool-releases.md#version-says-what-changes) | no | of 2 sentences: 2 reworded |
 | ADR-0009 | Consequences | [support-window-at-stable](todo.md#support-window-at-stable) | no | of 1 sentence: 1 reworded |
 | ADR-0009 | Consequences | obsolete | no | a step that is done |
+| ADR-0004 | Context | [simple-outside-code](rules/markdown-reading.md#simple-outside-code) | yes | |
+| ADR-0004 | Context | obsolete | no | how it was before the decision |
+| ADR-0004 | Decision | [commonmark-decides-code](rules/markdown-reading.md#commonmark-decides-code) | no | of 12 sentences: 1 reworded |
+| ADR-0004 | Decision | [simple-outside-code](rules/markdown-reading.md#simple-outside-code) | no | of 2 sentences: 1 reworded |
+| ADR-0004 | Decision | [unclosed-front-matter](rules/markdown-reading.md#unclosed-front-matter) | no | of 2 sentences: 1 reworded |
+| ADR-0004 | Decision | [keys-of-any-script](rules/markdown-reading.md#keys-of-any-script) | no | of 2 sentences: 1 reworded |
+| ADR-0004 | Decision | [one-key-written-back](rules/markdown-reading.md#one-key-written-back) | no | of 3 sentences: 1 without the label of an amendment |
+| ADR-0004 | Decision | [images-inside-link-text](rules/markdown-reading.md#images-inside-link-text) | yes | |
+| ADR-0004 | Decision | [links-hold-no-links](rules/markdown-reading.md#links-hold-no-links) | yes | |
+| ADR-0004 | Decision | [definitions-open-paragraphs](rules/markdown-reading.md#definitions-open-paragraphs) | no | of 5 sentences: 2 reworded |
+| ADR-0004 | Decision | [three-masks](rules/markdown-reading.md#three-masks) | no | of 6 sentences: 2 reworded |
+| ADR-0004 | Decision | [made-when-first-read](rules/markdown-reading.md#made-when-first-read) | yes | |
+| ADR-0004 | Decision | [claims-open-an-item](rules/markdown-reading.md#claims-open-an-item) | no | of 10 sentences: 1 without the label of an amendment |
+| ADR-0004 | Decision | [commit-references-marked](rules/markdown-reading.md#commit-references-marked) | no | of 13 sentences: 2 reworded, 1 without the label of an amendment, 1 with a link in place of a number |
+| ADR-0004 | Decision | [annotations-bind-below](rules/markdown-reading.md#annotations-bind-below) | no | of 5 sentences: 2 reworded, 1 without the label of an amendment |
+| ADR-0004 | Decision | [register-rows-by-key](rules/markdown-reading.md#register-rows-by-key) | no | of 1 sentence: 1 reworded |
+| ADR-0004 | Decision | [anchors-as-rendered](rules/markdown-reading.md#anchors-as-rendered) | no | of 16 sentences: 2 reworded, 1 without the label of an amendment |
+| ADR-0004 | Decision | obsolete | no | how a fault was found; how it was before the decision; said by another text that stays; the measurement behind a decision; a step that is done |
+| ADR-0004 | Open questions | [anchors-no-heading-gives](todo.md#anchors-no-heading-gives) | no | |
+| ADR-0004 | Open questions | [images-inside-link-text](rules/markdown-reading.md#images-inside-link-text) | no | of 3 sentences: 1 reworded |
+| ADR-0004 | Open questions | [commonmark-decides-code](rules/markdown-reading.md#commonmark-decides-code) | no | of 3 sentences: 1 reworded |
+| ADR-0004 | Open questions | obsolete | no | said by another text that stays |
+| ADR-0004 | Consequences | obsolete | no | a step that is done |
