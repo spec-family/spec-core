@@ -212,16 +212,16 @@ says "not so in", and this entry is deleted.
 `src/glob.ts` does
 
 [last-match-wins](rules/glob-dialects.md#last-match-wins) says what a `!` entry
-of a list takes out that git leaves ignored. Three other texts still say that
-a list reads as a `.gitignore` does:
+of a list takes out that git leaves ignored. These texts still say that a list
+reads as a `.gitignore` does:
 
 - in spec-core the comment over `parseGlobList`: "read the way a `.gitignore`
   reads";
-- in spec-graph the comment over `createGlobMatcher`: "reads the way a
-  `.gitignore` does";
+- in spec-graph the comment over `createGlobMatcher`: "Later patterns win, so"
+  an example "reads the way a `.gitignore` does". The example does, but not
+  every list;
 - in spec-graph the decision that its globs are the family's path dialect: "a
   leading `!` takes a path back out, as a `.gitignore` does". What it says of
   the bare names given to `--ignore` is right.
 
-It is done when each of the three names the difference. Then this entry is
-deleted.
+It is done when each of them names the difference. Then this entry is deleted.

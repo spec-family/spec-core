@@ -82,9 +82,9 @@ Shared by all three:
   order, last match wins, as `.gitignore` does.
 
   *Amended 2026-12-23*: **in a list, a `!` entry takes out all that it
-  matches.** The text above says "as `.gitignore` does", and git differs in
-  two ways. After `build/`, `!build/x` takes `build/x` out of the list, and
-  after `*.log`, `!keep/` takes `keep/a.log` out; git leaves both ignored.
+  matches.** The text above says "as `.gitignore` does", and git does not. After
+  `build/`, `!build/x` takes `build/x` out of the list, and after `*.log`,
+  `!keep/` takes `keep/a.log` out; git leaves both ignored.
 
 **One engine**: a Thompson automaton over code points, simulated with a set of
 live states. Matching costs at most the automaton's size times the path's

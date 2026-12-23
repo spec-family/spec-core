@@ -17,8 +17,9 @@ is required, which only the type `GlobOptions` says
 The tools read the same syntax against different things, and these differences
 are the point:
 
-- spec-brief, spec-graph and spec-harness match a pattern against the whole
-  path.
+- spec-brief, spec-graph and the scopes of spec-harness match a pattern
+  against the whole path; spec-harness reads the names of manifests as `glob=`
+  is read.
 
 - spec-guard's `glob=` follows ripgrep's `-g`: a pattern with no `/` is
   matched against the file name at any depth.
