@@ -76,3 +76,23 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0003 | Decision | [apart-before-any-search](rules/glob-dialects.md#apart-before-any-search) | no | of 16 sentences: 7 reworded, 1 without the label of an amendment |
 | ADR-0003 | Decision | obsolete | no | how a fault was found; a pointer to another passage; how it was before the decision; replaced by a later text; said by another text that stays |
 | ADR-0003 | Consequences for each tool | [regex-without-regexp](rules/glob-dialects.md#regex-without-regexp) | no | of 1 sentence: 1 reworded |
+| ADR-0005 | Paths and patterns | [paths-compare-case-sensitively](rules/document-status.md#paths-compare-case-sensitively) | no | of 2 sentences: 1 with a link in place of a number |
+| ADR-0005 | Paths and patterns | [roots-name-module-folders](rules/document-status.md#roots-name-module-folders) | no | of 14 sentences: 1 reworded, 1 without the label of an amendment, 1 with a link in place of a number |
+| ADR-0005 | Paths and patterns | obsolete | no | a step that is done |
+| ADR-0005 | Documents and state | [document-is-the-record](rules/document-status.md#document-is-the-record) | no | of 3 sentences: 1 reworded |
+| ADR-0005 | Documents and state | [where-a-status-is-read](rules/document-status.md#where-a-status-is-read) | no | of 10 sentences: 7 reworded, 2 without the label of an amendment |
+| ADR-0005 | Documents and state | [status-section-is-history](rules/document-status.md#status-section-is-history) | no | of 11 sentences: 2 reworded, 1 without the label of an amendment |
+| ADR-0005 | Documents and state | [deliberate-differences](rules/document-status.md#deliberate-differences) | no | of 7 sentences: 3 reworded |
+| ADR-0005 | Documents and state | [status-not-read-by-path](rules/document-status.md#status-not-read-by-path) | no | of 11 sentences: 5 reworded, 1 without the label of an amendment, 1 with a link in place of a number |
+| ADR-0005 | Documents and state | [state-outside-the-tree](rules/document-status.md#state-outside-the-tree) | no | of 2 sentences: 2 reworded |
+| ADR-0005 | Documents and state | [lifecycle-words](rules/document-status.md#lifecycle-words) | no | of 10 sentences: 6 reworded |
+| ADR-0005 | Documents and state | [2026-11-12-deferred-is-not-in-force](records/2026-11-12-deferred-is-not-in-force.md) | no | of 8 sentences: 1 without the label of an amendment, 1 with a link in place of a number |
+| ADR-0005 | Documents and state | [paused-items-kept](rules/document-status.md#paused-items-kept) | no | of 3 sentences: 1 without the label of an amendment, 1 with a link in place of a number |
+| ADR-0005 | Documents and state | [premises-and-goals](rules/document-status.md#premises-and-goals) | no | of 2 sentences: 1 reworded |
+| ADR-0005 | Documents and state | [status-words-in-english](rules/document-status.md#status-words-in-english) | no | of 6 sentences: 3 reworded, 1 without the label of an amendment |
+| ADR-0005 | Documents and state | [record-names-read-once](rules/document-status.md#record-names-read-once) | no | of 3 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0005 | Documents and state | obsolete | no | a step that is done; said by another text that stays; the measurement behind a decision; replaced by a later text |
+| ADR-0005 | People | [two-human-gates](rules/document-status.md#two-human-gates) | yes | |
+| ADR-0005 | People | [rulings-cannot-be-forged](rules/document-status.md#rulings-cannot-be-forged) | yes | |
+| ADR-0005 | People | [rule-files-need-a-person](rules/document-status.md#rule-files-need-a-person) | no | of 5 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0005 | Consequences | [breaking-a-clause-needs-a-record](rules/document-status.md#breaking-a-clause-needs-a-record) | no | of 1 sentence: 1 reworded |
