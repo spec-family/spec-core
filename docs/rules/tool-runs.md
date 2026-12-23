@@ -57,7 +57,8 @@ on.
 **Check:** each tool: `cli-contracts.test.ts` in guard, `cli.test.ts` in graph
 and brief, `integration/cli.test.ts` in harness; the launcher: `e2e.test.ts`
 in guard, `bin.test.ts` in graph and brief; unchecked: a launcher whose stream
-fails for another reason, a full disk
+fails for another reason, a full disk; not so in spec-graph, where some
+refusals take two or three lines
 
 **An exit `2` a tool could foresee says so in a line.** `unexpected error:`
 and a stack are for an error none of the tool's code names, so that a report
@@ -106,7 +107,8 @@ in harness; a number out of range, in graph: `cli-options.test.ts`; a
 configuration that is a directory: `config.test.ts` in guard,
 `integration/cli.test.ts` in harness; an argument the server does not take:
 `query.test.ts` in guard; a variable that is off for `0`, `false` and empty:
-`report.test.ts` in graph
+`report.test.ts` in graph; not so in spec-graph, where some refusals take two
+or three lines
 
 **An input that is set and names nothing is refused.**
 

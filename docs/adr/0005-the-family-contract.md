@@ -319,6 +319,12 @@ tool's CLAUDE.md can point.
   and spec-harness printed the version, spec-graph and spec-guard the help.
   It is refused, exit `2`, with a line that names both.
 
+  *Amended 2026-12-23*: **a line that is wrong by itself is refused with
+  `--help` or `--version` on it.** The text above says "in any other way".
+  What only the disk can tell, such as a `--root` that is not there, and what
+  a command still needs, may be answered with the help: spec-brief,
+  spec-graph and spec-guard answer both, and spec-harness the second.
+
   *Amended 2026-10-19*: **on Windows a drive letter names its volume in
   either case.** Two values of a path option are compared as each is
   resolved, without asking the disk, and Node's `path.resolve` keeps the
