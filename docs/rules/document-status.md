@@ -7,20 +7,22 @@ them, they win.
 
 ## paths-compare-case-sensitively
 
-**Paths are POSIX and case-sensitive, except one a tool is asked about.**
+**Case counts, except in a path spec-guard or spec-harness is asked about.**
 
 **Status:** active  
 **Check:** `tests/path.test.ts`, "repository paths"; spec-guard's
 `case.test.ts` and `glob-contracts.test.ts`; spec-harness's
-`integration/guard.test.ts`; not so in spec-graph for the target of a link,
-nor, on a disk that ignores case, in spec-guard for `specs` and `roots` and in
-spec-brief for `briefs` and `archive`
+`integration/guard.test.ts`; unchecked: that spec-guard's `cites` and MCP
+server take a path as the disk spells it; not so in spec-graph for the target
+of a link, nor, on a disk that ignores case, in spec-guard for `specs` and
+`roots` and in spec-brief for `briefs` and `archive`
 
 - Paths are repository-relative POSIX, compared **case-sensitively on every
-  host**. spec-guard's `query`, `impact` and `cites`, and spec-harness, first
-  take a path that they are asked about as the disk spells it, so that another
-  spelling does not get past a rule or a protection. Globs are one of three
-  named dialects ([dialect-is-named](glob-dialects.md#dialect-is-named)).
+  host**. spec-guard's `query`, `impact`, `cites` and MCP server, and
+  spec-harness's `guard`, hook and `check_path`, first take a path that they
+  are asked about as the disk spells it, so that another spelling does not get
+  past a rule or a protection. Globs are one of three named dialects
+  ([dialect-is-named](glob-dialects.md#dialect-is-named)).
 
 ## roots-name-module-folders
 

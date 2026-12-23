@@ -235,8 +235,9 @@ It is done when each of them names the difference. Then this entry is deleted.
 [deliberate-differences](rules/document-status.md#deliberate-differences)
 names the three differences that are deliberate. Any other is not decided yet,
 except what a rule in `docs/rules/document-status.md` says of one tool by its
-name or leaves to each tool. Those that are known, the first two to be settled
-first:
+name or leaves to each tool. `Archived` in a later paragraph and a name such
+as `0003-template-engine.md` are open although a rule names one tool there.
+Those that are known, the first two to be settled first:
 
 - **Two words in one value.** spec-guard takes the first word. spec-graph
   looks for a word anywhere, and for a retirement first. So `Accepted, amends
@@ -310,9 +311,9 @@ longer says "not so in spec-guard", and this entry is deleted.
 **Next:** when one of the tools below next changes how it finds a file
 
 [paths-compare-case-sensitively](rules/document-status.md#paths-compare-case-sensitively)
-says that case counts on every host, except in a path that a tool is asked
-about. That exception is decided, and stays. Case does not count in these
-places either:
+says that case counts on every host, except in a path that spec-guard or
+spec-harness is asked about. That exception is decided, and stays. Case does
+not count in these places either:
 
 - In spec-graph a link to `B.md` finds the file `b.md` on every host, by a
   decision of its own.
@@ -348,6 +349,9 @@ The behaviour is there, and no test asks for it:
 - [roots-name-module-folders](rules/document-status.md#roots-name-module-folders):
   in spec-guard, that no flag sets `roots`, that a glob with `[` or `!` is
   refused, and that a folder after the first must be there.
+- [paths-compare-case-sensitively](rules/document-status.md#paths-compare-case-sensitively):
+  in spec-guard, that `cites` and the MCP server take a path as the disk spells
+  it.
 - [state-outside-the-tree](rules/document-status.md#state-outside-the-tree):
   in spec-harness, that a sandbox is made outside the working tree.
 

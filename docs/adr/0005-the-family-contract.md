@@ -648,10 +648,11 @@ tool's CLAUDE.md can point.
 - Paths are repository-relative POSIX, compared **case-sensitively on every
   host**. Globs are one of three named dialects (ADR-0003).
 
-  *Amended 2026-12-23*: **a path that a tool is asked about is first taken as
-  the disk spells it**, so that another spelling does not get past a rule or a
-  protection. The text above has no exception. spec-guard's `query`, `impact`
-  and `cites`, and spec-harness, do so already, and document it.
+  *Amended 2026-12-23*: **a path that spec-guard or spec-harness is asked
+  about is first taken as the disk spells it**, so that another spelling does
+  not get past a rule or a protection. The text above has no exception.
+  spec-guard's `query`, `impact`, `cites` and MCP server, and spec-harness's
+  `guard`, hook and `check_path`, do so already.
 
 - *Amended 2026-12-06*: **`roots` names the folders where module names
   start.** A Lean import, like a Java package or a Python module, names a
