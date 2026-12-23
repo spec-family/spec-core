@@ -167,3 +167,22 @@ reads that file line by line at `\n`, so what counts as one signer stays.
 It is done when a test in spec-harness holds those numbers to the rule, or the
 rule names this file as an exception. The rule's check then no longer has
 spec-harness under "not so in", and this entry is deleted.
+
+## glob-options-stay-required
+
+**Hold by a test that a glob's dialect and its case have to be given.**
+
+**Next:** when `tests/pattern/glob.test.ts` next changes
+
+[dialect-is-named](rules/glob-dialects.md#dialect-is-named) and
+[characters-and-case](rules/glob-dialects.md#characters-and-case) say that
+`dialect` and `caseSensitive` are required and have no default. Only the type
+`GlobOptions` says so in the source. If either gets a default there, the
+typecheck and the tests in `tests/pattern/` still pass. A caller without types
+is not refused: without `caseSensitive` case is ignored, and without `dialect`
+a literal is a file and nothing else.
+
+It is done when a test calls `parseGlob` without each of the two under
+`// @ts-expect-error`, so that `npm run lint` fails once one may be left out.
+The checks of the two rules then name that test and no longer say
+"unchecked", and this entry is deleted.
