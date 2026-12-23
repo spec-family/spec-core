@@ -696,3 +696,35 @@ and the documents and the hint say what
 [annotations-bind-below](rules/markdown-reading.md#annotations-bind-below) say.
 The checks of the two rules then no longer say "not so in …", and this entry is
 deleted.
+
+## claims-under-any-marker
+
+**Read a claim wherever the marker of its item stands.**
+
+**Next:** when `src/markdown/lists.ts` next changes how an item is read
+
+[claims-open-an-item](rules/markdown-reading.md#claims-open-an-item) says that a
+list item whose text opens with a label in a code span is a claim, and a nested
+item one of its own. `findClaims` reads the last item of this document, and not
+the two before it, though CommonMark shows a label at the start of each:
+
+~~~md
+-
+  `Implemented`: the label is on the line under a bare marker
+
+- - `Implemented`: the item is on its parent's marker line
+
+- `Implemented`: the label follows the marker
+~~~
+
+`spec-guard claims` asks for no evidence for the first two. It says only that a
+label stands in prose. spec-graph counts neither, and where a brief names one,
+spec-brief says that the document has no such claim.
+
+No document in the family's repositories had a claim written so on 2026-12-24.
+
+It is done when both are read as claims, a test says so of each, and
+spec-guard, spec-graph and spec-brief, which read claims, each have a release
+with it whose CHANGELOG says that more is read. The check of
+[claims-open-an-item](rules/markdown-reading.md#claims-open-an-item) then no
+longer says "not so in …", and this entry is deleted.

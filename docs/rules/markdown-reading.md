@@ -218,7 +218,8 @@ since headings are read from both masks and every tool reads headings.
 **A claim is an item that opens with a label in a code span.**
 
 **Status:** active  
-**Check:** `tests/markdown/claims.test.ts`
+**Check:** `tests/markdown/claims.test.ts`; not so in `findClaims` for a label
+on the line under a bare marker, nor for an item on its parent's marker line
 
 **Claims, read here.** A consumer of the family marks each item of its
 specifications with how far it holds, `` - `Implemented`: `` or
