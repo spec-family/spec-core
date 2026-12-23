@@ -187,8 +187,10 @@ spelling of off that both read.
 **An unmatched pattern among several is named, and most commands refuse it.**
 
 **Status:** active  
-**Check:** spec-guard's `unmatched-specs.test.ts`; spec-graph's
-`cli-unread.test.ts`
+**Check:** spec-guard's `unmatched-specs.test.ts`; for `--family`,
+spec-graph's `cli-unread.test.ts`; not so in spec-graph's `check`, `graph` and
+`query`, which say nothing of a pattern of documents that matches none beside
+others that do
 
 **A pattern among several that matches no file is refused.**
 

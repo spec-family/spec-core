@@ -54,13 +54,32 @@ turn a run red, and a minor is the one upgrade a user reads before taking.
 - **Deprecation.** A flag, configuration key or JSON field is deprecated with
   a warning for at least one minor release before it is removed, unless
   keeping it is a security problem.
+
+  *Amended 2026-12-24*: **a JSON field is announced in the CHANGELOG before it
+  goes.** The text above has a field deprecated with a warning too. A document
+  in JSON has no place for one that a script would see. So the CHANGELOG says at
+  least one minor release ahead that the field goes, with the same exception,
+  and from then on the field that replaces it, if there is one, stands beside
+  it.
+
 - **Batching.** One release per tool per round of work, carrying everything
   the round changed in that tool, not one per merged fix.
+
+  *Amended 2026-12-24*: **a round can have a further release, for what cannot
+  wait**: a security fix, a fix for a fault that a repository has met, or a
+  change that another tool or repository waits for. Its pull request says which.
+
 - **The CHANGELOG says so.** Each tool's CHANGELOG opens with this policy in
   two or three sentences and a link here, and promises nothing its history
   does not keep. An entry is a sentence or two of what a user sees; one under
   *Changed* ends with an `Upgrading:` line saying what to do, and the details
   are in the ADR it links to.
+
+  *Amended 2026-12-24*: **an entry opens with a bold sentence that says what
+  changes for a user**, and has no fixed length after it. An entry under
+  *Breaking* or *Changed* that asks nothing of a user needs no `Upgrading:`
+  line.
+
 - **spec-core has no versions.** It is not published (ADR-0001); its
   CHANGELOG says what a tool's next copy brings, and the tool's release that
   copies it classifies each change by this rule.
