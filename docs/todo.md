@@ -422,8 +422,10 @@ and `impact` of spec-guard (`unmatchedSpecs`).
 
 What is missing is added beside what a document has, and moves no number. A
 field that goes, is renamed or gets another meaning, as `ok` and `file` do here,
-moves the number of its command, with an `Upgrading:` line in the CHANGELOG, and
-only after a release of spec-harness that reads the new number, where
+moves the number of its command, with an `Upgrading:` line in the CHANGELOG,
+which announces it a minor release ahead
+([deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed)),
+and only after a release of spec-harness that reads the new number, where
 spec-harness reads that command. A command that gets a number of its own starts
 from the one it has today. Where `file` starts elsewhere, an issue in GitLab
 whose fingerprint holds the path closes and opens once more, and the
@@ -509,3 +511,90 @@ It is done when all of these write the family's words, and a plugin may use
 `warn` and `info`. The tools go on reading `warn`, `info` and `pretty`
 wherever they read them today, and the tests that hold this stay. The check of
 the rule then no longer says "not so in …", and this entry is deleted.
+
+## support-window-at-stable
+
+**State a support window in each tool before its 1.0.**
+
+**Next:** when one of the two conditions below holds
+
+Before 1.0 only the latest minor release of a tool gets security fixes, and the
+`SECURITY.md` of each tool says so. A tool states a window when it goes to 1.0,
+and [what-stable-takes](rules/tool-releases.md#what-stable-takes) says how long
+that one is. Whether a tool needs one earlier is open.
+
+- Take this up when a tool meets the first two conditions for 1.0, or when a
+  tool's users ask for a support window before then.
+
+It is done when the `SECURITY.md` of each of the four tools says which versions
+get which fixes, and for how long. A window that starts before 1.0, or that is
+another one than the rule has, is the maintainer's to decide, and a record says
+what was decided. This entry is then deleted.
+
+## graph-refuses-unmatched-patterns
+
+**Have spec-graph refuse a pattern of documents that matches none.**
+
+**Next:** when spec-graph next plans a minor release
+
+[unmatched-pattern-refused](rules/tool-runs.md#unmatched-pattern-refused) has a
+pattern among several that matches no file refused, so that a misspelled name
+does not pass for a document that was checked. spec-graph 0.32.1 does not do
+so. `spec-graph check docs/one.md docs/tow.md`, where the second file is not
+there, exits `0` and does not name it. That is so in every format, and under
+`--strict`. Alone, the same name exits `2`. `graph` and `query` do the same, and
+so do all three with a pattern under `patterns` in `.spec-graph.json`.
+
+It is done when `check`, `graph` and `query` each refuse such a pattern by name,
+exit `2`, whether it was typed or stands under `patterns`, and a test for each
+of the six cases shows it. The patterns that spec-graph uses when nobody names
+one are not refused. An exclusion that matches nothing is refused, as in
+spec-guard. That turns runs red that pass today, so it goes out in a minor
+release, with an `Upgrading:` line that says to correct the pattern or to take
+it out. The rule's check then no longer says "not so in …", and this entry is
+deleted.
+
+## guard-entries-run-node
+
+**Have spec-guard's documents start its server and its hook with `node`.**
+
+**Next:** when spec-guard next changes its reference
+
+[full-package-names](rules/tool-releases.md#full-package-names) has a hook or a
+server entry in a project run `node` with the path of the installed file. In
+spec-guard 0.39.0 two documents show
+`npx --no-install @spec-family/spec-guard` in its place:
+`docs/reference/query-and-mcp.md` in the entry for the server, and
+`docs/reference/ci.md` in the pre-commit hook. On Windows `npx` is a `.cmd`
+file, which a program that uses no shell does not start; the first document says
+so itself.
+
+It is done when both run
+`node node_modules/@spec-family/spec-guard/bin/spec-guard.js` with the
+arguments they have today, the paragraphs beside them no longer explain `npx`,
+and a test in spec-guard fails where one of them runs `npx`. The rule's check
+then no longer says "not so in …", and this entry is deleted.
+
+## openings-say-what-is-kept
+
+**Correct what the CHANGELOGs of the four tools promise at their start.**
+
+**Next:** when one of the four tools next has a release
+
+[changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
+has the opening of a CHANGELOG promise nothing that its history does not keep.
+Two promises are not kept:
+
+- Those of spec-brief, spec-graph and spec-harness say that a JSON field is
+  removed only after a release that warns of it. spec-brief 0.16.0, spec-graph
+  0.27.0 and spec-harness 0.27.0 removed fields without one.
+- That of spec-guard says that each entry under *Changed* says what to do when
+  upgrading. Eleven of them since 0.17.0 do not, nearly all because there is
+  nothing to do.
+
+It is done when the first three say of a JSON field what
+[deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed)
+says, and from which release on, and spec-guard's says of its entries what
+[changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
+says. The check of `changelog-states-the-policy` then no longer says "not so
+in …", and this entry is deleted.
