@@ -45,10 +45,9 @@ The four tools are released together, a round at a time. In rounds 28 and 29
 they were to keep their JSON fields and exit codes as they were: that is the
 freeze.
 
-Decided by the maintainer on 2026-11-12. spec-guard follows in round 30, the
-first round after the freeze: a document that ran its directives would stop
-running them, and a run that failed on one would pass, which the freeze keeps
-for a later minor.
+spec-guard follows in round 30, the first round after the freeze: a document
+that ran its directives would stop running them, and a run that failed on one
+would pass, which the freeze keeps for a later minor.
 
 ## Rules changed
 

@@ -7,24 +7,30 @@ them, they win.
 
 ## paths-compare-case-sensitively
 
-**Paths are POSIX and case-sensitive on every host.**
+**Paths are POSIX and case-sensitive, except one a tool is asked about.**
 
 **Status:** active  
 **Check:** `tests/path.test.ts`, "repository paths"; spec-guard's
-`case.test.ts` and `glob-contracts.test.ts`; not so in spec-graph for the
-target of a link, nor, on a disk that ignores case, in spec-guard for `specs`
-and `roots` and in spec-harness for a path it is given
+`case.test.ts` and `glob-contracts.test.ts`; spec-harness's
+`integration/guard.test.ts`; not so in spec-graph for the target of a link,
+nor, on a disk that ignores case, in spec-guard for `specs` and `roots` and in
+spec-brief for `briefs` and `archive`
 
 - Paths are repository-relative POSIX, compared **case-sensitively on every
-  host**. Globs are one of three named dialects
-  ([dialect-is-named](glob-dialects.md#dialect-is-named)).
+  host**. spec-guard's `query`, `impact` and `cites`, and spec-harness, first
+  take a path that they are asked about as the disk spells it, so that another
+  spelling does not get past a rule or a protection. Globs are one of three
+  named dialects ([dialect-is-named](glob-dialects.md#dialect-is-named)).
 
 ## roots-name-module-folders
 
 **`roots` names the folders module names start from.**
 
 **Status:** active  
-**Check:** spec-guard's `lean-roots.test.ts`
+**Check:** spec-guard's `lean-roots.test.ts`; not so for one folder in two
+spellings, as `lib` and `lib/`, which is taken; unchecked: that no flag sets
+it, that a glob with `[` or `!` is refused, and that a folder after the first
+must be there
 
 - **`roots` names the folders where module names start.** A Lean import, like
   a Java package or a Python module, names a file from a source folder and not
@@ -82,8 +88,9 @@ repository accepts, only when a person asks for it
 `status-history.test.ts`, `extract-documents.test.ts` and
 `lifecycle-vocabulary.test.ts` in spec-graph; `unit/reader.test.ts` in
 spec-harness; `dialects.test.ts` in spec-brief; not so in spec-guard, which
-reads the wider table too where another header holds a status word, nor in
-spec-graph for front matter in TOML
+also reads a table by its header where another header holds a status word, as
+`Approved by`, and which stops at a front matter `status:` with nothing in it,
+nor in spec-graph for front matter in TOML
 
 - **Where a status is read.** Front matter first: `status`, and the other keys
   a tool's reference documents list; in spec-graph the `status` of its own
@@ -98,32 +105,34 @@ spec-graph for front matter in TOML
   status. It ranks after a `## Status` section and before a label, and front
   matter still wins. A legend of status words or a register of documents is
   not the document's own status, so a table after the first `##` is never read
-  for one, and a wider table before it only in the shape that the last item of
+  for one, and a table of another shape before it only as the last item of
   this rule gives.
 
   **A `Status:` label may open a bullet list item**, as MADR 2 writes it: `*
   Status: accepted`, `- Status: superseded by [ADR-0005](0005-example.md)`.
   The marker is `-`, `*` or `+` followed by a space or a tab, with at most
   three spaces before it. An ordered item (`1. Status: …`) is not read, nor
-  one with a tab or more than three spaces before it; a nested item with two
-  or three is read as any other. The first label before the document's first
-  `##` heading counts, and the value is read by the same rules as a label on a
-  line of its own.
+  one with more than three spaces before it, nor one by itself with a tab
+  before it; a nested item with two or three spaces, or a tab, is read as any
+  other. The first label before the document's first `##` heading counts, and
+  the value is read by the same rules as a label on a line of its own.
 
-  - One wider table is read: before the first `##` heading, with one row,
-    under a header that names a status key and whose other headers are names
-    and no status. None of those is empty or names the documents of a
-    register, as `ID` and `ADR` do. The status is that row's cell under the
-    key.
+  - One more table is read, whatever its number of columns: before the first
+    `##` heading, with one row, under a header that names a status key and
+    whose other headers are names and no status. None of those is empty or
+    names the documents of a register, as `ID` and `ADR` do. The status is
+    that row's cell under the key. Any other table of two columns is read by
+    its left cells, as the first paragraph of this rule says.
 
 ## status-section-is-history
 
 **A `## Status` section is read whole, as history.**
 
 **Status:** active  
-**Check:** `status-history.test.ts` in spec-guard and spec-graph; not so in
-spec-graph, which stops at code in the section, and which takes a retirement
-word that the first line or an entry only mentions
+**Check:** `status-history.test.ts` in spec-guard and spec-graph; unchecked:
+that a numbered list is not read as a history; not so in spec-graph, which
+stops at code in the section, and which takes a retirement word that the first
+line or an entry only mentions
 
 **A status section is read as a history, and a value as it is written.**
 spec-graph and spec-guard both do so, each with its own words:
@@ -155,26 +164,33 @@ spec-graph and spec-guard both do so, each with its own words:
 **Where spec-graph and spec-guard differ on purpose.**
 
 **Status:** active  
-**Check:** `status-history.test.ts` in spec-guard and spec-graph; unchecked: a
-plain status, such as `accepted`, in a file named a template, in both, and in
-spec-guard a value in braces
+**Check:** `status-history.test.ts` in spec-guard and spec-graph; for the
+words `spec-status.test.ts` in spec-guard and `lifecycle-vocabulary.test.ts`
+in spec-graph; unchecked: a plain status, such as `accepted`, in a file named
+a template, in both, and in spec-guard a value in braces
 
 **These differences between spec-graph and spec-guard are deliberate; any
-other that no rule of this document names is not decided yet.** The first is a
-word a tool does not know, in the last entry of a list under `## Status`,
-where no entry retires the document: spec-graph passes over that entry and
-reads the last one whose word it knows, and spec-guard, for which the last
-entry that opens with any word is the status, keeps the document in force, as
-it does for an unknown word everywhere. Its rules then run, which errs toward
-checking and never toward a false green. The second is a template. spec-graph
-reads no status in a file with the word `template` in its name
-(`adr-template.md`, `0000-template.md`) or in a value that offers a choice
-(`{proposed | accepted | ...}`), since its status is a placeholder. spec-guard
-keeps reading a template file's status, which withholds it where the
-placeholder says `proposed` or `superseded`: in spec-guard no status means in
-force, and a template's directives are examples, not rules to run. A value in
-braces opens with no word, so spec-guard keeps that document in force and says
-its status cannot be read, the warning a field left unfilled should raise.
+other is not decided yet, except what a rule in
+`docs/rules/document-status.md` says of one tool by its name or leaves to each
+tool.** The first is a word a tool does not know, in the last entry of a list
+under `## Status`, where no entry retires the document: spec-graph passes over
+that entry and reads the last one whose word it knows, and spec-guard, for
+which the last entry that opens with any word is the status, keeps the
+document in force, as it does for an unknown word everywhere. Its rules then
+run, which errs toward checking and never toward a false green. The second is
+a template. spec-graph reads no status in a file with the word `template` in
+its name (`adr-template.md`, `0000-template.md`) or in a value that offers a
+choice (`{proposed | accepted | ...}`), since its status is a placeholder.
+spec-guard keeps reading a template file's status, which withholds it where
+the placeholder says `proposed` or `superseded`: in spec-guard no status means
+in force, and a template's directives are examples, not rules to run. A value
+in braces opens with no word, so spec-guard keeps that document in force and
+says its status cannot be read, the warning a field left unfilled should
+raise. The third is the words: spec-graph knows more of them than spec-guard
+for a document that is retired or a draft, such as `obsolete` and `in
+progress`, and spec-guard keeps such a document in force on purpose, so that
+no rule stops because of a word nobody decided about. `superceded`, the
+spelling of adr-tools, is not decided yet.
 
 ## status-not-read-by-path
 
@@ -182,8 +198,9 @@ its status cannot be read, the warning a field left unfilled should raise.
 
 **Status:** active  
 **Check:** `ignore-status.test.ts` in spec-guard and spec-graph; not so in
-spec-guard, where a glob with no `/` names a file at any depth, and where
-`true` still warns of a status that cannot be read
+spec-guard, where a glob with no `/` names a file at any depth, where with
+`true` a run still warns of a status it cannot read and `query` still names
+the status, and whose `cites` does not read the key
 
 **A repository can say which documents' status is not read.** spec-guard and
 spec-graph each take the configuration key `ignoreStatus`: `true` for every
@@ -217,7 +234,7 @@ everywhere else a status is read.
 
 ## state-outside-the-tree
 
-**Work in flight is kept outside the working tree.**
+**What lives only while work is in flight is kept outside the working tree.**
 
 **Status:** active  
 **Check:** spec-harness's `integration/edges.test.ts`, "keeps state under the
@@ -241,15 +258,15 @@ that nothing is written anywhere else
 
 **Status:** active  
 **Check:** spec-guard's `spec-status.test.ts`; spec-graph's
-`lifecycle-vocabulary.test.ts`; spec-brief's `corpus.test.ts`, `rules.test.ts`
-and `schedule.test.ts`
+`lifecycle-vocabulary.test.ts` and `history.test.ts`; spec-brief's
+`corpus.test.ts`, `rules.test.ts` and `schedule.test.ts`
 
 - **These lifecycle words mean the same in every tool that reads them:**
 
   | status | spec-brief | spec-guard executes assertions | spec-graph |
   | --- | --- | --- | --- |
-  | `draft`, `proposed` | `draft` only: a brief not yet active | no | not yet in force |
-  | `accepted`, `active` | `active` only: the round in progress | yes | in force |
+  | `draft`, `proposed` | `draft` only, by default: a brief not yet active | no | not yet in force |
+  | `accepted`, `active` | `active` only, by default: the round in progress | yes | in force |
   | `rejected`, `deprecated`, `superseded` | - | no | retired |
   | `deferred` | a brief set aside: not scheduled, not active | no | retired: absorbs no new work |
   | `archived` | a closed round, frozen | no | **a record, not retired**: depending on it is normal |
@@ -257,9 +274,8 @@ and `schedule.test.ts`
   A `deferred` document binds in no tool until it is taken up again.
   spec-guard executes none of its directives, as for `draft`, and lists it
   with the other documents not in force; spec-graph reads it as retired. A
-  word that is not in the table can be read by one tool alone: `withdrawn` and
-  `postponed` are retired in spec-graph, and spec-guard knows neither, so it
-  keeps such a document in force.
+  word that is not in the table can be read by one tool alone, as
+  [deliberate-differences](#deliberate-differences) says.
 
 ## paused-items-kept
 
@@ -281,8 +297,9 @@ stale premise.
 **Premises run on every build, goals when a round closes.**
 
 **Status:** active  
-**Check:** spec-harness's `integration/premises-cli.test.ts`, and
-`integration/audit.test.ts` for the goals
+**Check:** spec-harness's `integration/premises-cli.test.ts` and
+`integration/premises-and-plugin.test.ts`, and `integration/audit.test.ts` for
+the goals
 
 A premise a brief asserts (the defect still exists) and a goal it asserts (the
 fix is in) are different: premises run on every build with `--ignore-status`
@@ -292,7 +309,7 @@ premises` runs the premises, and `spec-harness audit` the goals.
 
 ## status-words-in-english
 
-**Status words are English, but for those a repository names itself.**
+**Status words are English, except those a repository names itself.**
 
 **Status:** active  
 **Check:** spec-guard's `spec-status.test.ts`; spec-graph's
@@ -300,11 +317,11 @@ premises` runs the premises, and `spec-harness audit` the goals.
 spec-harness's `unit/reader.test.ts`; unchecked: a full-width colon after a
 status label
 
-**Status words are English in every tool.** No tool reads a document's status
-word or status key in another language, `狀態` and `状态` among them, nor a
-full-width colon after a status label. But spec-brief reads the key and the
-words that a repository names in the `status` setting of its configuration, in
-any language.
+**Status words are English in every tool, except those a repository names
+itself.** No tool reads a document's status word or status key in another
+language, `狀態` and `状态` among them, nor a full-width colon after a status
+label. But spec-brief reads the key and the words that a repository names in
+the `status` setting of its configuration, in any language.
 
 A document may be written in any language and writes its status in English:
 `status: superseded` in front matter, or `Superseded by ADR-0007` under a `##
@@ -393,7 +410,9 @@ what to set
 
 **Status:** active  
 **Check:** unchecked: for each departure that a check in these documents
-names, a reviewer looks for the tool's record of why
+names, a reviewer looks for the tool's record of why, and in each AGENTS.md
+for the link, which in spec-graph, spec-brief and spec-harness leads to the
+contract's section on names
 
 Each tool's AGENTS.md links to the family's contract in spec-core instead of
 restating it, and a tool that breaks a clause of it records why, in a record

@@ -647,6 +647,12 @@ tool's CLAUDE.md can point.
 
 - Paths are repository-relative POSIX, compared **case-sensitively on every
   host**. Globs are one of three named dialects (ADR-0003).
+
+  *Amended 2026-12-23*: **a path that a tool is asked about is first taken as
+  the disk spells it**, so that another spelling does not get past a rule or a
+  protection. The text above has no exception. spec-guard's `query`, `impact`
+  and `cites`, and spec-harness, do so already, and document it.
+
 - *Amended 2026-12-06*: **`roots` names the folders where module names
   start.** A Lean import, like a Java package or a Python module, names a
   file from a source folder and not from the repository root, so a tool that
@@ -758,12 +764,15 @@ tool's CLAUDE.md can point.
   that document in force and says its status cannot be read, the warning a
   field left unfilled should raise.
 
-  *Amended 2026-12-23*: **any other difference between the two tools is not
-  decided yet.** The text above says that two are deliberate, and reads as if
-  there were no more. There are. In `Accepted, superseded by ADR-9`
-  spec-graph finds the second word and retires the document, and spec-guard
-  takes the first and runs its rules. `docs/todo.md` lists those that are
-  known, to be settled one at a time.
+  *Amended 2026-12-23*: **three differences are deliberate: the two above, and
+  the words.** spec-graph knows more words than spec-guard for a document that
+  is retired or a draft, such as `obsolete` and `in progress`, and spec-guard
+  keeps such a document in force on purpose (its ADR-0010), so that no rule
+  stops because of a word nobody decided about. Any other difference is not
+  decided yet, except what a rule in `docs/rules/document-status.md` says of
+  one tool by its name or leaves to each tool. So which word counts where a
+  value has two of them is open, and the spelling `superceded` too.
+  `docs/todo.md` lists those that are known.
 
   *Amended 2026-11-11*: **a repository can say which documents' status is not
   read.** spec-guard and spec-graph each take the configuration key
