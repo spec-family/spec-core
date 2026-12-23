@@ -232,6 +232,12 @@ tool's CLAUDE.md can point.
   spec-family/spec-harness#84). A brief the line names that is not one is a
   write the guard cannot check, and is `2` as before.
 
+  *Amended 2026-12-23*: **what is wrong with the line of Claude Code's hook
+  is exit `0`.** The text above says `1`. Since 2026-10-19 spec-harness says
+  it to the person, as `systemMessage`, and exits `0`: `1` holds every write
+  of the session too where the hook's entry sets `onFailure: "block"`
+  (spec-harness's ADR-0005, amended 2026-10-19).
+
   **`TERM` is no sign of a terminal that draws.** A tool whose report has
   marks beyond ASCII draws them on Windows where `WT_SESSION` or
   `TERM_PROGRAM` is set to something, and in ASCII otherwise; `TERM` decides
@@ -312,6 +318,12 @@ tool's CLAUDE.md can point.
   `--version` asks for two answers of which one would go unread: spec-brief
   and spec-harness printed the version, spec-graph and spec-guard the help.
   It is refused, exit `2`, with a line that names both.
+
+  *Amended 2026-12-23*: **a line that is wrong by itself is refused with
+  `--help` or `--version` on it.** The text above says "in any other way".
+  What only the disk can tell, such as a `--root` that is not there, and what
+  a command still needs, may be answered with the help: spec-brief,
+  spec-graph and spec-guard answer both, and spec-harness the second.
 
   *Amended 2026-10-19*: **on Windows a drive letter names its volume in
   either case.** Two values of a path option are compared as each is

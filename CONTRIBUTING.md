@@ -5,6 +5,8 @@ npm ci
 npm run lint            # tsc --noEmit
 npm test                # vitest
 npm run build
+npx --no-install @spec-family/spec-graph check   # every link and anchor resolves
+npx --no-install @spec-family/spec-guard cites   # every name a comment cites is there
 npm run test:mutation   # stryker, every mutant in one process, by hand
 ```
 
@@ -59,6 +61,8 @@ weekly full run fails for one too (ADR-0007, 2026-10-12).
 | `scripts/mutation-unmeasured.mjs` | Counts the places a mutator applies that stand under a TypeScript `as`, in the tree or in the full run's merged report, and fails a count above the one it records as left. |
 | `scripts/bench-scan.mjs`, `.github/workflows/measure-scan.yml` | A change to the Markdown scanner or the glob matcher, measured on its branch: every scan of a corpus, and every match of a fixed set of globs against every path in it, compared with another build's, and the time each build takes over each, dispatched by hand with `ref` set to the branch and read from the log. |
 | `docs/adr/` | The decisions, including the family's contract. |
+| `docs/rules/`, `docs/records/` | The rules in force by name, one document a topic, and the decisions whose reasons still matter, by date. The ADRs move here, and `docs/reconciliation.md` says where each section went. `tests/rule-names.test.ts` holds the names. |
+| `docs/todo.md` | The work that is open, one entry under each name. |
 | `docs/` | The family's shared documentation: adopting the tools, their concepts, a tutorial. |
 
 ## Adding a module
