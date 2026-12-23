@@ -373,9 +373,10 @@ all of it yet: an answer is to open with `tool`, `toolVersion`,
 `request_escalation`, `audit_round` and `list_rounds` in spec-harness.
 
 It is done when each of them opens with the four fields, beside what it has
-today, with its own name as `command`, spec-guard's `outputSchema` names them, and
-a test in each tool fails where one of them is missing. The rule then says so in
-place of naming this entry, which is deleted.
+today. `command` is the command that the answer stands for, as `impact` for
+`get_dependents`, or its own name where there is none. spec-guard's
+`outputSchema` names the four, and a test in each tool fails where one of them is
+missing. The rule then says so in place of naming this entry, which is deleted.
 
 ## every-document-in-the-envelope
 
@@ -384,14 +385,21 @@ place of naming this entry, which is deleted.
 **Next:** when one of these documents next changes in its tool
 
 [one-json-envelope](rules/tool-output.md#one-json-envelope) has `errors`,
-`warnings` and `notes` under `summary`, every defect under `findings`, and a
-`schemaVersion` for each command. Known to differ:
+`warnings` and `notes` under `summary`, every defect under `findings`, an `ok`
+that is `true` only where the run passed, and a `schemaVersion` for each
+command. Known to differ:
 
 - **spec-guard.** `summary` of `cites` lacks the three counts, and `claims` has
   `totals` in its place. Some findings of the other formats are not under
   `findings`: that nothing was verified or read, that a family of citations was
   not read, that a file or a document could not be read whole, and that a
-  document is not in force. `ok` is right all the same.
+  document is not in force. So `ok` can be `false` with `findings` empty. In a
+  run and in `prove`, `ok` is `true` where a pattern matches no file, though the
+  command exits `2`. `--print-baseline` writes text, with `--json` too.
+- **spec-graph.** `ok` is `true` where `--max-warnings` fails the run. An entry
+  of the baseline that nothing needs any more fails the run under `--ratchet`.
+  JSON has it only under `baseline`, and SARIF and the formats of GitHub and
+  GitLab do not have it.
 - **spec-harness.** `audit` has the counts under `counts`, and `premises` has
   none. `probe --format json` writes a line of text where the brief declares no
   probe.
@@ -402,18 +410,29 @@ place of naming this entry, which is deleted.
 - **spec-brief and spec-harness** have one `schemaVersion` for all their
   commands. spec-harness refuses a number that it does not know, so a change in
   `lint` alone would keep it from reading `list`.
-- **spec-graph** has `problems`, what it could not read in a document, only in
-  JSON and in its text report. Whether each is a finding is not decided.
+- **spec-guard, spec-graph and spec-brief** start `file` at the folder they take
+  as their root, such as the one that `--root` names. Where it lies below the
+  repository's root, a forge looks for the file in the wrong place.
+
+Not decided is whether these are findings, which now stand under words of their
+own: what spec-graph could not read in a document (`problems`, only in JSON and
+in its text report); what `guard`, `rulings`, `doctor` and `probe` of
+spec-harness refuse or find wrong; and a pattern that matches no file in `query`
+and `impact` of spec-guard (`unmatchedSpecs`).
 
 What is missing is added beside what a document has, and moves no number. A
-field that goes, or is renamed, moves the number of its command, with an
-`Upgrading:` line in the CHANGELOG, and only after a release of spec-harness
-that reads the new number, where spec-harness reads that command. A command that
-gets a number of its own starts from the one it has today.
+field that goes, is renamed or gets another meaning, as `ok` and `file` do here,
+moves the number of its command, with an `Upgrading:` line in the CHANGELOG, and
+only after a release of spec-harness that reads the new number, where
+spec-harness reads that command. A command that gets a number of its own starts
+from the one it has today. Where `file` starts elsewhere, an issue in GitLab
+whose fingerprint holds the path closes and opens once more, and the
+`Upgrading:` line says so.
 
-It is done when all of this is so, or a rule names what stays as it is, and a
-test in each tool holds it. The checks of the two rules then no longer say "not
-so in …", and this entry is deleted.
+It is done when that question is answered, each document named here fits the
+rule or a rule names what stays as it is, and a test in each tool holds it. The
+checks of the two rules then no longer say "not so in …", and this entry is
+deleted.
 
 ## hints-on-every-finding
 
@@ -428,13 +447,15 @@ names the next action. Known to be missing:
   `dependency` have no hint.
 - spec-guard: the SARIF of a run and of `prove` leaves the hint out. The hints
   of `ghost-citation` and `stale-citation` say what was found, not what to do.
+  That of `rule-unprovable` does not fit a rule that already fails on the code
+  as it is. `unread-comments` has a hint only under `--strict`.
 - spec-graph: no test notices a finding without its hint in the JSON.
 
 It is done when each finding of the four tools has a hint that says what to do,
 in JSON, in SARIF and in the formats of GitHub and GitLab, and a test in each
-tool fails where a format leaves it out. The check of the rule
-then no longer says "not so in …", nor that spec-graph's JSON is unchecked, and
-this entry is deleted.
+tool fails where a format leaves it out. The check of the rule then no longer
+says "not so in …", nor that spec-graph's JSON is unchecked, and this entry is
+deleted.
 
 ## fingerprints-without-sentences
 
@@ -459,10 +480,10 @@ A fingerprint that is made in another way closes and opens each such issue once
 more, so both tools change theirs one time only, in a minor release whose
 CHANGELOG says it.
 
-It is done when a test in both tools changes the describing sentence and finds
-the same fingerprint, the note is `info`, and the reference names every case of
-`critical`. The check of the rule then no longer says "not so in …", and this
-entry is deleted.
+It is done when a test for each kind of finding named here changes the
+describing sentence and finds the same fingerprint, the note is `info`, and the
+reference names every case of `critical`. The check of the rule then no longer
+says "not so in …", and this entry is deleted.
 
 ## one-set-of-severity-words
 

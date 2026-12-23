@@ -24,7 +24,7 @@ leaves it out
 
 ## format-versions
 
-**Every JSON document a command writes carries its format's version.**
+**A document in a tool's own JSON form carries the version of that form.**
 
 **Status:** active  
 **Check:** `envelope.test.ts`, `sarif.test.ts` and each command's own test in
@@ -34,11 +34,12 @@ spec-guard; `report.test.ts`, `report-formats.test.ts`, `cli.test.ts` and
 unchecked: that the number moves when a field goes or is renamed; not so in
 spec-brief's `archive` and `unarchive`, which offer only text and JSON
 
-- Every JSON document a command writes carries a format version, and a change
-  that removes or renames a field bumps it. SARIF has a version of its own;
-  GitLab's Code Quality and GitHub's commands have none. Where findings have
-  places, SARIF 2.1.0, GitHub annotations and GitLab Code Quality are offered,
-  so the family is not GitHub-only.
+- Every JSON document that a command writes in a form of the tool's own
+  carries a format version, and a change that removes or renames a field bumps
+  it. SARIF has a version of its own; GitLab's Code Quality and GitHub's
+  commands have none. Where findings have places, SARIF 2.1.0, GitHub
+  annotations and GitLab Code Quality are offered, so the family is not
+  GitHub-only.
 
 ## stable-fingerprints
 
@@ -46,12 +47,12 @@ spec-brief's `archive` and `unarchive`, which offer only text and JSON
 
 **Status:** active  
 **Check:** `tests/report.test.ts`, "GitLab Code Quality";
-`annotations.test.ts`, `cites.test.ts` and `claims-report.test.ts` in
-spec-guard; `report.test.ts` in spec-graph and spec-brief;
-`unit/formats.test.ts` in spec-harness; not so in spec-guard and spec-harness
-for the findings that are told apart by the sentence that describes a rule,
-nor in spec-guard for a note of `prove`, which is `minor`, and for `critical`
-in cases that its reference does not name
+`annotations.test.ts`, `cites.test.ts`, `claims-report.test.ts` and
+`spec-status.test.ts` in spec-guard; `report.test.ts` in spec-graph and
+spec-brief; `unit/formats.test.ts` in spec-harness; not so in spec-guard and
+spec-harness for the findings that are told apart by the sentence that
+describes a rule, nor in spec-guard for a note of `prove`, which is `minor`,
+and for `critical` in cases that its reference does not name
 
 - **A GitLab Code Quality issue stays the same issue while its finding does.**
   Its `fingerprint` is the SHA-256 of the finding's identity - the rule, the
@@ -60,30 +61,37 @@ in cases that its reference does not name
   the occurrence index added for the second and later findings that share one
   identity. Never the message, the hint or the line: GitLab tells a new issue
   from one it has seen by the fingerprint, and a reworded message or a moved
-  line would show as one problem fixed and another found. A renamed file still
-  does, except in spec-graph where a number or an `id` of its own names the
-  document. And when one of several findings alike is fixed, the issue that
-  closes is the last of them. `severity` is `major` for an error, `minor` for
-  a warning and `info` for a note; `critical` and `blocker` are for the cases
-  a tool's reference documents name - in spec-guard a failing assertion, a
-  rule that survived `prove`, a ghost citation and a stale one under
-  `--strict`; in spec-graph an error that is one without `--strict`. The
-  `description` holds the hint, the next action, after the message. A tool
-  that does otherwise has a defect to fix, not a dialect.
+  line would show as one problem fixed and another found. When the file that a
+  finding names is renamed, its issue closes and a new one opens, except in
+  spec-graph where a number or an `id` of its own names the document. When one
+  of several findings alike is fixed, the issue that closes is the last of
+  them. `severity` is `major` for an error, `minor` for a warning and `info`
+  for a note; `critical` and `blocker` are for the cases a tool's reference
+  documents name - in spec-guard a failing assertion, a rule that survived
+  `prove`, a ghost citation and a stale one under `--strict`; in spec-graph an
+  error that is one without `--strict`. The `description` holds the hint, the
+  next action, after the message. A tool that does otherwise has a defect to
+  fix, not a dialect.
 
 ## one-json-envelope
 
-**Every JSON document a command writes is one shape.**
+**A tool's own JSON documents open with the same fields.**
 
 **Status:** active  
-**Check:** `envelope.test.ts` and `reporter.test.ts` in spec-guard;
-`report.test.ts` in spec-graph; `report.test.ts` and `cli.test.ts` in
+**Check:** `envelope.test.ts`, `reporter.test.ts`, `prove.test.ts`,
+`cites.test.ts` and `claims-report.test.ts` in spec-guard; `report.test.ts`
+and `cli.test.ts` in spec-graph; `report.test.ts` and `cli.test.ts` in
 spec-brief; `integration/guard.test.ts` and `integration/audit.test.ts` in
 spec-harness; not so in spec-guard, where `cites` and `claims` count in their
-own words and some findings are not under `findings`, in spec-harness, where
-`audit` and `premises` have no `summary` and `probe` can answer in text, in
-spec-brief's `archive` and `unarchive`, and in spec-brief and spec-harness,
-whose commands share one `schemaVersion`
+own words, some findings are not under `findings`, `--print-baseline` answers
+in text, and `ok` is `true` where a pattern matches no file, though the run
+fails; in spec-graph, where `ok` is `true` when `--max-warnings` fails the
+run, and what `--ratchet` fails for is not under `findings`; in spec-harness,
+where `audit` and `premises` have no `summary` and `probe` can answer in text;
+in spec-brief's `archive` and `unarchive`; in spec-brief and spec-harness,
+whose commands share one `schemaVersion`; nor in spec-guard, spec-graph and
+spec-brief where the folder they take as their root lies below the
+repository's: `file` then starts at that folder
 
 `version` alone would mean the tool in one document and the format in another,
 so each has a name of its own. Every JSON document a command writes for a
@@ -126,11 +134,10 @@ script - `--format json`, spec-guard's `--json` - is one shape:
   ([finding-and-hint](#finding-and-hint)).
 
 - A finding has `rule`, `severity`, `message` and `hint`, and its place, as
-  far as it has one: `file`, a POSIX path from the folder the tool runs over,
-  most often the repository's root, and `line`, from 1, with `column`,
-  `endLine` and `endColumn` where the tool has them. A finding that has no
-  hint yet leaves the field out rather than writing an empty one, and is a
-  defect to fix by [finding-and-hint](#finding-and-hint).
+  far as it has one: `file`, repository-relative POSIX, and `line`, from 1,
+  with `column`, `endLine` and `endColumn` where the tool has them. A finding
+  that has no hint yet leaves the field out rather than writing an empty one,
+  and is a defect to fix by [finding-and-hint](#finding-and-hint).
 
 - Whatever else a tool says of a finding is a field of its own beside these,
   as spec-brief's `brief` and spec-graph's `related` are; whatever else a
@@ -144,13 +151,13 @@ script - `--format json`, spec-guard's `--json` - is one shape:
 The envelope is not SARIF, which has its own schema and names the tool in
 `tool.driver`, nor GitLab's Code Quality array or GitHub's workflow commands,
 whose shapes are the forge's; not a file a tool writes to read back itself,
-such as spec-graph's baseline or a kept answer; and not yet the
-`structuredContent` of every MCP server's answer (the todo
-`structured-content-in-the-envelope`).
+such as spec-graph's baseline, which keeps the version key that its tool gives
+it, or a kept answer; and not yet the `structuredContent` of every MCP
+server's answer (the todo `structured-content-in-the-envelope`).
 
 ## severity-words
 
-**`error`, `warning`, `note`; `warn` and `info` are read as two of them.**
+**`error`, `warning`, `note`; `warn` reads as `warning`, `info` as `note`.**
 
 **Status:** active  
 **Check:** `family-aliases.test.ts` and `report.test.ts` in spec-graph;
@@ -167,17 +174,18 @@ spec-harness, whose help and reference write `pretty`
   The family's words are SARIF's, in what a tool writes and wherever it reads
   a severity - a configuration's `rules` or `severities`, an option - and
   there it takes `warn` as `warning` and `info` as `note` too, beside `off`
-  where it takes `off`. spec-graph and spec-brief read one; spec-guard and
-  spec-harness have no setting for it. A tool's output maps them one way:
-  SARIF `error`, `warning`, `note`; GitHub's workflow commands `error`,
-  `warning`, `notice`; GitLab `major`, `minor`, `info`, and `critical` in the
-  cases of [stable-fingerprints](#stable-fingerprints). The text format is
-  named `human`, and every tool takes `pretty` for it. Both names stay
-  accepted; a tool's help and reference write `human`.
+  where it takes `off`. So the same words work in both tools that read a
+  severity, spec-graph and spec-brief; spec-guard and spec-harness have no
+  setting for it. A tool's output maps them one way: SARIF `error`, `warning`,
+  `note`; GitHub's workflow commands `error`, `warning`, `notice`; GitLab
+  `major`, `minor`, `info`, and `critical` in the cases of
+  [stable-fingerprints](#stable-fingerprints). The text format is named
+  `human`, and every tool takes `pretty` for it. Both names stay accepted; a
+  tool's help and reference write `human`.
 
 ## tools-talk-through-clis
 
-**One tool reads another's JSON, and its code only as a plugin.**
+**One tool reads another's JSON, and runs its code only as a plugin.**
 
 **Status:** active  
 **Check:** unchecked: in each tool, a reviewer looks for an `import`, an
@@ -200,12 +208,13 @@ tool that is started anywhere but in `src/siblings.ts`
 
 **Status:** active  
 **Check:** `integration/given-again.test.ts` in spec-harness; `inputs.test.ts`
-in spec-brief
+in spec-brief; unchecked: what a kept ruling needs, for no tool keeps one
+today
 
 - **A tool may give another's answer again without starting it, where that
   answer named everything it was made of and each reads the same.** On Windows
-  a start of Node is most of what a tool costs, and spec-harness asks
-  spec-brief for the same brief before every write. An answer that may be kept
+  a start of Node is most of what a tool costs, and spec-harness needs
+  spec-brief's list of briefs before every write. An answer that may be kept
   lists, in the versioned JSON, every input it was read from: each file with a
   digest of its bytes, each directory whose entries were listed, with the
   entries, and the version of the tool that answers; where that tool asked git

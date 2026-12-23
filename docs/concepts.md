@@ -107,9 +107,10 @@ prose the agent reads
 
 What a check reports: one defect, with the rule that found it, a
 [severity](#severity), a place (a file, a line, a column where there is one),
-a message and a [hint](#hint). Every format a tool writes carries the same
-findings - the text report, JSON, SARIF, GitHub's annotations and GitLab's
-Code Quality - and one defect is one finding
+a message and a [hint](#hint). A tool writes its findings as a text report,
+JSON, SARIF, GitHub's annotations and GitLab's Code Quality, and one defect is
+one finding. A few things that fail a run are not in every format, so a script
+reads the [exit code](#exit-codes) too
 ([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
 
 ### Severity
@@ -117,17 +118,18 @@ Code Quality - and one defect is one finding
 How much a finding weighs: an error fails the run, a warning and a note do
 not, unless `--strict` raises warnings to errors. The family's words are
 `error`, `warning` and `note`, which are SARIF's. spec-graph and spec-brief
-read a severity from their configuration, and there `warn` is read as
-`warning` and `info` as `note`. spec-graph's help, reference, text and
-Markdown reports still write `warn` and `info`; its other formats write the
-family's words
+read a severity from their configuration, spec-graph also from `--rule`, and
+there `warn` is read as `warning` and `info` as `note`. spec-graph's help,
+reference, text and Markdown reports still write `warn` and `info`; its other
+formats write the family's words
 ([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
 
 ### Hint
 
 The part of a finding that names the next action: the edit, the option or
 the command that resolves it. A message says what is wrong; the hint says
-what to do, and every format writes it after the message.
+what to do. A format writes it after the message or in a field of its own;
+spec-guard's SARIF of a run and of `prove` leaves it out.
 
 ### Exit codes
 

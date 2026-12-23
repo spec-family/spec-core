@@ -622,11 +622,13 @@ tool's CLAUDE.md can point.
   none imports another's package. Shared code arrives only through spec-core
   copies (ADR-0001). Each tool can be released, pinned and dropped on its own.
 
-  *Amended 2026-12-24*: **a plugin is no import of another tool.** The text
-  above leaves it out. spec-brief loads the modules that a repository names
+  *Amended 2026-12-24*: **a plugin is no import of another tool.** Two
+  records decided this before, and the text above did not follow:
+  spec-brief's ADR-0007 (2026-09-24, amended 2026-09-26) and spec-harness's
+  ADR-0006 (2026-09-26). spec-brief loads the modules that a repository names
   under `plugins` in its `.spec-brief.json`, and spec-harness ships one, which
-  tells `spec-brief archive` what a ruling allows. No tool names a module of
-  another in its own code.
+  tells `spec-brief archive` what a ruling allows. No tool's own code loads a
+  module of another by name.
 
 - *Amended 2026-10-19*: **a tool may give another's answer again without
   starting it, where that answer named everything it was made of and each
