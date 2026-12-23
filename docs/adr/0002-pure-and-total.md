@@ -54,6 +54,15 @@ Two properties are therefore not preferences.
    reason, never a best-effort reading. A typo read as a literal is a scope
    that matches nothing and reports clean.
 
+*Amended 2026-12-23*: **the exception in item 1 is the runtime's Unicode,
+wherever it is read.** The text says that one answer reads it, the one of
+`displayWidth`. The readers of Markdown, patterns, paths and record names also
+ask the runtime which class a character has (`\p{L}`) or what its other case
+is. Two runtimes can differ where their versions of ICU, the library their
+Unicode comes from, differ and a character or a rule changed between them. "On
+the same Node release" above is too wide: a Node built against the system's
+ICU has the system's version, so one release can have two.
+
 ## Consequences
 
 The tools keep their edges (disk, git, process) and gain nothing that could

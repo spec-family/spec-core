@@ -31,3 +31,32 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0005 | Runs | [no-prompts-no-network](rules/tool-runs.md#no-prompts-no-network) | yes | |
 | ADR-0005 | Runs | obsolete | no | the measurement behind a decision; a step that is done; how a fault was found; how it was before the decision; replaced by a later text; said by another text that stays; a pointer to another passage; an alternative that was not taken |
 | ADR-0005 | Git and the working tree | [git-is-read-only](rules/tool-runs.md#git-is-read-only) | yes | |
+| ADR-0001 | Context | [2026-09-26-core-copied-not-depended-on](records/2026-09-26-core-copied-not-depended-on.md) | no | of 2 sentences: 1 reworded |
+| ADR-0001 | Context | obsolete | no | how it was before the decision; how a fault was found |
+| ADR-0001 | Decision | [2026-09-26-core-copied-not-depended-on](records/2026-09-26-core-copied-not-depended-on.md) | no | of 2 sentences: 1 reworded |
+| ADR-0001 | Decision | [module-dependencies-declared](rules/shared-core.md#module-dependencies-declared) | yes | |
+| ADR-0001 | Decision | [nothing-imported-from-outside](rules/shared-core.md#nothing-imported-from-outside) | no | of 3 sentences: 1 reworded |
+| ADR-0001 | Decision | [copied-and-verified-by-hash](rules/shared-core.md#copied-and-verified-by-hash) | no | of 4 sentences: 1 reworded |
+| ADR-0001 | Decision | [core-stays-private](rules/shared-core.md#core-stays-private) | no | of 4 sentences: 2 reworded |
+| ADR-0001 | Decision | [copies-are-measured-here](rules/shared-core.md#copies-are-measured-here) | no | of 2 sentences: 1 reworded |
+| ADR-0001 | Decision | [reports-built-not-written](rules/shared-core.md#reports-built-not-written) | no | of 7 sentences: 6 reworded, 1 with a link in place of a number |
+| ADR-0001 | Decision | [one-way-to-count-lines](rules/shared-core.md#one-way-to-count-lines) | no | of 1 sentence: 1 reworded |
+| ADR-0001 | Decision | [copies-checked-weekly](rules/shared-core.md#copies-checked-weekly) | no | of 5 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0001 | Decision | obsolete | no | how it was before the decision; the measurement behind a decision; a step that is done |
+| ADR-0001 | Alternatives | [2026-09-26-core-copied-not-depended-on](records/2026-09-26-core-copied-not-depended-on.md) | no | of 6 sentences: 1 reworded |
+| ADR-0001 | Consequences | [copied-and-verified-by-hash](rules/shared-core.md#copied-and-verified-by-hash) | no | of 3 sentences: 1 reworded |
+| ADR-0001 | Consequences | [revisit-core-copying](todo.md#revisit-core-copying) | no | |
+| ADR-0002 | Context | [bounded-by-the-input](rules/shared-core.md#bounded-by-the-input) | no | of 2 sentences: 2 reworded |
+| ADR-0002 | Decision | [pure-functions-only](rules/shared-core.md#pure-functions-only) | no | of 9 sentences: 2 reworded, 1 without the label of an amendment |
+| ADR-0002 | Decision | [terminal-width-table](rules/shared-core.md#terminal-width-table) | no | of 4 sentences: 3 reworded |
+| ADR-0002 | Decision | [bounded-by-the-input](rules/shared-core.md#bounded-by-the-input) | no | of 7 sentences: 1 reworded |
+| ADR-0002 | Decision | [refuse-rather-than-guess](rules/shared-core.md#refuse-rather-than-guess) | no | of 3 sentences: 1 reworded |
+| ADR-0002 | Consequences | [pure-functions-only](rules/shared-core.md#pure-functions-only) | yes | |
+| ADR-0002 | Consequences | obsolete | no | replaced by a later text |
+| ADR-0006 | Context | [2026-09-26-five-tools-not-eleven](records/2026-09-26-five-tools-not-eleven.md) | no | |
+| ADR-0006 | Context | obsolete | no | how it was before the decision |
+| ADR-0006 | Decision | [2026-09-26-five-tools-not-eleven](records/2026-09-26-five-tools-not-eleven.md) | no | of 20 sentences: 1 reworded |
+| ADR-0006 | Consequences | [2026-09-26-five-tools-not-eleven](records/2026-09-26-five-tools-not-eleven.md) | no | |
+| ADR-0006 | Consequences | [revisit-core-copying](todo.md#revisit-core-copying) | no | of 1 sentence: 1 reworded |
+| ADR-0008 | Decision | [mcp-revisions-served](rules/shared-core.md#mcp-revisions-served) | no | of 1 sentence: 1 reworded |
+| ADR-0009 | Decision | [core-stays-private](rules/shared-core.md#core-stays-private) | no | of 6 sentences: 5 reworded, 1 without the label of an amendment |

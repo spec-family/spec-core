@@ -119,6 +119,11 @@ report    GitHub's workflow commands, GitLab Code Quality, a SARIF log
   empty line, which `locate` reaches at the text's end; and its mask blanks
   a `\r`, which this keeps.
 
+  *Amended 2026-12-23*: **spec-brief is the exception.** The text above says
+  "every tool". A brief's lines end at `\n` and `\r\n` only, because the hash
+  that seals an archived brief is taken over them. spec-brief reports a lone
+  `\r` as a finding.
+
 Each tool moves to these after its round-29 session has finished, in a
 release of its own that keeps what its user sees, and names the spec-core
 commit in its CHANGELOG. spec-guard's move to `text` changes the line of a
