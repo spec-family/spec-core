@@ -58,8 +58,11 @@ Two properties are therefore not preferences.
 wherever it is read.** The text says that one answer reads it, the one of
 `displayWidth`. The readers of Markdown, patterns, paths and record names also
 ask the runtime which class a character has (`\p{L}`) or what its other case
-is. On the same Node release every platform agrees there too; two releases can
-differ on a character that changed between their Unicode versions.
+is. Two runtimes agree where their Unicode version is the same, on every
+platform; with different versions they can differ where a character or a rule
+changed between them. "On the same Node release" above is too wide: a Node
+built against the system's ICU has the system's Unicode version, so one
+release can have two.
 
 ## Consequences
 

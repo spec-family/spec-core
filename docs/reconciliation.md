@@ -48,7 +48,7 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0001 | Consequences | [revisit-core-copying](todo.md#revisit-core-copying) | no | |
 | ADR-0002 | Context | [bounded-by-the-input](rules/shared-core.md#bounded-by-the-input) | no | of 2 sentences: 2 reworded |
 | ADR-0002 | Decision | [pure-functions-only](rules/shared-core.md#pure-functions-only) | no | of 9 sentences: 2 reworded, 1 without the label of an amendment |
-| ADR-0002 | Decision | [terminal-width-table](rules/shared-core.md#terminal-width-table) | no | of 4 sentences: 1 reworded |
+| ADR-0002 | Decision | [terminal-width-table](rules/shared-core.md#terminal-width-table) | no | of 4 sentences: 3 reworded |
 | ADR-0002 | Decision | [bounded-by-the-input](rules/shared-core.md#bounded-by-the-input) | no | of 7 sentences: 1 reworded |
 | ADR-0002 | Decision | [refuse-rather-than-guess](rules/shared-core.md#refuse-rather-than-guess) | no | of 3 sentences: 1 reworded |
 | ADR-0002 | Consequences | [pure-functions-only](rules/shared-core.md#pure-functions-only) | yes | |

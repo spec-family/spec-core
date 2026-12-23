@@ -41,7 +41,8 @@ from`, `export … from` and `import()`; unchecked: a bare `import 'x'`,
 **Status:** active  
 **Check:** `tests/vendor.test.ts`, "vendor --check"; `vendor.test.ts` in each
 tool; not so in spec-guard and spec-graph, which have no test of their
-imports; unchecked: the commit and the licence in spec-harness
+imports, and spec-graph none of its empty `dependencies`; unchecked: the
+commit and the licence in spec-harness
 
 - **Copied, not depended on.** `scripts/vendor.mjs --into <tool> --modules …`
   copies the sources into `src/vendor/spec-core/` and writes `VENDOR.json`
@@ -80,8 +81,8 @@ publish
   **Its version names a generation of what the tools share, not a release.**
   It is there so that what the tools share can be named in a word ([the
   record](../records/2026-12-13-one-grammar-for-record-names.md)); a tool's
-  CHANGELOG names the commit. Nothing is published or tagged, and a copy is
-  identified by its commit and its hashes
+  `VENDOR.json` names the commit. Nothing is published or tagged, and a copy
+  is identified by its commit and its hashes
   ([copied-and-verified-by-hash](#copied-and-verified-by-hash)). The version
   moves by what a tool's next copy brings, read as a tool's own version is: a
   minor where it can turn a tool's run red.
@@ -135,8 +136,12 @@ which build their own SARIF log; unchecked: what a tool does with the answer
 
 **Status:** active  
 **Check:** `tests/text.test.ts`, "the line table"; `line-anchors.test.ts` in
-spec-guard, `markdown.test.ts` in spec-graph, `answers.test.ts` in
-spec-harness; `rules.test.ts` in spec-brief, for its lone CR
+spec-guard, `markdown.test.ts` and `release-account.test.ts` in spec-graph,
+`answers.test.ts` in spec-harness; `rules.test.ts` in spec-brief, for its lone
+CR; not so in spec-guard, for where a line comment ends and for the lines of
+imports in JavaScript and TypeScript, and in spec-harness, for the lines of
+the allowed signers; unchecked: the lines `cites` names in spec-guard, and
+those of unread front matter in spec-harness
 
 - **`text`** counts `\n`, `\r\n` and a lone `\r` as a line's end, as
   CommonMark does, and that is the count every tool but spec-brief reports
@@ -179,9 +184,12 @@ unchecked: a global, such as a clock or the environment
   `serveLines` takes its byte source and its writer as arguments for this
   reason. The one exception is the runtime's Unicode: which class a character
   has (`\p{L}`), what its other case is, and where a grapheme cluster ends
-  ([terminal-width-table](#terminal-width-table)). On the same Node release
-  every platform agrees; two releases can differ on a character that changed
-  between their Unicode versions.
+  ([terminal-width-table](#terminal-width-table)). Two runtimes with the same
+  Unicode version (`process.versions.unicode`) agree on every platform; with
+  different versions they can differ where a character or a rule changed
+  between them. One Node release can have two versions: the downloads of
+  nodejs.org carry their own, and a build against the system's ICU has the
+  system's.
 
   **A request to the client waits on a timer it is given.**
   `createClientRequester` sends a request of the server's own, such as
@@ -199,19 +207,19 @@ surprise a security review.
 
 **Status:** active  
 **Check:** `tests/text.test.ts`, "reads Unicode 16.0's widths, at the edges of
-the runs"; `impact.test.ts` in spec-guard, `report.test.ts` in spec-graph and
-spec-brief
+the runs" and "counts an emoji sequence as two, whatever its first character's
+own width"; `impact.test.ts` in spec-guard, `report.test.ts` in spec-graph and
+spec-brief; unchecked: that the segmenter is given a locale
 
 `displayWidth`, the columns a text takes in a terminal, counts per grapheme
 cluster with `Intl.Segmenter`, as a terminal draws them, and reads general
-categories with `\p{...}`; both are the Unicode version the runtime ships. Its
-widths are a fixed table, Unicode 16.0's East Asian Width, the version of the
-oldest line supported (Node 22, from 22.16), and the segmenter is given a
-locale, so the host's default is never read. On the same Node release every
-platform agrees; two runtimes can differ only on a character assigned after
-the older one's Unicode version, which it cannot name. Segmenting here instead
-would copy a second Unicode table into every tool to settle characters no
-document the family reads holds.
+categories and emoji properties with `\p{...}`, since an emoji sequence takes
+two columns; all are of the Unicode version the runtime ships. Its widths are
+a fixed table, Unicode 16.0's East Asian Width, whichever version the runtime
+has, and the segmenter is given a locale, so the host's default is never read.
+Where two runtimes agree is in [pure-functions-only](#pure-functions-only).
+Segmenting here instead would copy a second Unicode table into every tool to
+settle characters no document the family reads holds.
 
 ## bounded-by-the-input
 
