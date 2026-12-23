@@ -186,3 +186,42 @@ It is done when a test calls `parseGlob` without each of the two under
 `// @ts-expect-error`, so that `npm run lint` fails once one may be left out.
 The checks of the two rules then name that test and no longer say
 "unchecked", and this entry is deleted.
+
+## extended-glob-test-exact
+
+**Refuse every extended glob in core, and never a class in its place.**
+
+**Next:** when `src/pattern/glob.ts` next changes
+
+[malformed-pattern-refused](rules/glob-dialects.md#malformed-pattern-refused)
+has every extended glob refused: a group holding a `|` after `*`, `?`, `+`,
+`@` or `!`. Core looks for the `(` and for a `|` with no `)` before it, and
+that is not exact. `*((a)|b)`, where a group stands before the `|`, is read as
+characters, and nothing is said. `[!(|]x`, where the `!`, the `(` and the `|`
+stand in a class, is refused as an extended glob.
+
+It is done when core refuses the first pattern and reads the second, with a
+test of each, and each tool has that copy. The rule's check then no longer
+says "not so in", and this entry is deleted.
+
+## list-comments-name-git
+
+**Say where a list of patterns differs from a `.gitignore`.**
+
+**Next:** when `src/pattern/glob.ts` next changes, and in spec-graph when its
+`src/glob.ts` does
+
+[last-match-wins](rules/glob-dialects.md#last-match-wins) says what a `!` entry
+of a list takes out that git leaves ignored. Three other texts still say that
+a list reads as a `.gitignore` does:
+
+- in spec-core the comment over `parseGlobList`: "read the way a `.gitignore`
+  reads";
+- in spec-graph the comment over `createGlobMatcher`: "reads the way a
+  `.gitignore` does";
+- in spec-graph the decision that its globs are the family's path dialect: "a
+  leading `!` takes a path back out, as a `.gitignore` does". What it says of
+  the bare names given to `--ignore` is right.
+
+It is done when each of the three names the difference. Then this entry is
+deleted.

@@ -240,18 +240,23 @@ describe('matching agrees with the oracle', () => {
 });
 
 describe('witnesses agree with enumeration', () => {
-  it('for two scopes, and for two scopes less a protected one', () => {
+  const cases: [GlobDialect, number][] = [
+    ['path', 250],
+    ['ripgrep', 125],
+    ['gitignore', 200],
+  ];
+  it.each(cases)('in the %s dialect, for two scopes, and for two scopes less a protected one', (dialect, rounds) => {
     const rand = random(20260926);
     let found = 0;
     let none = 0;
-    for (let n = 0; n < 250; n += 1) {
+    for (let n = 0; n < rounds; n += 1) {
       const patterns = [genPattern(rand), genPattern(rand)];
       const excluded = rand() < 0.4 ? [genPattern(rand)] : [];
-      const globs: Glob[] = patterns.map((p) => compileGlob(p.text, { dialect: 'path', caseSensitive: true }));
-      const avoid: Glob[] = excluded.map((p) => compileGlob(p.text, { dialect: 'path', caseSensitive: true }));
+      const globs: Glob[] = patterns.map((p) => compileGlob(p.text, { dialect, caseSensitive: true }));
+      const avoid: Glob[] = excluded.map((p) => compileGlob(p.text, { dialect, caseSensitive: true }));
       const satisfies = (path: string): boolean =>
-        patterns.every((p) => oracle(p, 'path', 'either', path)) &&
-        excluded.every((p) => !oracle(p, 'path', 'either', path));
+        patterns.every((p) => oracle(p, dialect, 'either', path)) &&
+        excluded.every((p) => !oracle(p, dialect, 'either', path));
       const label = `${patterns.map((p) => p.text).join(' & ')}${excluded.length > 0 ? ` less ${excluded[0]?.text}` : ''}`;
 
       const witness = globWitness(globs, avoid);
