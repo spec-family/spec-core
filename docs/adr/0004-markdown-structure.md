@@ -218,10 +218,11 @@ from spec-graph as they stood, so the tools answer alike:
   item and above no other, it continues that item. Code, raw-text HTML and
   front matter are no blank line. One pass, the open items on a stack.
 
-  *Amended 2026-12-24*: **an annotation indented under an item is about that
-  item**, also where another item stands directly below it, unless that one is
-  nested in the first. The text above names the item below first. spec-graph
-  decided this on 2026-09-15, and its reading moved here as it stood.
+  *Amended 2026-12-24*: **an annotation indented under an item is about the
+  innermost item it is indented under**, also where another item stands
+  directly below it, unless that one is nested in it. The text above names the
+  item below first. spec-graph decided this on 2026-09-15, and its reading moved
+  here as it stood.
 
 - **`findItemIds`**: the name each item's `@spec-item` gives it - a closed
   comment that opens with the directive, attributes quoted with either mark

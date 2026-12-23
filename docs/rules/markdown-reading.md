@@ -51,7 +51,7 @@ Exact:
 
 ## simple-outside-code
 
-**Everything else is a scanner, never read inside code.**
+**The rest is read simply, and never inside code or a comment.**
 
 **Status:** active  
 **Check:** `tests/markdown/links.test.ts`, "where links are read";
@@ -66,12 +66,13 @@ sample or a comment.
 
 Deliberately simple: headings (ATX and setext), list items and their extent,
 links in six forms, pipe tables, front matter in the flat YAML subset
-documents use. None of them is ever read from inside code or a comment, as
+documents use. That is enough for what the tools ask of a document, and none
+of them is ever read from inside code or a comment, as
 [commonmark-decides-code](#commonmark-decides-code) says what those are.
 
 ## unclosed-front-matter
 
-**Front matter never closed opens nothing, and is said.**
+**Front matter never closed is read as Markdown, and the scan says so.**
 
 **Status:** active  
 **Check:** `tests/markdown/scan.test.ts`, "front matter"
@@ -94,7 +95,8 @@ letter or `_` first, then letters, marks, digits and `_.-`.
 
 A digit or a mark first, a space inside it and any other punctuation make no
 key, nor does a full-width colon `：`: front matter is YAML, which reads no
-full-width colon as one. The scan reports such a line.
+full-width colon as one. `readFrontMatter` names such a line among its
+`problems`.
 
 ## one-key-written-back
 
@@ -177,10 +179,11 @@ from the margin, in a list item too, so a label, a destination or a title that
 runs onto the next line defines nothing, a definition under a title written on
 a line of its own is that paragraph's text, and so is one indented four
 columns under another, where CommonMark takes the indentation off; one on a
-list item's marker line is not read, as nothing there is but the item;
-`[^1]: text` is a footnote, as GitHub reads it; and a second bracket of
-nothing but spaces, `[r][ ]`, is read as `[r][]`, where commonmark.js looks up
-an empty label and finds nothing.
+list item's marker line is not read, as nothing there is but the item; a line
+`===` or `---` under a definition makes a heading of it; `[^1]: text` is a
+footnote, as GitHub reads it; and a second bracket of nothing but spaces,
+`[r][ ]`, is read as `[r][]`, where commonmark.js looks up an empty label and
+finds nothing.
 
 ## three-masks
 
@@ -201,7 +204,7 @@ offset and line terminator:
 
 ## made-when-first-read
 
-**What a caller does not read is not made.**
+**Links, items and the `directives` mask are made when first read.**
 
 **Status:** active  
 **Check:** `tests/markdown/scan.test.ts`, "what is made only when it is read":
@@ -258,8 +261,9 @@ and of which label, is read here, once (`findClaims`):
 
 **Commit references, read here.** A register row that is done names the commit
 that did it, and a ticked checklist item may name one as its evidence.
-spec-graph holds both to the history, so which words name a commit is read
-here, once (`findCommitReferences`):
+spec-graph holds both to the history, and a commit that an orientation
+document names, so which words name a commit is read here, once
+(`findCommitReferences`):
 
 - **Marked, never guessed.** The word `commit`, in any case, then spaces or
   tabs on its line, then a subject between quotes, straight or curly, closed
@@ -295,9 +299,11 @@ here, once (`findCommitReferences`):
 - **`bindToItems`**: an annotation written in a comment is about the item it
   is written on or, alone on its line, about the item directly below it, with
   nothing but blank lines or other comments between. Indented under an item,
-  it is about that item, unless the one directly below is nested in it.
-  Written flush under an item and above no other, it continues that item. Code
-  and raw-text HTML are no blank line. One pass, the open items on a stack.
+  it is about the innermost item it is indented under, unless the one directly
+  below is nested in that one. Indented under none and above no item, it is
+  about the last item written above it, where a line of text in its place
+  would still be in that item, so never right after a blank line. Code and
+  raw-text HTML are no blank line. One pass, the open items on a stack.
 
 - **`findItemIds`**: the name each item's `@spec-item` gives it - a closed
   comment that opens with the directive, attributes quoted with either mark or
@@ -310,7 +316,8 @@ here, once (`findCommitReferences`):
 
 **Status:** active  
 **Check:** `tests/markdown/registers.test.ts`; not so in spec-graph, which has
-a reader of its own and reads past an anchor that a key cell opens with
+a reader of its own: it reads past an anchor that a key cell opens with, and
+reads a table that has a relation column and no status
 
 - **`findRegisterRows`**: each table with a column whose header names a key
   (`ID`, `Key`, `Ref`, `#`, `ADR`, ...) and one whose header names a status
@@ -318,15 +325,16 @@ a reader of its own and reads past an anchor that a key cell opens with
   row named by its key cell read flat, a key of no letter or digit or a
   placeholder naming none, at the status its cell says, or none for an empty
   cell or a placeholder. Flat is without the marks `*`, `_`, `~` and `` ` ``,
-  and with the text of a link in place of the link.
+  and with the text of an inline or wiki link in place of the link.
 
 ## anchors-as-rendered
 
-**An anchor is the one GitHub gives the rendered heading.**
+**A heading's `githubAnchor` is the anchor GitHub gives it.**
 
 **Status:** active  
 **Check:** `tests/markdown/headings.test.ts`, "slugs and anchors", "GitHub
-anchors"; `tests/markdown/inline.test.ts`
+anchors"; `tests/markdown/inline.test.ts`; not so in the scan for a heading of
+two or more lines over `===` or `---`, of which it reads the last line alone
 
 **GitHub's anchor, beside the slug.** A heading's `slug` and `anchor` are
 spec-graph's, and its item ids are made of them, so they stay as they are.

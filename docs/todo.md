@@ -635,14 +635,17 @@ A comment opens with <!-- in the text.
 A program closes it with `-->`.
 ~~~
 
+What stands between the `<!--` and the `-->` is in the comment here, so the
+headings, links and claims there are not read.
+
 No document in the family's repositories had such a comment on 2026-12-24.
 
 A directive that opens in the middle of a line and goes on past a blank line is
 read today, and would be text. No rule may stop running for that without a word.
 
 It is done when an inline comment ends with its paragraph, and each of the four
-tools has a release that reads it so and whose CHANGELOG says so. From that
-release on, a tool that reads directives reports each one that opens in a
+tools has a minor release that reads it so and whose CHANGELOG says so. From
+that release on, a tool that reads directives reports each one that opens in a
 paragraph and is not closed in it. The rule then no longer names the difference,
 and this entry is deleted.
 
@@ -679,6 +682,9 @@ the `id` itself. The two tools differ in this:
   `` <a id="refund-limit"></a>`refund-limit` ``, which spec-graph's reference
   shows for a register whose rows a link is to reach. spec-graph reads the key
   `refund-limit`; spec-brief says that the document has no such row.
+- **A table with no status column**, but with one such as `Depends on`.
+  spec-graph reads its rows, each with no status; `findRegisterRows` reads none,
+  so spec-brief says that the document has no such row.
 - **An `id` with spaces at its ends**, as in `id=" refund-limit "`. spec-graph
   takes the spaces off; spec-brief says that the document has no such claim.
 
@@ -690,8 +696,9 @@ names the item below an annotation first, also for one indented under another
 item.
 
 It is done when spec-graph reads the rows and the `id` through spec-core, both
-tools have a release in which the two cases read as they do in spec-graph today,
-and the documents and the hint say what
+tools have a release in which the three cases read as they do in spec-graph
+today, the rule names a table with no status column, and the documents and
+the hint say what
 [register-rows-by-key](rules/markdown-reading.md#register-rows-by-key) and
 [annotations-bind-below](rules/markdown-reading.md#annotations-bind-below) say.
 The checks of the two rules then no longer say "not so in …", and this entry is
@@ -724,7 +731,40 @@ spec-brief says that the document has no such claim.
 No document in the family's repositories had a claim written so on 2026-12-24.
 
 It is done when both are read as claims, a test says so of each, and
-spec-guard, spec-graph and spec-brief, which read claims, each have a release
-with it whose CHANGELOG says that more is read. The check of
+spec-guard, spec-graph and spec-brief, which read claims, each have a minor
+release with it whose CHANGELOG says that more is read, and that a claim read
+from then on needs its evidence. The check of
 [claims-open-an-item](rules/markdown-reading.md#claims-open-an-item) then no
+longer says "not so in …", and this entry is deleted.
+
+## headings-of-more-lines
+
+**Read every line of a heading that is underlined.**
+
+**Next:** when `src/markdown/headings.ts` next changes
+
+A heading over a line of `=` or `-` may have more than one line of text. The
+document below has one heading in CommonMark, with `a` and `b` as its text. The
+scan reads the last line alone, so the heading's `text`, its `slug`, its
+`anchor` and its `githubAnchor`
+([anchors-as-rendered](rules/markdown-reading.md#anchors-as-rendered)) are all
+made of `b`:
+
+~~~md
+a
+b
+---
+~~~
+
+spec-graph takes a link to `#b` there, and reports one to `#a-b` or `#ab` as
+broken. Which anchor GitHub gives such a heading is not measured yet.
+
+No document in the family's repositories had such a heading on 2026-12-24.
+
+It is done when the text of such a heading is all its lines, its `githubAnchor`
+is what GitHub's Markdown API gives, measured as for the others in
+`tests/markdown/github-anchors.ts`, and spec-graph has a minor release with it
+whose `Upgrading:` line says that the `slug`, the `anchor` and an item id made
+of them move. The check of
+[anchors-as-rendered](rules/markdown-reading.md#anchors-as-rendered) then no
 longer says "not so in …", and this entry is deleted.

@@ -128,7 +128,7 @@ describe('the block', () => {
     const acute = String.fromCodePoint(0x301);
     // A digit or a mark first, a space, punctuation, a full-width colon, and
     // no space after the colon.
-    for (const line of ['2狀態: x', `${acute}a: x`, '狀 態: x', `狀${wide}態: x`, '狀態！: x', '狀態：已接受', '狀態： x', '狀態:已接受', '（狀態）: x']) {
+    for (const line of ['2狀態: x', `${acute}a: x`, '狀 態: x', `狀${wide}態: x`, '狀態！: x', '狀態：已接受', '狀態： x', '狀態:已接受', '（狀態）: x', 'a!b: x', 'a,b: x', 'a?: x', 'a@b: x', 'a/b: x', 'a"b: x']) {
       expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
     }
   });

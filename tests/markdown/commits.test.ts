@@ -58,6 +58,14 @@ describe('commit references', () => {
     expect(references(text)).toEqual([['hash', '1234567', 'commit 1234567']]);
   });
 
+  it.each<[string, string, boolean]>([
+    ['a hyphen', 'post-commit "a"', true],
+    ['a letter that is not ASCII', '中commit "a"', true],
+    ['an underscore', 'pre_commit "a"', false],
+  ])('takes a word for ASCII letters, digits and `_`: after %s', (_, line, named) => {
+    expect(references(line)).toEqual(named ? [['subject', 'a', 'commit "a"']] : []);
+  });
+
   it('reads a hash where no quote opens, whatever the rest of the line says', () => {
     expect(references('commit 1234567 is undefined so far')).toEqual([['hash', '1234567', 'commit 1234567']]);
   });

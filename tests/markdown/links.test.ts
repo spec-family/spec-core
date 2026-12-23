@@ -351,6 +351,11 @@ describe('a definition and the paragraph above it', () => {
     expect(targets('x', '', '===', '[r]: r.md')).toEqual([]);
   });
 
+  it('is not read on the line of a list item\'s marker', () => {
+    expect(targets('- [r]: r.md')).toEqual([]);
+    expect(targets('- a', '', '  [r]: r.md')).toEqual(['definition r.md', 'shortcut r.md']);
+  });
+
   it('opens a paragraph after an HTML block a comment opens, and not after a comment in a paragraph', () => {
     for (const above of [['<!-- refs -->'], ['<!--', 'refs', '--> and more'], ['   <!-- three columns in -->']]) {
       expect(targets(...above, '[r]: r.md'), above.join('|')).toEqual(['definition r.md', 'shortcut r.md']);
