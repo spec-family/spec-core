@@ -116,11 +116,11 @@ Code Quality - and one defect is one finding
 
 How much a finding weighs: an error fails the run, a warning and a note do
 not, unless `--strict` raises warnings to errors. The family's words are
-`error`, `warning` and `note`, which are SARIF's. spec-brief and
-spec-harness write those; spec-graph writes `warn` and `info`, and its
-configuration's `severities` takes them. Each tool's next release reads
-`warn` as `warning` and `info` as `note` wherever it reads a severity, and
-round 30 has spec-graph write the family's words
+`error`, `warning` and `note`, which are SARIF's. spec-graph and spec-brief
+read a severity from their configuration, and there `warn` is read as
+`warning` and `info` as `note`. spec-graph's help, reference, text and
+Markdown reports still write `warn` and `info`; its other formats write the
+family's words
 ([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
 
 ### Hint

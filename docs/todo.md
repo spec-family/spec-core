@@ -357,3 +357,132 @@ The behaviour is there, and no test asks for it:
 
 It is done when each of these has a test that fails without it. The checks of
 these rules then name those tests, and this entry is deleted.
+
+## structured-content-in-the-envelope
+
+**Open every answer of an MCP server with the envelope.**
+
+**Next:** when the MCP server of spec-guard or spec-harness next changes
+
+Those two have an MCP server, and `structuredContent` is the JSON of an answer.
+[one-json-envelope](rules/tool-output.md#one-json-envelope) does not hold for
+all of it yet: an answer is to open with `tool`, `toolVersion`,
+`schemaVersion` and `command`. In spec-guard `check_architecture` and
+`get_dependents` do so. The others do not: `get_architectural_rules` and
+`check_claims` in spec-guard, and `start_round`, `check_path`,
+`request_escalation`, `audit_round` and `list_rounds` in spec-harness.
+
+It is done when each of them opens with the four fields, beside what it has
+today, with its own name as `command`, spec-guard's `outputSchema` names them, and
+a test in each tool fails where one of them is missing. The rule then says so in
+place of naming this entry, which is deleted.
+
+## every-document-in-the-envelope
+
+**Bring the JSON documents that still differ into the envelope.**
+
+**Next:** when one of these documents next changes in its tool
+
+[one-json-envelope](rules/tool-output.md#one-json-envelope) has `errors`,
+`warnings` and `notes` under `summary`, every defect under `findings`, and a
+`schemaVersion` for each command. Known to differ:
+
+- **spec-guard.** `summary` of `cites` lacks the three counts, and `claims` has
+  `totals` in its place. Some findings of the other formats are not under
+  `findings`: that nothing was verified or read, that a family of citations was
+  not read, that a file or a document could not be read whole, and that a
+  document is not in force. `ok` is right all the same.
+- **spec-harness.** `audit` has the counts under `counts`, and `premises` has
+  none. `probe --format json` writes a line of text where the brief declares no
+  probe.
+- **spec-brief.** What keeps `archive` and `unarchive` from their work is under
+  `plan.blocking` and `plan.warnings`. Neither command writes SARIF, or the
+  format of GitHub or GitLab, which
+  [format-versions](rules/tool-output.md#format-versions) asks for.
+- **spec-brief and spec-harness** have one `schemaVersion` for all their
+  commands. spec-harness refuses a number that it does not know, so a change in
+  `lint` alone would keep it from reading `list`.
+- **spec-graph** has `problems`, what it could not read in a document, only in
+  JSON and in its text report. Whether each is a finding is not decided.
+
+What is missing is added beside what a document has, and moves no number. A
+field that goes, or is renamed, moves the number of its command, with an
+`Upgrading:` line in the CHANGELOG, and only after a release of spec-harness
+that reads the new number, where spec-harness reads that command. A command that
+gets a number of its own starts from the one it has today.
+
+It is done when all of this is so, or a rule names what stays as it is, and a
+test in each tool holds it. The checks of the two rules then no longer say "not
+so in …", and this entry is deleted.
+
+## hints-on-every-finding
+
+**Give every finding a hint, in every format.**
+
+**Next:** when spec-brief or spec-guard next changes how it writes a finding
+
+[finding-and-hint](rules/tool-output.md#finding-and-hint) wants a hint that
+names the next action. Known to be missing:
+
+- spec-brief: some findings of its rules `field`, `id`, `must-contain` and
+  `dependency` have no hint.
+- spec-guard: the SARIF of a run and of `prove` leaves the hint out. The hints
+  of `ghost-citation` and `stale-citation` say what was found, not what to do.
+- spec-graph: no test notices a finding without its hint in the JSON.
+
+It is done when each finding of the four tools has a hint that says what to do,
+in JSON, in SARIF and in the formats of GitHub and GitLab, and a test in each
+tool fails where a format leaves it out. The check of the rule
+then no longer says "not so in …", nor that spec-graph's JSON is unchecked, and
+this entry is deleted.
+
+## fingerprints-without-sentences
+
+**Take the sentences out of the fingerprints, and settle two severities.**
+
+**Next:** when spec-guard or spec-harness next changes its Code Quality report
+
+[stable-fingerprints](rules/tool-output.md#stable-fingerprints) lets no
+wording into a fingerprint, and fixes each `severity`. Known to differ:
+
+- spec-guard's findings of `prove` and of rules on import cycles and layers, and
+  spec-harness's findings about an assertion, are told apart by the sentence
+  that spec-guard writes to describe the rule. When a release changes that
+  sentence, each such issue closes and a new one opens.
+- spec-guard writes `minor` for `rule-unprovable`, a note of `prove`. The rule
+  has `info` for a note.
+- spec-guard writes `critical` for a citation it cannot read, for one that fits
+  two documents, and for every finding of `claims`. Its `docs/reference/ci.md`
+  names none of these.
+
+A fingerprint that is made in another way closes and opens each such issue once
+more, so both tools change theirs one time only, in a minor release whose
+CHANGELOG says it.
+
+It is done when a test in both tools changes the describing sentence and finds
+the same fingerprint, the note is `info`, and the reference names every case of
+`critical`. The check of the rule then no longer says "not so in …", and this
+entry is deleted.
+
+## one-set-of-severity-words
+
+**Write the family's words everywhere, and read them in a plugin too.**
+
+**Next:** when one of these tools next changes its help or how it reads a plugin
+
+By [severity-words](rules/tool-output.md#severity-words) a tool writes
+`warning` and `note`, reads `warn` and `info` too, and calls its text format
+`human`. Known to differ:
+
+- spec-graph's help, reference and list of rules write `warn` and `info`, and
+  so do its Markdown report and the mark of `--strict` in its text report.
+- The help and the reference of spec-brief and spec-harness write `pretty`, and
+  give `human` as its other name.
+- spec-brief refuses a plugin whose rule has the severity `warn` or `info`. In
+  a single result of a plugin it passes over them, and the finding gets the
+  rule's own severity, so a rule that is an error stays one.
+
+It is done when all of these write the family's words, and a plugin may use
+`warn` and `info`. The tools go on reading `warn`, `info` and `pretty`
+wherever they read them today, and the tests that hold this stay. The check of
+the rule then no longer says "not so in …", and this entry is deleted.

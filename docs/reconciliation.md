@@ -96,3 +96,11 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0005 | People | [rulings-cannot-be-forged](rules/document-status.md#rulings-cannot-be-forged) | yes | |
 | ADR-0005 | People | [rule-files-need-a-person](rules/document-status.md#rule-files-need-a-person) | no | of 5 sentences: 1 reworded, 1 without the label of an amendment |
 | ADR-0005 | Consequences | [breaking-a-clause-needs-a-record](rules/document-status.md#breaking-a-clause-needs-a-record) | no | of 1 sentence: 1 reworded |
+| ADR-0005 | Findings and output | [finding-and-hint](rules/tool-output.md#finding-and-hint) | yes | |
+| ADR-0005 | Findings and output | [format-versions](rules/tool-output.md#format-versions) | no | of 2 sentences: 2 reworded |
+| ADR-0005 | Findings and output | [stable-fingerprints](rules/tool-output.md#stable-fingerprints) | no | of 6 sentences: 2 reworded, 1 without the label of an amendment |
+| ADR-0005 | Findings and output | [one-json-envelope](rules/tool-output.md#one-json-envelope) | no | of 12 sentences: 8 reworded |
+| ADR-0005 | Findings and output | [severity-words](rules/tool-output.md#severity-words) | no | of 5 sentences: 5 reworded |
+| ADR-0005 | Findings and output | [tools-talk-through-clis](rules/tool-output.md#tools-talk-through-clis) | no | of 4 sentences: 2 reworded, 1 with a link in place of a number |
+| ADR-0005 | Findings and output | [kept-answers-list-inputs](rules/tool-output.md#kept-answers-list-inputs) | no | of 7 sentences: 4 reworded, 1 without the label of an amendment |
+| ADR-0005 | Findings and output | obsolete | no | a step that is done; how it was before the decision; said by another text that stays |
