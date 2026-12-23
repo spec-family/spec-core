@@ -134,6 +134,7 @@ describe('slugs and anchors', () => {
     ['  trim  ', 'trim'],
     ['! Hello', 'hello'],
     ['a-b_c', 'a-bc'],
+    ['a\tb\u00a0c', 'a-b-c'],
     ['', ''],
   ])('slugs %j as %j', (text, slug) => {
     expect(slugify(text)).toBe(slug);
@@ -193,6 +194,8 @@ describe('GitHub anchors', () => {
   it('counts the repeats among the headings whose GitHub slug is known, and gives none to the others', () => {
     const anchors = (text: string): (string | null)[] => scanMarkdown(text).headings.map((h) => h.githubAnchor);
     expect(anchors(doc('# a_b', '# &ab; a_b', '# a_b', '# [a_b][x]', '# a_b'))).toEqual(['a_b', null, 'a_b-1', null, 'a_b-2']);
+    // Not under its `slug` either, which is `ab` for the first.
+    expect(anchors(doc('# [a][b]', '# ab'))).toEqual([null, 'ab']);
     expect(githubSlug('&ab;')).toBeNull();
   });
 });

@@ -220,7 +220,7 @@ describe('reference links and definitions', () => {
   });
 
   it('is not a definition when prose follows, when it is a footnote, or when the label is empty', () => {
-    for (const text of ['[Note]: this matters', '[^1]: a footnote', '[ ]: x', '    [x]: y', 'a [x]: y', '[x]: <y>"t"', '[x]:']) {
+    for (const text of ['[Note]: this matters', '[^1]: a footnote', '[^1]: footnote', '[ ]: x', '    [x]: y', 'a [x]: y', '[x]: <y>"t"', '[x]:']) {
       expect(links(text).filter((l) => l.form === 'definition'), text).toEqual([]);
     }
   });
@@ -349,6 +349,11 @@ describe('a definition and the paragraph above it', () => {
     }
     // After a blank line `===` underlines nothing, and is a paragraph's text.
     expect(targets('x', '', '===', '[r]: r.md')).toEqual([]);
+  });
+
+  it('is not read on the line of a list item\'s marker', () => {
+    expect(targets('- [r]: r.md')).toEqual([]);
+    expect(targets('- a', '', '  [r]: r.md')).toEqual(['definition r.md', 'shortcut r.md']);
   });
 
   it('opens a paragraph after an HTML block a comment opens, and not after a comment in a paragraph', () => {

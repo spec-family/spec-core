@@ -128,7 +128,27 @@ describe('the block', () => {
     const acute = String.fromCodePoint(0x301);
     // A digit or a mark first, a space, punctuation, a full-width colon, and
     // no space after the colon.
-    for (const line of ['2狀態: x', `${acute}a: x`, '狀 態: x', `狀${wide}態: x`, '狀態！: x', '狀態：已接受', '狀態:已接受', '（狀態）: x']) {
+    for (const line of ['2狀態: x', `${acute}a: x`, '狀 態: x', `狀${wide}態: x`, '狀態！: x', '狀態：已接受', '狀態： x', '狀態:已接受', '（狀態）: x']) {
+      expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
+    }
+  });
+
+  it('takes no punctuation into a key but `_`, `.` and `-`', () => {
+    const ascii = Array.from({ length: 0x7f - 0x21 }, (_, i) => String.fromCodePoint(0x21 + i)).filter((c) => !/[0-9A-Za-z]/.test(c));
+    expect(ascii).toHaveLength(32);
+    const marks = [...ascii.filter((c) => !'_.-'.includes(c)), '，', '、', '。', '：'];
+    // A colon ends a key only before a space or the end of the line, so `a:b: x`
+    // and `a:: x` have none. A quote or a `#` after a letter opens nothing.
+    for (const mark of marks) {
+      for (const line of [`a${mark}b: x`, `a${mark}: x`]) {
+        expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
+      }
+    }
+    // First on the line, `.` and `-` make no key either, nor does a quote. A `#`
+    // there opens a comment, which is no problem.
+    expect(read('---\n#a: x\n---')).toMatchObject({ entries: [], problems: [] });
+    for (const mark of ['.', '-', ...marks.filter((c) => c !== '#')]) {
+      const line = `${mark}a: x`;
       expect(read(`---\n${line}\n---`), line).toMatchObject({ entries: [], problems: [{ line: 1, message: 'not a "key: value" line' }] });
     }
   });
@@ -446,6 +466,13 @@ describe('editing', () => {
   it('replaces an entry in place, keeping its key spelling and every other line', () => {
     expect(setEntry(lines, fm(), 'STATUS', 'archived')).toEqual(['---', 'status: archived', ...lines.slice(2)]);
     expect(setEntry(lines, fm(), 'deps', '[c]')).toEqual(['---', 'status: proposed', 'deps: [c]', 'date: 2026-09-24', '---', '', '# T']);
+  });
+
+  it('leaves every other line as it was, a comment and spaces at an end among them', () => {
+    const own = '---\n# why this file  \nstatus: draft\nowner:   "ann"  # asks\nTitle : x\t \n\n---\nbody  ';
+    const lines = own.split('\n');
+    expect(setEntry(lines, readFrontMatter(own), 'status', 'done')).toEqual([...lines.slice(0, 2), 'status: done', ...lines.slice(3)]);
+    expect(setEntry(lines, readFrontMatter(own), 'date', 'x')).toEqual([...lines.slice(0, 6), 'date: x', ...lines.slice(6)]);
   });
 
   it('appends a new entry before the closing delimiter', () => {

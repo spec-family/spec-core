@@ -161,6 +161,8 @@ describe('fenced code', () => {
   it('runs to the end of the document when never closed', () => {
     const s = scanMarkdown(doc('~~~', 'a', '```'));
     expect(s.blocks).toMatchObject([{ kind: 'fenced', line: 1, endLine: 3, closed: false }]);
+    // A blank line ends nothing here.
+    expect(codeLines(doc('~~~', 'a', '', '# b'))).toEqual([1, 2, 3, 4]);
   });
 
   it('opens inside a list item, up to three columns past its text', () => {
