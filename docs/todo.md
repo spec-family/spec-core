@@ -445,17 +445,19 @@ names the next action. Known to be missing:
 
 - spec-brief: some findings of its rules `field`, `id`, `must-contain` and
   `dependency` have no hint.
-- spec-guard: the SARIF of a run and of `prove` leaves the hint out. The hints
-  of `ghost-citation` and `stale-citation` say what was found, not what to do.
-  That of `rule-unprovable` does not fit a rule that already fails on the code
-  as it is. `unread-comments` has a hint only under `--strict`.
+- spec-guard: the SARIF and the text report of a run and of `prove` leave most
+  hints out, and their JSON has none for a `spec-warning`. The hint of
+  `ghost-citation`, and that of `stale-citation` where a successor is known, say
+  what was found, not what to do. That of `rule-unprovable` does not fit a rule
+  that already fails on the code as it is. `unread-comments` has a hint only
+  under `--strict`.
 - spec-graph: no test notices a finding without its hint in the JSON.
 
 It is done when each finding of the four tools has a hint that says what to do,
-in JSON, in SARIF and in the formats of GitHub and GitLab, and a test in each
-tool fails where a format leaves it out. The check of the rule then no longer
-says "not so in …", nor that spec-graph's JSON is unchecked, and this entry is
-deleted.
+in the text report, in JSON, in SARIF and in the formats of GitHub and GitLab,
+and a test in each tool fails where a format leaves it out. The check of the
+rule then no longer says "not so in …", nor that spec-graph's JSON is unchecked,
+and this entry is deleted.
 
 ## fingerprints-without-sentences
 

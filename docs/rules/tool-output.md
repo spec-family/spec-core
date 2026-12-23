@@ -15,8 +15,8 @@ spec-guard; `report.test.ts` and `report-formats.test.ts` in spec-graph;
 `report.test.ts` in spec-brief; `unit/audit.test.ts` and
 `unit/formats.test.ts` in spec-harness; unchecked: that one defect is one
 finding, and the hint in spec-graph's JSON; not so in spec-brief, where some
-findings have no hint, and in spec-guard, whose SARIF of a run and of `prove`
-leaves it out
+findings have no hint, and in spec-guard, whose SARIF and text report of a run
+and of `prove` leave most hints out
 
 - A finding has a rule id, a severity, a place (file, line, column where there
   is one), a message, and a **hint that names the next action**. One defect is

@@ -129,7 +129,8 @@ formats write the family's words
 The part of a finding that names the next action: the edit, the option or
 the command that resolves it. A message says what is wrong; the hint says
 what to do. A format writes it after the message or in a field of its own;
-spec-guard's SARIF of a run and of `prove` leaves it out.
+spec-guard leaves most hints out of its SARIF and its text report of a run
+and of `prove`.
 
 ### Exit codes
 
