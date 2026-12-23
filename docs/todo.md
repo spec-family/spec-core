@@ -67,3 +67,60 @@ and three for a configuration that is a directory.
 
 It is done when each is one line, and a test holds every refusal to that. This
 entry is then deleted.
+
+## revisit-core-copying
+
+**Decide again whether spec-core is copied, and whether five tools do.**
+
+**Next:** when one of the conditions below holds
+
+The tools copy spec-core's modules
+([copied-and-verified-by-hash](rules/shared-core.md#copied-and-verified-by-hash)),
+and what could have been a sixth tool is a command of one of the five
+([the record](records/2026-09-26-five-tools-not-eleven.md)). Both were decided
+with a condition that opens them again:
+
+- Revisit when a second maintainer owns one module, when a module gains users
+  outside the family, or when the copy step causes friction a hash does not
+  catch.
+
+- A feature that was folded into a tool earns a repository of its own in the
+  same way: when its users, its maintainer or its release rhythm diverge from
+  its host's.
+
+It is done when a new record says what was decided. This entry is then
+deleted.
+
+## sarif-through-report
+
+**Have spec-graph and spec-guard build their SARIF log with `report`.**
+
+**Next:** when `src/report/sarif.ts` next changes
+
+[reports-built-not-written](rules/shared-core.md#reports-built-not-written)
+has `report` build the SARIF log of every tool. spec-brief and spec-harness
+take it from there. spec-graph and spec-guard build their own, because
+`sarifLog` cannot say all that theirs do: in spec-graph the help text of a
+rule and the level `none`, in spec-guard a warning about the run and a run
+that failed.
+
+It is done when `sarifLog` takes these where they are given, and both tools
+build with it the log they write today. The rule's check then no longer names
+them, and this entry is deleted.
+
+## copy-tests-in-each-tool
+
+**Give each tool the tests that its copy of spec-core asks for.**
+
+**Next:** when one of the three tools below next changes its tests
+
+[copied-and-verified-by-hash](rules/shared-core.md#copied-and-verified-by-hash)
+asks each tool for a test that every import is relative or `node:`; spec-guard
+and spec-graph have none. In spec-harness no test asks for the commit in
+`VENDOR.json`, or for spec-core's licence in the package.
+[copies-are-measured-here](rules/shared-core.md#copies-are-measured-here) keeps
+the copy out of a tool's coverage; in spec-guard, spec-graph and spec-harness
+no test asks for that.
+
+It is done when each of these has a test that fails without it. The checks of
+the two rules then no longer name the three tools, and this entry is deleted.

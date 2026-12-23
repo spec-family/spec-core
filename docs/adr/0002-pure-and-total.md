@@ -54,6 +54,13 @@ Two properties are therefore not preferences.
    reason, never a best-effort reading. A typo read as a literal is a scope
    that matches nothing and reports clean.
 
+*Amended 2026-12-23*: **the exception in item 1 is the runtime's Unicode,
+wherever it is read.** The text says that one answer reads it, the one of
+`displayWidth`. The readers of Markdown, patterns, paths and record names also
+ask the runtime which class a character has (`\p{L}`) or what its other case
+is. On the same Node release every platform agrees there too; two releases can
+differ on a character that changed between their Unicode versions.
+
 ## Consequences
 
 The tools keep their edges (disk, git, process) and gain nothing that could
