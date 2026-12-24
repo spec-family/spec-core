@@ -765,10 +765,9 @@ It is done when the text of such a heading is all its lines, its `githubAnchor`
 is what GitHub's Markdown API gives, measured as for the others in
 `tests/markdown/github-anchors.ts`, and each of the four tools has a minor
 release with it. The `Upgrading:` line of spec-graph's says that the `slug`,
-the `anchor` and an item id made of them move. The other three find something by
-the text of its heading: spec-brief a section, spec-guard a document's status,
-and spec-harness the tables of a section. So the line of each says that one may
-be found that was not, and that one may no longer be found. The check of
+the `anchor` and an item id made of them move. All four tools also find a
+section by the text of its heading, so the line of each says that one may be
+found that was not, and that one may no longer be found. The check of
 [anchors-as-rendered](rules/markdown-reading.md#anchors-as-rendered) then no
 longer says "not so in …", and this entry is deleted.
 
@@ -805,7 +804,8 @@ To be read, in the registry and in the release notes:
   serve.
 - The announcements of GitHub's runner images
   ([list](https://github.com/actions/runner-images/labels/Announcement)): a
-  label or an image that ends, or a `-latest` that moves.
+  label or an image that ends, or a `-latest` that moves; also whenever a run
+  warns of a label.
 
 It is done for a quarter when each of these was read, and what has to move has
 a pull request or an entry here. **Next** then gets the day three months on, and
@@ -847,7 +847,12 @@ to it. The four tools have it there; spec-core gets it first, by
 
 3. The `coverage` job of the pull request passes its floors.
 
-4. Merge, then make the same change in the four tools, a pull request each.
+4. Merge, then make the same change in the four tools, a pull request each. A
+   tool's mutation runs have their image from spec-core's `mutation.yml`, at
+   the commit in `scripts/vendor/spec-core/VENDOR.json`: so that pull request
+   takes spec-core's scripts at the merged commit or a later one, and until
+   then no tool takes them at such a commit, since that alone would move its
+   mutation runs.
 
    Before each is merged, dispatch its full run (`mutation.yml`) on its branch
    and hold it to the two conditions of step 2.
@@ -870,7 +875,10 @@ record's to measure.
 It is done when the gates of all five repositories run on the new image, and
 [runner-images-named](rules/tests-and-toolchain.md#runner-images-named),
 [pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) and the
-`AGENTS.md` of each repository name it. This entry is then deleted.
+`AGENTS.md` of each repository name it, and as long as the ADRs are in force a
+dated paragraph of `docs/adr/0008-toolchain.md` too. The two full runs of each
+repository, by their addresses, and what they read stand in its pull request,
+and a record says it when a condition was not met. This entry is then deleted.
 
 ## test-order-record-goes
 
@@ -901,59 +909,6 @@ the record, and in each the full run without it left no undetected mutant that
 the baseline does not hold, and ran about as many tests before a kill as the one
 with it. This entry is then deleted.
 
-## macos-leg-back
-
-**Run a macOS leg on each pull request again.**
-
-**Next:** when the `exclude` in `ci.yml` next changes, as
-[windows-label-ends](#windows-label-ends) will change it
-
-[pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) leaves macOS
-out of a pull request.
-
-A break on macOS alone is found on main, where a rerun answers a runner that
-was not acquired, and not on the pull request. When GitHub supplies `macos-26`
-runners as it does the others, the leg comes back to pull requests by a change
-of the `exclude`: `{"os":"macos-26"}` becomes `{"os":"macos-26","node":"26"}`,
-so that Node 22 runs there, as on Windows.
-
-GitHub does so now: from 2026-11-14 to 2026-12-24 none of the 184 runs on main
-in the five repositories failed for want of a runner. In the latest of them a
-macOS job waited 4 seconds as a rule and 42 at most.
-
-It is done when a pull request in each of the five repositories has the leg, the
-tests that name the legs have it too (`tests/ci-legs.test.ts` here,
-`release-ci.test.ts` in spec-guard), and
-[pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) says four
-legs. This entry is then deleted.
-
-## windows-label-ends
-
-**Name the Windows image by a label that GitHub keeps.**
-
-**Next:** 2027-01-15, or before it when a run warns of the label
-
-GitHub began to retire the label `windows-2025-vs2026` on 2026-12-01, and names
-`windows-2025` and `windows-latest` in its place
-([announcement](https://github.com/actions/runner-images/issues/15373)). It
-gives no last day. On 2026-12-23 the label still worked. Once it is gone, no
-Windows leg starts in any of the five repositories: every pull request then
-fails its required check, and no tool can stage a release.
-
-[runner-images-named](rules/tests-and-toolchain.md#runner-images-named) refuses
-`windows-2025`, because in June 2026 that label moved to an image with another
-Visual Studio. Nothing in the family is built with Visual Studio, so such a move
-is no harm here. `windows-latest` moves to another Windows as well, and stays
-refused.
-
-It is done when `windows-2025` stands in place of the old label in all five
-repositories: in the matrix and its `exclude`, in `tests/runner-images.test.ts`,
-and in the tests that name the legs (`tests/ci-legs.test.ts` here,
-`release-ci.test.ts` in spec-guard). A manual run of `ci.yml` on each
-branch has shown the image to work, and
-[runner-images-named](rules/tests-and-toolchain.md#runner-images-named) allows
-the label and says why. This entry is then deleted.
-
 ## bounds-in-milliseconds
 
 **Hold time by a ratio in spec-graph and spec-harness too.**
@@ -962,11 +917,9 @@ the label and says why. This entry is then deleted.
 
 [cost-is-a-ratio](rules/tests-and-toolchain.md#cost-is-a-ratio) has a test of
 cost compare two sizes, because a busy machine slows every run. Six test files
-hold one size to a second or two instead:
-
-- in spec-graph `lifecycle-vocabulary`, `pathological`, `register-form`,
-  `rendered-html-blocks` and `select`, in `tests/`;
-- in spec-harness `unit/branch.test.ts`.
+hold one size to a fixed number of seconds instead: in spec-graph
+`lifecycle-vocabulary`, `pathological`, `register-form`, `rendered-html-blocks`
+and `select`, in `tests/`, and one file in spec-harness.
 
 The bounds are far above what the work takes, and none of these tests failed on
 main from 2026-11-14 to 2026-12-24.
@@ -975,3 +928,21 @@ It is done when each of them compares two sizes, or a comment beside it says why
 a fixed bound is enough there. The check of
 [cost-is-a-ratio](rules/tests-and-toolchain.md#cost-is-a-ratio) then no longer
 says "not so in …", and this entry is deleted.
+
+## floors-follow-measurement
+
+**Raise the coverage floors of spec-graph and spec-harness.**
+
+**Next:** when the tests of one of the two next change
+
+[thresholds-are-measurements](rules/tests-and-toolchain.md#thresholds-are-measurements)
+has a floor stand a little under what was measured, and move up with it. In
+these two tools the floors have stood still since September 2026, and main
+measures well above them, so a pull request can lose much of the coverage and
+pass.
+
+It is done when the four floors in the `vitest.config.ts` of each stand a little
+under main's last measurement, which the `coverage` job of its latest run on
+main prints. The check of
+[thresholds-are-measurements](rules/tests-and-toolchain.md#thresholds-are-measurements)
+then no longer says "not so in …", and this entry is deleted.

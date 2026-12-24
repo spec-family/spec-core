@@ -43,18 +43,19 @@ Every module is checked against at least one thing it did not write:
 | `color` | The decision each tool made before, run side by side over every combination of the variables it reads (`tests/color.test.ts`). |
 | `report` | Each tool's own writer, cut to what it builds from a finding, given the same findings (`tests/report.test.ts`). |
 | `text` | The loop over characters that its table of line starts replaced, over every text of up to seven characters of `a`, LF and CR (`tests/text.test.ts`). |
-| `path` | Node's own `path.posix`, over every text of up to seven characters of `a`, `b`, `.` and `/` (`tests/path.test.ts`). |
+| `path` | Node's own `path.posix`: normalising, over every text of up to seven characters of `a`, `b`, `.` and `/`; the other functions, over every path of up to five (`tests/path.test.ts`). |
 | `records` | Names, against an automaton that reads one character at a time (`tests/records/names.test.ts`); stems and titles, against the reader of spec-graph 0.29.0 (`tests/records/stem.test.ts`); cited names, against a slow scanner that has the rules one by one (`tests/records/scan.test.ts`). |
 
 ## thresholds-are-measurements
 
-**Coverage floors are measurements, moved only up.**
+**Coverage floors are measurements, never lowered to let a change pass.**
 
 **Status:** active  
 **Check:** the `coverage` job of each repository, which fails under a floor;
 `tests/mutation-gate.test.ts` in each, for the run of a pull request and the
-weekly one; unchecked: that a floor only rises, which whoever reviews a change
-to `vitest.config.ts` looks at
+weekly one; unchecked: that no floor is lowered to let a change pass, which
+whoever reviews a change to `vitest.config.ts` looks at; not so in spec-graph
+and spec-harness, whose floors have not moved since the first weeks
 
 **Thresholds are measurements, never targets.** A floor is set a little under
 what was measured; it moves up with the measurement and never down to let a
@@ -68,7 +69,8 @@ its baseline does not hold.
 **A heuristic has a test for what it must not fire on.**
 
 **Status:** active  
-**Check:** unchecked: whoever reviews a heuristic looks for the test
+**Check:** unchecked: whoever reviews a heuristic, a check that goes by how a
+text looks, looks for the test
 
 **A test for every heuristic's negative case.** A rule that fires has a test
 for the input where it must not.
@@ -80,10 +82,11 @@ for the input where it must not.
 **Status:** active  
 **Check:** unchecked: whoever reviews a test that reads a clock looks for the
 second size; `tests/timing.ts` is the helper; not so in spec-graph and
-spec-harness, where some tests hold one size to a second or two
+spec-harness, where some tests hold one size to a fixed number of seconds
 
 **A test of cost states a ratio, not a number of milliseconds.**
 
+A slow or busy machine slows every run, and can push one past any fixed bound.
 So a test of cost times the same work at two sizes - a document scanned once
 at sixteen times its size and sixteen times over at its size, a name matched
 and one four times as long - over runs of about the same length, taken in
@@ -106,7 +109,7 @@ A test that keeps a fixed allowance states it beside the bound.
 
 ## recommended-versions
 
-**The recommended version, not the newest; a major by hand.**
+**The recommended version, not the newest; a package's major by hand.**
 
 **Status:** active  
 **Check:** unchecked: whoever reviews a pull request of Dependabot, or takes a
@@ -127,7 +130,8 @@ which is what it is for; it does not choose a patched one. A major is
 therefore taken by hand, at a version read from the registry: the newest patch
 that has had the week this family asks of a patch, on a line that has had its
 month. This is so for npm packages. For a GitHub action Dependabot knows no
-majors, and each new version waits a week.
+majors, and each new version waits a week. The family's own packages wait for
+nothing in spec-harness.
 
 ## strictest-compiler-options
 
@@ -150,7 +154,9 @@ The compiler options are the strictest union of the tools' own: `strict`,
 
 **Status:** active  
 **Check:** `tests/action-pins.test.ts`, for the workflows here and those the
-guides show; unchecked: the workflows of the four tools
+guides show; `tests/mutation-gate.test.ts` in each tool, for the commit of
+`mutation.yml`; unchecked: that the tag beside a commit is that commit's, and
+the other actions of the four tools
 
 GitHub Actions are pinned to commits, with the tag beside each, as the
 siblings pin them. Where a tool runs `mutation.yml` of this repository there
@@ -168,19 +174,21 @@ here; unchecked: which images the matrix of a tool lists
 
 Every job names the image it runs on.
 
-`windows-2025` is no image's own name: it moved with `windows-latest` in June 2026.
+`windows-2025` names a release of Windows, as `ubuntu-24.04` names one of
+Ubuntu. The Visual Studio on it may change, as it did in June 2026, and
+nothing in the family is built with one.
 
 - Every `runs-on`, and every entry of a matrix's `os`, is `ubuntu-24.04`,
-  `ubuntu-26.04`, `windows-2025-vs2026` or `macos-26`. No `-latest`, and not
-  `windows-2025`.
+  `ubuntu-26.04`, `windows-2025` or `macos-26`. None is a `-latest`, not even
+  `windows-latest`: GitHub moves such a label to another release of the
+  system.
 
 - The suite's matrix in the four tools runs both Ubuntu images; this
   repository's runs one. Their suites run programs the image supplies - git,
   ssh-keygen, and bash and coreutils under the release's own script, which
   `tests/npm.test.ts` runs on Linux - and a user's job may say
-  `ubuntu-latest`, as the example in spec-guard's README does. That example
-  stays: the label there is the user's to choose, and the matrix has the image
-  it gives.
+  `ubuntu-latest`, as spec-guard's examples do. Those stay: the label there is
+  the user's to choose, and the matrix has the image it gives.
 
 - This repository's suite runs little that the image supplies, git and in one
   test bash, so its matrix names `ubuntu-24.04` alone.
@@ -190,8 +198,8 @@ Every job names the image it runs on.
 
 - Coverage, the mutation runs and every job of a release are on
   `ubuntu-24.04`. Each threshold and clock was measured on that image: the
-  coverage floors, the baseline, `timeoutMS`; and every release so far was
-  packed and staged on it. A gate on another image is another measurement,
+  coverage floors, the baseline, `timeoutMS`; and every release that CI made
+  was packed and staged on it. A gate on another image is another measurement,
   made on purpose and by the steps in `docs/todo.md`.
 
 - `tests/runner-images.test.ts` in each repository fails a `-latest` label
@@ -242,12 +250,17 @@ it.
 
 ## pull-request-legs
 
-**Three legs on a pull request, every leg on main.**
+**Four legs on a pull request, every leg on main.**
 
 **Status:** active  
 **Check:** `tests/ci-legs.test.ts`, "the matrix's legs"; `release-ci.test.ts`
-in spec-guard, for the legs there; unchecked: the `exclude` in spec-brief,
-spec-graph and spec-harness
+in spec-guard, for the legs there; unchecked: what the `exclude` leaves out in
+spec-brief, spec-graph and spec-harness
+
+Runners are few, and a pull request that waits for them holds up the next. A
+failure that only main's legs would have caught has not been seen: the legs
+fail together or on one operating system, and the oldest Node on each
+operating system catches that.
 
 A push to main and a manual run have every leg. A tool's release runs none of
 its own: it goes on only when the run of its commit on main has passed. The
@@ -260,12 +273,16 @@ has passed. A leg moves into or out of the matrix by
 [image-moves-on-purpose](#image-moves-on-purpose); which legs a pull request
 runs is this rule's to change.
 
-A leg GitHub cannot start fails the required check, and on 2026-11-12 several
-runs of the family could get no `macos-26` runner.
+A leg that gets no runner fails the required check with a failure that says
+nothing of the code, and blocks the merge. So macOS left the pull requests on
+2026-11-13, after several runs had got no `macos-26` runner, and came back on
+2026-12-24, after 184 runs on main of which none failed for want of one.
 
-A pull request runs three legs: Node 22 and 26 on `ubuntu-24.04` and Node 22
-on Windows. macOS runs on main and on a manual run, as every other leg does,
-so a version is still staged only after macOS has passed.
+A pull request runs four legs, here of nine and in the tools of twelve: Node
+22 and 26 on `ubuntu-24.04`, and Node 22 on Windows and on macOS.
+
+If GitHub is short of macOS runners again, the leg goes again: the `exclude`
+in each `ci.yml` then names `macos-26` without a Node version.
 
 ## all-green-is-required
 
@@ -273,8 +290,10 @@ so a version is still staged only after macOS has passed.
 
 **Status:** active  
 **Check:** `tests/ci-legs.test.ts`, "`all green`"; in each tool
-`tests/mutation-gate.test.ts`, which names the jobs it needs; unchecked: a new
-job of a tool, and the ruleset on main
+`tests/mutation-gate.test.ts`, which names the jobs it needs; unchecked: in
+the four tools a new job, that a job is skipped only on purpose and none has
+`continue-on-error`, `always()`, and what the step accepts; the ruleset on
+main
 
 One more job, `all green`, needs every other job in `ci.yml` and fails unless
 each passed or was skipped on purpose. A main ruleset that requires checks
@@ -283,7 +302,7 @@ request does not run, and wait on them forever.
 
 ## oldest-runtime-typed
 
-**Types are the oldest supported runtime's.**
+**The tools run on Node 22 and later, and the types are Node 22's.**
 
 **Status:** active  
 **Check:** `tests/ci-legs.test.ts`, "the oldest Node the packages admit";
