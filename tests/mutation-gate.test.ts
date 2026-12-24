@@ -329,6 +329,7 @@ describe('the comments the plan reads', () => {
     });
     expect((await directiveProblems(root, ['src/a.ts'])).map((problem) => problem.split(' ')[0])).toEqual(['src/a.ts:1:', 'src/a.ts:3:', 'src/a.ts:6:']);
   });
+
   it("read a directive where Stryker's own instrumenter honours one, and pass what it reads as none", async () => {
     // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more. Beside each,
     // what the plan says of it, and the mutants Stryker's own instrumenter leaves out under it, by
@@ -1057,14 +1058,20 @@ describe('the report', () => {
     expect(gated.text).toContain('| **All** | 100.00% | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |');
   });
 
-  it('counts a mutant a precise comment names as Ignored while it survives, and fails when a test kills it', () => {
+  it('counts a mutant a precise comment names as Ignored while it survives, and fails when a test kills it or a Timeout of either kind ends it', () => {
     const named = { ...at(2), reason: 'the value is never read', comment: 'src/a.ts:1' };
     const survives = report(run([{ m: at(2), status: 'Survived' }], { equivalent: [named] }), '--gate');
     expect(survives.status).toBe(0);
     expect(survives.summary['ignoredWithReason']).toEqual([{ mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', reason: 'mutation-equivalent: the value is never read' }]);
-    const killed = report(run([{ m: at(2), status: 'Killed' }], { equivalent: [named] }));
-    expect(killed.status).toBe(1);
-    expect(killed.summary['refutedComments']).toEqual([{ mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', comment: 'src/a.ts:1', outcome: 'Killed' }]);
+    for (const [ended, outcome] of [
+      [{ status: 'Killed' }, 'Killed'],
+      [{ status: 'Timeout', reason: 'Hit limit reached (1001/1000)' }, 'a Timeout of the hit counter'],
+      [{ status: 'Timeout' }, 'a Timeout of the clock'],
+    ] as const) {
+      const refuted = report(run([{ m: at(2), ...ended }], { equivalent: [named] }));
+      expect(refuted.status, outcome).toBe(1);
+      expect(refuted.summary['refutedComments']).toEqual([{ mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', comment: 'src/a.ts:1', outcome }]);
+    }
   });
 
   it('does not stand when a planned mutant is missing, when a shard left no report, or when Stryker could not start', () => {
@@ -1076,6 +1083,19 @@ describe('the report', () => {
     const failed = report(run([]), '--stryker-result', 'failed');
     expect(failed.status).toBe(1);
     expect(String((failed.summary['problems'] as string[])[0])).toContain('Stryker itself cannot start');
+  });
+
+  it('does not stand when the plan or a shard failed, though every planned mutant is there and killed', () => {
+    const whole = run([{ m: at(1), status: 'Killed' }]);
+    expect(report(whole, '--plan-result', 'success', '--shards-result', 'success', '--stryker-result', 'started').status).toBe(0);
+    for (const [flag, problem] of [
+      ['--plan-result', 'the plan did not succeed (failure), so no shard stands for the scope'],
+      ['--shards-result', 'the plan made 1 shard(s), and their result is failure'],
+    ] as const) {
+      const failed = report(whole, flag, 'failure');
+      expect(failed.status, flag).toBe(1);
+      expect(failed.summary['problems']).toEqual([problem]);
+    }
   });
 
   it('does not stand when a mutant is reported twice, when a shard reports one no plan holds, or one from the wrong shard', () => {
@@ -1144,6 +1164,21 @@ describe('the report', () => {
     writeFileSync(baseline, next);
     expect(report(dirs, '--baseline', baseline, '--gate-baseline').status).toBe(0);
     expect(report(run([{ m: at(1), status: 'Survived' }]), '--baseline', baseline).summary['problems']).toEqual(["a baseline is set beside a full run only, and this run's scope is diff"]);
+  });
+
+  it('holds as many mutants of one key as the entry counts, and one more is new', () => {
+    // Two lines hold the word `const`: one mutator with one replacement makes one key of both.
+    const word = (sl: number): Planned => ({ ...at(sl), sc: 7, ec: 12 });
+    const entry = { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: 'const', replacement: '0', kind: 'unexplained', count: 1 };
+    const one = run([{ m: word(1), status: 'Survived' }], { scope: 'full' });
+    const two = run([{ m: word(1), status: 'Survived' }, { m: word(2), status: 'Survived' }], { scope: 'full' });
+    const baseline = join(two.plan, '..', 'mutation-baseline.json');
+    writeFileSync(baseline, JSON.stringify({ schemaVersion: 2, entries: [entry] }));
+    expect(report(one, '--baseline', baseline, '--gate-baseline').status).toBe(0);
+    const gated = report(two, '--baseline', baseline, '--gate-baseline');
+    expect(gated.status).toBe(1);
+    expect(gated.summary['verdict']).toBe('fails: 1 undetected mutant(s) new against the baseline');
+    expect(JSON.parse(readFileSync(join(two.out, 'baseline.next.json'), 'utf8'))).toEqual({ schemaVersion: 2, entries: [{ ...entry, count: 2 }] });
   });
 
   /** A full run of a worker's crash at line 2 and a survivor at line 1, set beside a baseline of these entries. */
@@ -1487,28 +1522,100 @@ describe('the workflow', () => {
     expect(workflow).toContain(`\n  CONCURRENCY: ${CONCURRENCY}\n`);
   });
 
+  it('skips a job or a step, or passes over its failure, only where this list says so', () => {
+    const found: string[] = [];
+    let job = '';
+    let within = '';
+    for (const line of workflow.slice(workflow.indexOf('\njobs:\n')).split('\n')) {
+      const key = /^ {2}([\w-]+):$/.exec(line);
+      if (key) [job, within] = [key[1]!, ''];
+      const begins = /^ {6}- (?:name: |uses: )?([^@]*)/.exec(line);
+      if (begins) within = `, ${begins[1]!}`;
+      const condition = /^ +(?:- )?((?:if|continue-on-error):.*)$/.exec(line);
+      if (condition) found.push(`${job}${within}: ${condition[1]!}`);
+    }
+    expect(found).toEqual([
+      "plan, Build: if: inputs.build != ''",
+      "mutate: if: needs.plan.outputs.count != '0'",
+      "mutate, Build: if: inputs.build != ''",
+      "mutate, Rerun them alone, every time limit four times wider: if: steps.pick.outputs.count != '0'",
+      'mutate, Rerun them alone, every time limit four times wider: continue-on-error: true',
+      "mutate, Take each rerun's result, where it has one: if: steps.pick.outputs.count != '0'",
+      "mutate, Keep this shard's report in a directory named for the shard: if: always()",
+      'mutate, actions/upload-artifact: if: always()',
+      'report: if: always()',
+      "report, actions/download-artifact: if: needs.plan.result == 'success'",
+      "report, actions/download-artifact: if: needs.plan.result == 'success' && needs.plan.outputs.count != '0'",
+      'report, actions/download-artifact: continue-on-error: true',
+      'report, actions/upload-artifact: if: always()',
+    ]);
+  });
+
+  it('gives the plan its scope and base, the rerun its choice, and takes the rerun where the shard keeps its report', () => {
+    expect(step('List the scope')).toBe(
+      [
+        '      - name: List the scope',
+        '        id: scope',
+        '        env:',
+        '          SCOPE: ${{ inputs.scope }}',
+        '          BASE: ${{ inputs.base }}',
+        '          MUTATE: ${{ inputs.mutate }}',
+        '        run: node "$SCRIPTS/plan.mjs" scope --scope "$SCOPE" --base "$BASE" --mutate "$MUTATE" --out "$RUNNER_TEMP/plan" >> "$GITHUB_OUTPUT"',
+      ].join('\n'),
+    );
+    expect(step('Pick the stops on time alone to rerun')).toBe(
+      [
+        '      - name: Pick the stops on time alone to rerun',
+        '        id: pick',
+        `        run: node "$SCRIPTS/confirm.mjs" pick --report ${FIRST_REPORT} --plan "$RUNNER_TEMP/plan" --out "$RUNNER_TEMP/confirm" >> "$GITHUB_OUTPUT"`,
+      ].join('\n'),
+    );
+    expect(step("Take each rerun's result, where it has one")).toBe(
+      [
+        "      - name: Take each rerun's result, where it has one",
+        "        if: steps.pick.outputs.count != '0'",
+        `        run: node "$SCRIPTS/confirm.mjs" merge --first ${FIRST_REPORT} --second ${CONFIRM_REPORT} --set "$RUNNER_TEMP/confirm/set.json" --out ${FIRST_REPORT}`,
+      ].join('\n'),
+    );
+  });
+
   it('starts Stryker once where no mutant is planned too, and fails where it cannot start', () => {
     const start = step('Start Stryker once, and read its plan');
     expect(start).toContain(
       ['if [ "$MUTANTS" = 0 ]; then', 'if npx --no-install stryker run "$SCRIPTS/stryker.mjs" --dryRunOnly --concurrency "$CONCURRENCY"; then ok=1; else ok=0; fi'].join('\n            '),
     );
-    expect(start).toMatch(/echo "stryker=failed" >> "\$GITHUB_OUTPUT"\n[^]*\n {12}exit 1\n {10}fi$/);
+    const cannot = 'Stryker itself cannot start: its dry run failed before it made its plan';
+    expect(start.slice(start.indexOf('\n          else\n            echo "stryker=failed"'))).toBe(
+      `
+          else
+            echo "stryker=failed" >> "$GITHUB_OUTPUT"
+            echo "${cannot}." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::${cannot}; this step's log says why"
+            exit 1
+          fi`,
+    );
   });
 
   it("hands the report its flags and each job's result, and ends as the report does", () => {
-    const merge = step('Merge the shards, check them against the plan, and report');
-    for (const line of [
-      'GATE: ${{ inputs.gate }}',
-      'BASELINE: ${{ inputs.baseline }}',
-      'GATE_BASELINE: ${{ inputs.gate-baseline }}',
-      'if [ "$GATE" = true ]; then flags+=(--gate); fi',
-      'if [ -n "$BASELINE" ]; then flags+=(--baseline "$BASELINE"); fi',
-      'if [ "$GATE_BASELINE" = true ]; then flags+=(--gate-baseline); fi',
-      'exit "$status"',
-    ]) {
-      expect(merge.split('\n').map((written) => written.trim())).toContain(line);
-    }
-    expect(merge).toContain('--plan-result "$PLAN_RESULT" --shards-result "$SHARDS_RESULT" --stryker-result "$STRYKER_RESULT" "${flags[@]}" > /dev/null || status=$?');
+    expect(step('Merge the shards, check them against the plan, and report')).toBe(
+      `      - name: Merge the shards, check them against the plan, and report
+        env:
+          PLAN_RESULT: \${{ needs.plan.result }}
+          SHARDS_RESULT: \${{ needs.mutate.result }}
+          STRYKER_RESULT: \${{ needs.plan.outputs.stryker }}
+          GATE: \${{ inputs.gate }}
+          BASELINE: \${{ inputs.baseline }}
+          GATE_BASELINE: \${{ inputs.gate-baseline }}
+        run: |
+          flags=()
+          if [ "$GATE" = true ]; then flags+=(--gate); fi
+          if [ -n "$BASELINE" ]; then flags+=(--baseline "$BASELINE"); fi
+          if [ "$GATE_BASELINE" = true ]; then flags+=(--gate-baseline); fi
+          status=0
+          node "$SCRIPTS/report.mjs" --plan "$RUNNER_TEMP/plan" --reports "$RUNNER_TEMP/reports" --out "$RUNNER_TEMP/report" --plan-result "$PLAN_RESULT" --shards-result "$SHARDS_RESULT" --stryker-result "$STRYKER_RESULT" "\${flags[@]}" > /dev/null || status=$?
+          cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"`,
+    );
   });
 });
 
