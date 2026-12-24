@@ -187,6 +187,11 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **The Windows legs ask for `windows-2025`, and a pull request runs a macOS
+  leg again.** GitHub is retiring `windows-2025-vs2026`, and no run on the
+  five repositories' mains since 2026-11-14 failed for want of a macOS runner
+  (ADR-0008, amended 2026-12-24).
+
 - **`measure-scan.yml` measures a change to the Markdown scanner on its
   branch.** Dispatched by hand with `ref` set to the branch, it builds the
   branch and another commit (`baseline`, main unless named), compares every
