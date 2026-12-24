@@ -763,10 +763,215 @@ No document in the family's repositories had such a heading on 2026-12-24.
 
 It is done when the text of such a heading is all its lines, its `githubAnchor`
 is what GitHub's Markdown API gives, measured as for the others in
-`tests/markdown/github-anchors.ts`, and spec-graph and spec-brief each have a
-minor release with it. The `Upgrading:` line of spec-graph's says that the
-`slug`, the `anchor` and an item id made of them move. spec-brief finds a
-section by the text of its heading, so its line says that a section may be found
-that was not, and that one may no longer be found. The check of
+`tests/markdown/github-anchors.ts`, and each of the four tools has a minor
+release with it. The `Upgrading:` line of spec-graph's says that the `slug`,
+the `anchor` and an item id made of them move. The other three find something by
+the text of its heading: spec-brief a section, spec-guard a document's status,
+and spec-harness the tables of a section. So the line of each says that one may
+be found that was not, and that one may no longer be found. The check of
 [anchors-as-rendered](rules/markdown-reading.md#anchors-as-rendered) then no
 longer says "not so in …", and this entry is deleted.
+
+## reread-toolchain-versions
+
+**Read the chosen versions of the toolchain again.**
+
+**Next:** 2027-01-15
+
+The versions in use stand in the `package.json` of each repository, and
+[recommended-versions](rules/tests-and-toolchain.md#recommended-versions) says
+how one is chosen. They were last read as a whole on 2026-09-26.
+
+Read the chosen versions again when TypeScript ships its programmatic API, and
+once a quarter.
+
+That API is in TypeScript 7.1.2, of 2026-12-17, and the quarter ends on
+2026-12-26. By 2027-01-15 that version, and Stryker 10.2.0 of 2026-12-18, have
+also had the two weeks that a minor waits.
+
+To be read, in the registry and in the release notes:
+
+- Node: 22 ends on 2027-04-30. The oldest Node that `engines` admits, the
+  matrix and `@types/node` move together
+  ([oldest-runtime-typed](rules/tests-and-toolchain.md#oldest-runtime-typed)),
+  in all five repositories, and users of the tools have to hear of it before.
+- TypeScript: whether anything here gains from its API. Stryker's TypeScript
+  checker needs it, and was not used for want of it; one full run with it and
+  one without show what it saves.
+- Vitest and Stryker: what their notes say of the order of tests, of the cache
+  and of timeouts. [test-order-record-goes](#test-order-record-goes) waits for
+  the first two, and the baseline of the mutation runs rests on all three.
+- The revisions of the Model Context Protocol that spec-guard and spec-harness
+  serve.
+- The announcements of GitHub's runner images
+  ([list](https://github.com/actions/runner-images/labels/Announcement)): a
+  label or an image that ends, or a `-latest` that moves.
+
+It is done for a quarter when each of these was read, and what has to move has
+a pull request or an entry here. **Next** then gets the day three months on, and
+this entry stays.
+
+## move-gates-image
+
+**Move the gates to `ubuntu-26.04`.**
+
+**Next:** after [reread-toolchain-versions](#reread-toolchain-versions), when no
+release of the five repositories is on its way
+
+The gates are the coverage, the mutation runs and the jobs of a release, and
+[runner-images-named](rules/tests-and-toolchain.md#runner-images-named) says why
+all of them have one image.
+
+The gates move from `ubuntu-24.04` to another image once the rollout that
+makes that image `-latest` has ended, and this repository goes first.
+
+That rollout has ended: `ubuntu-latest` is Ubuntu 26.04
+([announcement](https://github.com/actions/runner-images/issues/14748), closed
+on 2026-12-22). The image must be in a repository's matrix before its gates move
+to it. The four tools have it there; spec-core gets it first, by
+[image-moves-on-purpose](rules/tests-and-toolchain.md#image-moves-on-purpose).
+
+1. On a branch, in one commit: every `runs-on` outside the matrix, `GATES` in
+   `tests/runner-images.test.ts`, and the comments that name the image. With
+   them go the pull request's legs, which are on the gates' image: the
+   `exclude` in `ci.yml`, in spec-graph the step there that runs on one leg,
+   and the tests that name the image or the legs (`tests/ci-legs.test.ts`
+   here, `release-ci.test.ts` in spec-guard, `mcp-registry.test.ts` in
+   spec-guard and spec-harness). Nothing under `src/` and nothing else
+   changes, so that two full runs compare two images over one suite.
+
+2. Dispatch the full run (`mutation-full.yml`) on the branch: that is the
+   measurement. Accept when it leaves no undetected mutant the baseline does
+   not hold, and its count of Timeouts is near main's last full run's; a count
+   well off is read mutant by mutant.
+
+3. The `coverage` job of the pull request passes its floors.
+
+4. Merge, then make the same change in the four tools, a pull request each.
+
+   Before each is merged, dispatch its full run (`mutation.yml`) on its branch
+   and hold it to the two conditions of step 2.
+
+5. The jobs of a tool's release move in the same commit as its other gates.
+   The suite runs the step that installs the staging npm: on main under each
+   Ubuntu image's bash and coreutils, on a pull request under those of the
+   gates' image. The rest of a release, the pack and the tarball's listing and
+   hash, is tried by a rehearsal (each tool's CONTRIBUTING.md): from the
+   branch in spec-guard, whose dry run goes on from one, and in the other
+   three from main, which their workflow requires, once the pull request is
+   merged and before any tag. A rehearsal that fails on the image is fixed
+   before a version is tagged, or the pull request is reverted whole.
+
+spec-guard's engine budgets are not a gate and do not move by these steps. Its
+ADR-0004 measured them on `ubuntu-24.04` with the ripgrep that apt installs
+there, 14.1.0; whether 15.1.0 on Ubuntu 26.04 moves the Linux budget is that
+record's to measure.
+
+It is done when the gates of all five repositories run on the new image, and
+[runner-images-named](rules/tests-and-toolchain.md#runner-images-named),
+[pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) and the
+`AGENTS.md` of each repository name it. This entry is then deleted.
+
+## test-order-record-goes
+
+**Take out the record of failed test files once vitest keeps one itself.**
+
+**Next:** when `tests/mutation-order.test.ts` fails under a new vitest
+
+In a mutation run the test file that failed last runs first, because it often
+catches the next mutant too. Vitest's own cache does not say which one that is:
+after a run of a part of a file it does not take a failure back. So
+`vitest.mutation.config.ts` keeps a record of its own, in
+`.vitest-order-record.json`, here and in the four tools.
+
+**When the record goes.** The test that runs Stryker's runner through vitest
+asserts that vitest's cache still has a file failed after a narrowed run in
+which it passed. When a vitest release fails that assertion, its cache forgets
+a failure as vitest 4's did, and the record may go: in a pull request that
+takes it out and nothing else, with a full run dispatched on the branch before
+and after. The record is also what a worker Stryker starts after a timeout
+begins with, so the static mutants' tests before their kills are read too.
+
+The assertion is in `tests/mutation-order.test.ts`, in the test that "runs
+first, inside the next run, the file that failed in the run before": a list that
+begins with `false` and has `true` four times after it.
+
+It is done when no `vitest.mutation.config.ts` of the five repositories keeps
+the record, and in each the full run without it left no undetected mutant that
+the baseline does not hold, and ran about as many tests before a kill as the one
+with it. This entry is then deleted.
+
+## macos-leg-back
+
+**Run a macOS leg on each pull request again.**
+
+**Next:** when the `exclude` in `ci.yml` next changes, as
+[windows-label-ends](#windows-label-ends) will change it
+
+[pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) leaves macOS
+out of a pull request.
+
+A break on macOS alone is found on main, where a rerun answers a runner that
+was not acquired, and not on the pull request. When GitHub supplies `macos-26`
+runners as it does the others, the leg comes back to pull requests by a change
+of the `exclude`: `{"os":"macos-26"}` becomes `{"os":"macos-26","node":"26"}`,
+so that Node 22 runs there, as on Windows.
+
+GitHub does so now: from 2026-11-14 to 2026-12-24 none of the 184 runs on main
+in the five repositories failed for want of a runner. In the latest of them a
+macOS job waited 4 seconds as a rule and 42 at most.
+
+It is done when a pull request in each of the five repositories has the leg, the
+tests that name the legs have it too (`tests/ci-legs.test.ts` here,
+`release-ci.test.ts` in spec-guard), and
+[pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) says four
+legs. This entry is then deleted.
+
+## windows-label-ends
+
+**Name the Windows image by a label that GitHub keeps.**
+
+**Next:** 2027-01-15, or before it when a run warns of the label
+
+GitHub began to retire the label `windows-2025-vs2026` on 2026-12-01, and names
+`windows-2025` and `windows-latest` in its place
+([announcement](https://github.com/actions/runner-images/issues/15373)). It
+gives no last day. On 2026-12-23 the label still worked. Once it is gone, no
+Windows leg starts in any of the five repositories: every pull request then
+fails its required check, and no tool can stage a release.
+
+[runner-images-named](rules/tests-and-toolchain.md#runner-images-named) refuses
+`windows-2025`, because in June 2026 that label moved to an image with another
+Visual Studio. Nothing in the family is built with Visual Studio, so such a move
+is no harm here. `windows-latest` moves to another Windows as well, and stays
+refused.
+
+It is done when `windows-2025` stands in place of the old label in all five
+repositories: in the matrix and its `exclude`, in `tests/runner-images.test.ts`,
+and in the tests that name the legs (`tests/ci-legs.test.ts` here,
+`release-ci.test.ts` in spec-guard). A manual run of `ci.yml` on each
+branch has shown the image to work, and
+[runner-images-named](rules/tests-and-toolchain.md#runner-images-named) allows
+the label and says why. This entry is then deleted.
+
+## bounds-in-milliseconds
+
+**Hold time by a ratio in spec-graph and spec-harness too.**
+
+**Next:** when one of these tests fails for its time, or its file next changes
+
+[cost-is-a-ratio](rules/tests-and-toolchain.md#cost-is-a-ratio) has a test of
+cost compare two sizes, because a busy machine slows every run. Six test files
+hold one size to a second or two instead:
+
+- in spec-graph `lifecycle-vocabulary`, `pathological`, `register-form`,
+  `rendered-html-blocks` and `select`, in `tests/`;
+- in spec-harness `unit/branch.test.ts`.
+
+The bounds are far above what the work takes, and none of these tests failed on
+main from 2026-11-14 to 2026-12-24.
+
+It is done when each of them compares two sizes, or a comment beside it says why
+a fixed bound is enough there. The check of
+[cost-is-a-ratio](rules/tests-and-toolchain.md#cost-is-a-ratio) then no longer
+says "not so in …", and this entry is deleted.

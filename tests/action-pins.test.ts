@@ -147,8 +147,8 @@ describe('the workflows the guides show', () => {
     expect([...pinned.keys()]).toEqual(expect.arrayContaining(['actions/checkout', 'actions/setup-node']));
   });
 
-  it('pin every action to a commit, with its version beside it', () => {
-    expect(shown.filter((use) => pinOf(use.written) === null).map((use) => `${use.where}: ${use.written}`)).toEqual([]);
+  it('pin every action to a commit, with its version beside it, and so do the workflows here', () => {
+    expect([...shown, ...run].filter((use) => pinOf(use.written) === null).map((use) => `${use.where}: ${use.written}`)).toEqual([]);
   });
 
   it('pin each action at the major the workflows here run, and never ahead of them', () => {

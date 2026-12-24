@@ -149,3 +149,52 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0004 | Open questions | [commonmark-decides-code](rules/markdown-reading.md#commonmark-decides-code) | no | of 3 sentences: 1 reworded |
 | ADR-0004 | Open questions | obsolete | no | said by another text that stays |
 | ADR-0004 | Consequences | obsolete | no | a step that is done |
+| ADR-0001 | Consequences | [checked-against-something-else](rules/tests-and-toolchain.md#checked-against-something-else) | no | of 2 sentences: 1 reworded |
+| ADR-0003 | How the differences were found | [checked-against-something-else](rules/tests-and-toolchain.md#checked-against-something-else) | no | of 3 sentences: 1 reworded |
+| ADR-0003 | Consequences for each tool | obsolete | no | a step that is done |
+| ADR-0004 | Consequences | [checked-against-something-else](rules/tests-and-toolchain.md#checked-against-something-else) | yes | |
+| ADR-0007 | Context | obsolete | no | how it was before the decision |
+| ADR-0007 | Decision | [checked-against-something-else](rules/tests-and-toolchain.md#checked-against-something-else) | no | of 10 sentences: 1 reworded |
+| ADR-0007 | Decision | [thresholds-are-measurements](rules/tests-and-toolchain.md#thresholds-are-measurements) | no | of 3 sentences: 2 reworded |
+| ADR-0007 | Decision | [negative-case-tested](rules/tests-and-toolchain.md#negative-case-tested) | yes | |
+| ADR-0007 | Decision | [cost-is-a-ratio](rules/tests-and-toolchain.md#cost-is-a-ratio) | no | of 8 sentences: 1 reworded, 2 without the label of an amendment |
+| ADR-0007 | Consequences | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-09-27: the first gate | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-09-27: the first sweep under the gate | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-09-27: the sweep of 119345e, and the gate at 94.5 | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-09-28: the sweeps of d5fab98 and 65ef842, and what timing out hid | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-09-28: what only a clock held | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-09-30: the sweep in shards | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-10-07: a sweep that measured the runner | obsolete | no | the retired mutation sweep |
+| ADR-0007 | 2026-10-11: the order a mutant's test files run in | obsolete | no | the measurement behind a decision |
+| ADR-0007 | 2026-10-12: nothing the sweep reads stands under an `as` | obsolete | no | the measurement behind a decision |
+| ADR-0007 | 2026-10-12: a survivor that is a file that did not load | obsolete | no | how a fault was found |
+| ADR-0007 | 2026-10-24: what a clock decided | obsolete | no | the measurement behind a decision |
+| ADR-0007 | 2026-11-08: what a clock decided, written out or marked | obsolete | no | the measurement behind a decision |
+| ADR-0007 | 2026-11-09: the order's own record of the last run | obsolete | no | the measurement behind a decision |
+| ADR-0007 | 2026-11-12: the record shared between a sweep's workers | obsolete | no | the measurement behind a decision |
+| ADR-0007 | 2026-12-07: the scanner's loops, bounded | obsolete | no | the measurement behind a decision |
+| ADR-0008 | Context | [recommended-versions](rules/tests-and-toolchain.md#recommended-versions) | no | of 2 sentences: 1 reworded |
+| ADR-0008 | Decision | [oldest-runtime-typed](rules/tests-and-toolchain.md#oldest-runtime-typed) | no | of 2 sentences: 2 reworded |
+| ADR-0008 | Decision | [strictest-compiler-options](rules/tests-and-toolchain.md#strictest-compiler-options) | yes | |
+| ADR-0008 | Decision | [actions-pinned-to-commits](rules/tests-and-toolchain.md#actions-pinned-to-commits) | no | of 1 sentence: 1 reworded |
+| ADR-0008 | Decision | [runner-images-named](rules/tests-and-toolchain.md#runner-images-named) | no | of 1 sentence: 1 reworded |
+| ADR-0008 | Decision | obsolete | no | replaced by a later text |
+| ADR-0008 | Consequences | [reread-toolchain-versions](todo.md#reread-toolchain-versions) | no | of 1 sentence: 1 reworded |
+| ADR-0008 | Consequences | obsolete | no | a step that is done |
+| ADR-0008 | Amended 2026-10-07: vitest is held on 4 until Stryker's runner reads 5 | [recommended-versions](rules/tests-and-toolchain.md#recommended-versions) | no | of 4 sentences: 1 reworded |
+| ADR-0008 | Amended 2026-10-07: vitest is held on 4 until Stryker's runner reads 5 | obsolete | no | a step that is done; the measurement behind a decision |
+| ADR-0008 | Amended 2026-10-08: every job names its runner image | [runner-images-named](rules/tests-and-toolchain.md#runner-images-named) | no | of 14 sentences: 8 reworded, 1 without the label of an amendment |
+| ADR-0008 | Amended 2026-10-08: every job names its runner image | [image-moves-on-purpose](rules/tests-and-toolchain.md#image-moves-on-purpose) | no | of 14 sentences: 4 reworded |
+| ADR-0008 | Amended 2026-10-08: every job names its runner image | [move-gates-image](todo.md#move-gates-image) | no | of 14 sentences: 8 reworded |
+| ADR-0008 | Amended 2026-10-08: every job names its runner image | obsolete | no | the measurement behind a decision; the retired mutation sweep; replaced by a later text |
+| ADR-0008 | Amended 2026-11-08: vitest 5, here first | obsolete | no | a step that is done |
+| ADR-0008 | Amended 2026-11-09: the order's record, carried with vitest 5 | [test-order-record-goes](todo.md#test-order-record-goes) | no | of 4 sentences: 2 reworded |
+| ADR-0008 | Amended 2026-11-09: the order's record, carried with vitest 5 | obsolete | no | said by another text that stays; the measurement behind a decision |
+| ADR-0008 | Amended 2026-11-12: a pull request runs four legs | [pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) | no | of 5 sentences: 4 reworded, 1 without the label of an amendment |
+| ADR-0008 | Amended 2026-11-12: a pull request runs four legs | [all-green-is-required](rules/tests-and-toolchain.md#all-green-is-required) | yes | |
+| ADR-0008 | Amended 2026-11-12: a pull request runs four legs | obsolete | no | the measurement behind a decision; replaced by a later text; a pointer to another passage |
+| ADR-0008 | Amended 2026-11-12: the record shared between a sweep's workers | obsolete | no | said by another text that stays; a step that is done |
+| ADR-0008 | Amended 2026-11-13: a pull request runs no macOS leg | [pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) | no | of 5 sentences: 2 reworded, 2 without the label of an amendment |
+| ADR-0008 | Amended 2026-11-13: a pull request runs no macOS leg | [macos-leg-back](todo.md#macos-leg-back) | no | of 3 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0008 | Amended 2026-11-13: a pull request runs no macOS leg | obsolete | no | the measurement behind a decision |
