@@ -271,6 +271,18 @@ runners.
 - Every `runs-on`, and every entry of a matrix's `os`, is `ubuntu-24.04`,
   `ubuntu-26.04`, `windows-2025-vs2026` or `macos-26`. No `-latest`, and
   not `windows-2025`.
+
+  *Amended 2026-12-24*: `windows-2025` is one of the four names, in the
+  place of `windows-2025-vs2026`. GitHub announced that it retires the
+  longer label from 2026-12-01, gave no last day, and names `windows-2025`
+  and `windows-latest` to move to
+  ([actions/runner-images #15373](https://github.com/actions/runner-images/issues/15373)).
+  `windows-2025` was refused because it had moved to an image with another
+  Visual Studio, and it may do so again; that no longer decides, because
+  nothing in the family is built with Visual Studio, and the label names a
+  release of Windows as `ubuntu-24.04` names one of Ubuntu. Every
+  `-latest` stays refused, `windows-latest` among them.
+
 - The suite's matrix in the four tools runs both Ubuntu images. Their
   suites run programs the image supplies - git, ssh-keygen, and bash and
   coreutils under the release's own script, which `tests/npm.test.ts` runs
@@ -578,6 +590,13 @@ runner.
 `ubuntu-24.04` and Node 22 on Windows. macOS runs on main, on a manual run
 and in a release, as every other leg does, so a version is still staged only
 after macOS has passed.
+
+*Amended 2026-12-24*: a pull request runs four legs again: Node 22 and 26 on
+`ubuntu-24.04`, and Node 22 on Windows and on `macos-26`. Of the 184 runs on
+the five repositories' mains from 2026-11-14 to 2026-12-24, none failed for
+want of a runner. If GitHub is short of macOS runners again, the leg goes
+again: the `exclude` in each `ci.yml` then names `macos-26` without a Node
+version.
 
 **Consequences.** A break on macOS alone is found on main, where a rerun
 answers a runner that was not acquired, and not on the pull request. When
