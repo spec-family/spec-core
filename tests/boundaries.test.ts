@@ -88,6 +88,14 @@ describe('module boundaries', () => {
       .sort();
     expect(exported).toEqual(Object.keys(ALLOWED).sort());
   });
+
+  it('says of every module what it is checked against, in the table of [[checked-against-something-else]]', () => {
+    // A new module without a row has nothing beside it but its own tests.
+    const text = readFileSync(join(ROOT, 'docs/rules/tests-and-toolchain.md'), 'utf8').replace(/\r\n/g, '\n');
+    const rule = text.split(/^## /m).find((part) => part.startsWith('checked-against-something-else\n')) ?? '';
+    const named = [...rule.matchAll(/^\| `([a-z]+)`[^|]*\| *[^| ]/gm)].map((match) => match[1]);
+    expect([...new Set(named)].sort()).toEqual(Object.keys(ALLOWED).sort());
+  });
 });
 
 describe('the files themselves', () => {

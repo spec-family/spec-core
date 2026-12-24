@@ -1,3 +1,5 @@
+import { posix } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -135,5 +137,39 @@ describe('host paths and link destinations', () => {
     expect(joinPosix('/root', 'x')).toBe('/root/x');
     // An empty part is nothing to join, not the root.
     expect(joinPosix('', 'docs/a.md')).toBe('docs/a.md');
+  });
+});
+
+describe("beside Node's own `path.posix`, which gives a path one answer on every host", () => {
+  /** Every text of up to `length` characters of `a`, `b`, `.` and `/`. */
+  const texts = (length: number): string[] => (length === 0 ? [''] : ['', ...texts(length - 1).flatMap((text) => ['a', 'b', '.', '/'].map((char) => char + text))]);
+  const short = texts(7);
+  /** Node keeps a slash at the end and calls the empty path `.`; this module does neither. */
+  const trimmed = (path: string): string => (path === '/' ? path : path.replace(/^\.?\/?$|\/$/, ''));
+  /** Each case where the two differ, as `case: ours, theirs`. */
+  const differences = <T>(cases: readonly T[], ours: (item: T) => unknown, theirs: (item: T) => unknown): string[] =>
+    cases.flatMap((item) => (ours(item) === theirs(item) ? [] : [`${JSON.stringify(item)}: ${JSON.stringify(ours(item))}, ${JSON.stringify(theirs(item))}`]));
+  const inRepository = (path: string): string | null => (path === '..' || path.startsWith('../') ? null : trimmed(path));
+  // The paths of a repository in the one form `normalise` writes: all that the functions below are given.
+  const canonical = [...new Set(texts(5).filter((text) => !text.startsWith('/')).map((text) => inRepository(posix.normalize(text))))].filter((path) => path !== null);
+  const pairs = canonical.flatMap((a) => canonical.map((b) => [a, b] as const));
+
+  it('normalises and joins each short text as Node does', () => {
+    expect(short).toHaveLength(21_845);
+    expect(differences(short, normalisePosix, (text) => trimmed(posix.normalize(text)))).toEqual([]);
+    expect(differences(short, normalise, (text) => (text.startsWith('/') ? null : inRepository(posix.normalize(text))))).toEqual([]);
+    const parts = texts(3).flatMap((a) => texts(3).map((b) => [a, b] as const));
+    expect(differences(parts, ([a, b]) => joinPosix(a, b), ([a, b]) => trimmed(posix.join(a, b)))).toEqual([]);
+  });
+
+  it('takes a path apart, and finds one from another, as Node does', () => {
+    expect(canonical.length).toBeGreaterThan(200);
+    expect(differences(canonical, dirname, (path) => trimmed(posix.dirname(path)))).toEqual([]);
+    expect(differences(canonical, basename, posix.basename)).toEqual([]);
+    expect(differences(canonical, extname, posix.extname)).toEqual([]);
+    expect(differences(pairs, ([from, to]) => relativePath(from, to), ([from, to]) => posix.relative(`/${from}`, `/${to}`) || '.')).toEqual([]);
+    expect(differences(pairs, ([path, directory]) => isInside(path, directory), ([path, directory]) => !posix.relative(`/${directory}`, `/${path}`).split('/').includes('..'))).toEqual([]);
+    const relatives = canonical.slice(0, 100).flatMap((directory) => texts(4).map((relative) => [directory, relative] as const));
+    expect(differences(relatives, ([directory, relative]) => resolveInside(directory, relative), ([directory, relative]) => inRepository(posix.normalize(`${directory || '.'}/${relative}`)))).toEqual([]);
   });
 });
