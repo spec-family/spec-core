@@ -17,12 +17,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  CONCURRENCY,
   CONFIRM_CONCURRENCY,
   CONFIRM_FACTOR,
   CONFIRM_FILE_ENV,
   CONFIRM_REPORT,
   FIRST_REPORT,
   LIMIT_FACTOR_ENV,
+  MAX_SHARDS,
+  SHARD_MINUTES,
   TIME_LIMIT_REASON,
   V1_KIND,
   WORKER_CRASH_REASONS,
@@ -309,6 +312,22 @@ describe('the comments the plan reads', () => {
       'src/a.ts:9: a Stryker disable stands right above the line of code it is for, one to a line: // Stryker disable next-line Regex: stacked above another comment',
       'src/a.ts:8: the original must be followed by " -> ": // mutation-equivalent next-line Regex `a` b: unreadable',
     ]);
+  });
+
+  it('refuse a Stryker disable of every mutator, one over a blank line, and one after code', async () => {
+    const root = tree({
+      'src/a.ts': [
+        '// Stryker disable next-line all: every mutator at once',
+        "export const a = 'x';",
+        '// Stryker disable next-line StringLiteral: over a blank line',
+        '',
+        "export const b = 'x';",
+        "export const c = 'x'; // Stryker disable next-line StringLiteral: after code",
+        "export const d = 'x';",
+        '',
+      ].join('\n'),
+    });
+    expect((await directiveProblems(root, ['src/a.ts'])).map((problem) => problem.split(' ')[0])).toEqual(['src/a.ts:1:', 'src/a.ts:3:', 'src/a.ts:6:']);
   });
   it("read a directive where Stryker's own instrumenter honours one, and pass what it reads as none", async () => {
     // Each spelling stands above `a`, two mutants of one mutator, then `b`, one more. Beside each,
@@ -608,6 +627,44 @@ describe('the plan, run on a repository', () => {
     expect(result.stdout).toBe(`mutants=${where.length}\n`);
   });
 
+  it("goes by the merge base where the base branch has moved on, by its configuration, and takes a renamed file whole and a file git's attributes call binary", () => {
+    const root = repository({
+      '.gitattributes': 'src/a.ts -diff\n',
+      'stryker.config.mjs': CONFIG(['src/**/*.ts']),
+      'src/a.ts': 'export const a = 1 + 1;\nexport const b = 2 + 2;\nexport const c = 3 + 3;\n',
+      'src/old.ts': 'export const o = 4 + 4;\n',
+    });
+    const from = git(root, 'rev-parse', 'HEAD').trim();
+    git(root, 'checkout', '-q', '-b', 'change');
+    // The branch leaves the file it changes out of its own configuration.
+    writeFileSync(join(root, 'stryker.config.mjs'), CONFIG(['src/**/*.ts', '!src/a.ts']));
+    writeFileSync(join(root, 'src/a.ts'), 'export const a = 1 + 1;\nexport const b = 2 - 2;\nexport const c = 3 + 3;\n');
+    git(root, 'mv', 'src/old.ts', 'src/new.ts');
+    git(root, 'commit', '-q', '-a', '-m', 'change');
+    git(root, 'checkout', '-q', 'main');
+    writeFileSync(join(root, 'src/a.ts'), 'export const a = 1 - 1;\nexport const b = 2 + 2;\nexport const c = 3 + 3;\n');
+    git(root, 'commit', '-q', '-a', '-m', 'main moves on');
+    git(root, 'checkout', '-q', 'change');
+    const out = join(directory(), 'plan');
+    const result = plan(root, 'scope', '--scope', 'diff', '--base', 'main', '--out', out);
+    expect(result.status, result.stderr).toBe(0);
+    const scope = JSON.parse(readFileSync(join(out, 'scope.json'), 'utf8'));
+    expect(scope.mergeBase).toBe(from);
+    expect((scope.planned as Mutant[]).map((m) => `${m.file}:${m.sl} ${m.mutator}`)).toEqual(['src/a.ts:2 ArithmeticOperator', 'src/new.ts:1 ArithmeticOperator']);
+  });
+
+  it('fails on a Stryker comment out of form, and on a precise comment that names no mutant', () => {
+    const scoped = (comment: string): { status: number | null; stderr: string } =>
+      plan(repository({ 'stryker.config.mjs': CONFIG(['src/**/*.ts']), 'src/a.ts': `${comment}\nexport const a = 1 + 1;\n` }), 'scope', '--scope', 'full', '--out', join(directory(), 'plan'));
+    const disable = scoped('// Stryker disable next-line ArithmeticOperator');
+    expect(disable.status).toBe(1);
+    expect(disable.stderr).toContain('::error::1 comment(s) read neither');
+    const stale = scoped('// mutation-equivalent next-line ArithmeticOperator `1 + 2` -> `1 - 2`: written for a line since changed');
+    expect(stale.status).toBe(1);
+    expect(stale.stderr).toContain('::error::1 precise equivalence comment(s) name no mutant');
+    expect(scoped('// mutation-equivalent next-line ArithmeticOperator `1 + 1` -> `1 - 1`: the sum is never read').status).toBe(0);
+  });
+
   it("reads a branch's comments with the parser plugins of the configuration Stryker runs with, the head's, not the merge base's", () => {
     const config = (plugins: string[]): string =>
       `export default { mutate: ['src/**/*.js'], coverageAnalysis: 'perTest', thresholds: { high: 80, low: 60, break: null }, mutator: { plugins: ${JSON.stringify(plugins)} } };\n`;
@@ -642,6 +699,41 @@ describe('the plan, run on a repository', () => {
     const short = plan(root, 'deal', '--out', out, '--costs', costs(planned.slice(1)));
     expect(short.status).toBe(1);
     expect(short.stderr).toContain('planned 1 mutant(s) fewer than the listing');
+  });
+
+  it("counts the shards from the time Stryker's plan gives, sixteen at most, and warns of a mutant the clock leaves less than twice its time", () => {
+    const lines = Array.from({ length: 40 }, (_, n) => `export const x${n} = ${n} + 1;`);
+    const root = repository({ 'stryker.config.mjs': CONFIG(['src/**/*.ts']), 'src/a.ts': `${lines.join('\n')}\n` });
+    const out = join(directory(), 'plan');
+    expect(plan(root, 'scope', '--scope', 'full', '--out', out).status).toBe(0);
+    const kept = readFileSync(join(out, 'scope.json'), 'utf8');
+    const planned = JSON.parse(kept).planned as Mutant[];
+    expect(planned).toHaveLength(40);
+    const dealt = (netTime: number, isStatic = false) => {
+      const costs = join(directory(), 'costs.json');
+      writeFileSync(costs, JSON.stringify({ complete: true, timing: { net: 10, overhead: 5000, tests: 1 }, mutants: planned.map((m) => ({ ...m, netTime, static: isStatic })) }));
+      const result = plan(root, 'deal', '--out', out, '--costs', costs);
+      return { ...result, plan: JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8')) as { estimateMs: number; needed: number; shards: number; mutants: Planned[] } };
+    };
+    // Forty mutants of 100 ms, and of 100 ms after a fresh worker's five seconds.
+    const quick = dealt(0);
+    expect(quick.plan).toMatchObject({ estimateMs: 4_000, needed: 1, shards: 1 });
+    expect(quick.stderr).not.toContain('::warning::');
+    expect(dealt(0, true).plan).toMatchObject({ estimateMs: 204_000, needed: 1, shards: 1 });
+    // An hour each: 40 hours, four at once, are 20 shards of 30 minutes.
+    const long = dealt(3_599_900);
+    expect(long.plan).toMatchObject({ needed: 20, shards: 16 });
+    expect(countProblems(planned.map(mutantKey), long.plan.mutants.map(mutantKey))).toEqual([]);
+    expect(new Set(long.plan.mutants.map((m) => m.shard)).size).toBe(16);
+    expect(long.stderr).toContain('has less than twice its 3599.9 s to spare before the clock');
+    // The clock's factor is 1.5 and its timeoutMS 5000 where the configuration names neither.
+    expect([dealt(10_001).stderr, dealt(10_000).stderr].map((said) => said.includes('::warning::'))).toEqual([true, false]);
+    // A shard that would list other mutants than it was dealt fails before any runs.
+    writeFileSync(join(out, 'scope.json'), JSON.stringify({ ...JSON.parse(kept), mutator: { excludedMutations: ['ArithmeticOperator'] } }));
+    const other = dealt(0);
+    expect(other.status).toBe(1);
+    expect(other.stderr).toContain('shard 0: src/a.ts:1:18-1:23 ArithmeticOperator "0 - 1": expected 1 more time(s)');
+    expect(other.stderr).toContain("::error::the shards do not hold the scope's mutants, each once");
   });
 
   it('refuses a configuration whose mutate patterns take no file, rather than plan nothing and pass', () => {
@@ -857,6 +949,11 @@ describe("the shards' tests merged", () => {
     expect([...local[2]!]).toEqual([['5', '1'], ['6', '0'], ['7', '2']]);
   });
 
+  it('are two where two files hold one name at one place', () => {
+    const { local } = mergeTests([{ testFiles: { 't.ts': { tests: [test('0', 'row', 7)] }, 'u.ts': { tests: [test('1', 'row', 7)] } } }]);
+    expect([...local[0]!]).toEqual([['0', '0'], ['1', '1']]);
+  });
+
   it('refuse two tests of one name at one place, which cannot be told apart', () => {
     expect(() => mergeTests([{ testFiles: { 't.ts': { tests: [test('0', 'row'), test('1', 'row')] } } }])).toThrow('shard 0 has two tests named "row" in t.ts with no location');
   });
@@ -902,7 +999,7 @@ interface Planned extends Location {
 const SOURCE = ['export const a = 1;', 'export const b = 2;', 'export const c = 3;', 'export const d = 4;', ''].join('\n');
 const at = (sl: number, shard = 0): Planned => ({ file: 'src/a.ts', sl, sc: 17, el: sl, ec: 18, mutator: 'ArithmeticOperator', replacement: '0', shard });
 
-/** A run: a plan of these mutants, and each shard's report with these outcomes. */
+/** A run: a plan of these mutants, and each shard's report with these outcomes, its one test under an id of its own. */
 function run(outcomes: Array<{ m: Planned; status: string; reason?: string; confirm?: Confirm }>, extra: Record<string, unknown> = {}, shards = 1): { plan: string; reports: string; out: string } {
   const root = directory();
   const plan = join(root, 'plan');
@@ -916,8 +1013,8 @@ function run(outcomes: Array<{ m: Planned; status: string; reason?: string; conf
     mkdirSync(dir, { recursive: true });
     const mutants = outcomes
       .filter((o) => o.m.shard === k)
-      .map((o, n) => ({ id: String(n), mutatorName: o.m.mutator, replacement: o.m.replacement, location: { start: { line: o.m.sl, column: o.m.sc + 1 }, end: { line: o.m.el, column: o.m.ec + 1 } }, status: o.status, statusReason: o.reason, killedBy: o.status === 'Killed' ? ['0'] : [], coveredBy: ['0'], ...(o.confirm ? { confirm: o.confirm } : {}) }));
-    writeFileSync(join(dir, 'mutation.json'), JSON.stringify({ schemaVersion: '1.0', files: { 'src/a.ts': { language: 'typescript', source: SOURCE, mutants } }, testFiles: { 'tests/a.test.ts': { tests: [{ id: '0', name: 'a', location: { start: { line: 3, column: 3 } } }] } } }));
+      .map((o, n) => ({ id: String(n), mutatorName: o.m.mutator, replacement: o.m.replacement, location: { start: { line: o.m.sl, column: o.m.sc + 1 }, end: { line: o.m.el, column: o.m.ec + 1 } }, status: o.status, statusReason: o.reason, killedBy: o.status === 'Killed' ? [String(k)] : [], coveredBy: [String(k)], ...(o.confirm ? { confirm: o.confirm } : {}) }));
+    writeFileSync(join(dir, 'mutation.json'), JSON.stringify({ schemaVersion: '1.0', files: { 'src/a.ts': { language: 'typescript', source: SOURCE, mutants } }, testFiles: { 'tests/a.test.ts': { tests: [{ id: String(k), name: 'a', location: { start: { line: 3, column: 3 } } }] } } }));
   }
   return { plan, reports: join(root, 'reports'), out: join(root, 'out') };
 }
@@ -940,6 +1037,12 @@ describe('the report', () => {
     expect(gated.summary['verdict']).toBe('fails: 2 unexplained mutant(s) and 1 Timeout(s) of the clock');
     expect(gated.summary['unexplained']).toHaveLength(2);
     expect(gated.summary['clockTimeouts']).toEqual([{ mutant: 'src/a.ts:4:18 ArithmeticOperator → 0', reason: null }]);
+    expect(readFileSync(join(dirs.out, 'survivors.txt'), 'utf8').split('\n')).toEqual([
+      'Survived\tsrc/a.ts:2:18 ArithmeticOperator → 0',
+      'NoCoverage\tsrc/a.ts:3:18 ArithmeticOperator → 0',
+      'Timeout\tsrc/a.ts:4:18 ArithmeticOperator → 0',
+      '',
+    ]);
     expect(report(run([{ m: at(2), status: 'Survived' }])).status).toBe(0);
   });
 
@@ -1028,6 +1131,7 @@ describe('the report', () => {
     const alone = report(dirs, '--baseline', baseline);
     expect(alone.status).toBe(0);
     expect(alone.summary['baseline']).toMatchObject({ present: true, known: 3, added: [{ ...key('3'), kind: 'clock' }], gone: [{ ...key('4'), kind: V1_KIND }] });
+    expect(alone.text).toMatch(/\nGone, caught or recorded since:\n\n```text\nsrc\/a\.ts ArithmeticOperator `4` -> `0`/);
     // The next one is schemaVersion 2, with each entry's kind, indented by one space and ending in a newline.
     const next = readFileSync(join(dirs.out, 'baseline.next.json'), 'utf8');
     expect(next).toBe(`${JSON.stringify(JSON.parse(next), null, 1)}\n`);
@@ -1115,13 +1219,14 @@ describe('the report', () => {
   });
 
   it("merges the shards into one Stryker report, each test once and each mutant's tests mapped to it", () => {
-    const dirs = run([{ m: at(1), status: 'Killed' }, { m: at(2, 1), status: 'Survived' }], {}, 2);
+    const dirs = run([{ m: at(1), status: 'Killed' }, { m: at(2, 1), status: 'Survived' }, { m: at(3, 1), status: 'Killed' }], {}, 2);
     report(dirs);
     const merged = JSON.parse(readFileSync(join(dirs.out, 'merged.json'), 'utf8'));
     expect(merged.testFiles['tests/a.test.ts'].tests).toEqual([{ id: '0', name: 'a', location: { start: { line: 3, column: 3 } } }]);
-    expect(merged.files['src/a.ts'].mutants.map((m: Record<string, unknown>) => [m['id'], m['status'], m['coveredBy']])).toEqual([
-      ['0-0', 'Killed', ['0']],
-      ['1-0', 'Survived', ['0']],
+    expect(merged.files['src/a.ts'].mutants.map((m: Record<string, unknown>) => [m['id'], m['status'], m['killedBy'], m['coveredBy']])).toEqual([
+      ['0-0', 'Killed', ['0'], ['0']],
+      ['1-0', 'Survived', [], ['0']],
+      ['1-1', 'Killed', ['0'], ['0']],
     ]);
   });
 });
@@ -1262,6 +1367,9 @@ describe('a stop on time alone', () => {
     const work = directory();
     const pick = spawnSync(process.execPath, [CONFIRM, 'pick', '--report', shard, '--plan', dirs.plan, '--out', work], { encoding: 'utf8' });
     expect(pick.status, pick.stderr).toBe(0);
+    // What the rerun is given holds every first result but those it is to give again.
+    const { files } = JSON.parse(readFileSync(join(work, 'incremental.json'), 'utf8')) as StrykerReport;
+    expect(`count=${outcomes.length - files['src/a.ts']!.mutants.length}`).toBe(pick.stdout.trim());
     const before = readFileSync(shard, 'utf8');
     const second = join(work, 'second.json');
     if (rerun) writeFileSync(second, JSON.stringify(shardReport(rerun)));
@@ -1348,7 +1456,11 @@ describe('a stop on time alone', () => {
     expect(order.every((at, n) => at > -1 && (n === 0 || at > order[n - 1]!)), String(order)).toBe(true);
     const rerun = steps.slice(order[2], order[3]);
     expect(rerun).toContain('continue-on-error: true');
-    expect(rerun).toMatch(/timeout-minutes: \d+/);
+    expect(rerun).toContain('timeout-minutes: 45');
+    // The shard's own share and ranges, as in the first pass.
+    const given = (step: string): string[] => step.split('\n').filter((line) => /MUTATION_(SHARD|MUTATE)_FILE/.test(line));
+    expect(given(rerun)).toEqual(given(steps.slice(order[0], order[1])));
+    expect(given(rerun)).toHaveLength(2);
     expect(rerun).toContain('MUTATION_LIMIT_FACTOR: ${{ env.CONFIRM_FACTOR }}');
     expect(rerun).toContain('export MUTATION_CONFIRM_FILE="$RUNNER_TEMP/confirm/incremental.json"');
     expect(rerun).toContain('--concurrency "$CONFIRM_CONCURRENCY"');
@@ -1356,6 +1468,47 @@ describe('a stop on time alone', () => {
     expect(steps.slice(order[0], order[1])).not.toContain('MUTATION_LIMIT_FACTOR');
     expect(steps.slice(order[3], order[4])).toContain(`--second ${CONFIRM_REPORT}`);
     expect(steps.slice(order[3], order[4])).toContain(`--first ${FIRST_REPORT}`);
+    expect(steps.slice(order[3], order[4])).toContain('\n        run: node "$SCRIPTS/confirm.mjs" merge ');
+  });
+});
+
+/** mutation.yml, which every repository's gate runs: what it hands the scripts, and what fails it. */
+describe('the workflow', () => {
+  const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'mutation.yml'), 'utf8');
+  /** A step as written, from its name to the next. */
+  const step = (name: string): string => {
+    const from = workflow.indexOf(`      - name: ${name}\n`);
+    expect(from, `mutation.yml has no step "${name}"`).toBeGreaterThan(-1);
+    return workflow.slice(from, workflow.indexOf('\n      - ', from));
+  };
+
+  it('runs as many mutants at once as the plan sizes a shard by', () => {
+    expect([CONCURRENCY, SHARD_MINUTES, MAX_SHARDS]).toEqual([4, 30, 16]);
+    expect(workflow).toContain(`\n  CONCURRENCY: ${CONCURRENCY}\n`);
+  });
+
+  it('starts Stryker once where no mutant is planned too, and fails where it cannot start', () => {
+    const start = step('Start Stryker once, and read its plan');
+    expect(start).toContain(
+      ['if [ "$MUTANTS" = 0 ]; then', 'if npx --no-install stryker run "$SCRIPTS/stryker.mjs" --dryRunOnly --concurrency "$CONCURRENCY"; then ok=1; else ok=0; fi'].join('\n            '),
+    );
+    expect(start).toMatch(/echo "stryker=failed" >> "\$GITHUB_OUTPUT"\n[^]*\n {12}exit 1\n {10}fi$/);
+  });
+
+  it("hands the report its flags and each job's result, and ends as the report does", () => {
+    const merge = step('Merge the shards, check them against the plan, and report');
+    for (const line of [
+      'GATE: ${{ inputs.gate }}',
+      'BASELINE: ${{ inputs.baseline }}',
+      'GATE_BASELINE: ${{ inputs.gate-baseline }}',
+      'if [ "$GATE" = true ]; then flags+=(--gate); fi',
+      'if [ -n "$BASELINE" ]; then flags+=(--baseline "$BASELINE"); fi',
+      'if [ "$GATE_BASELINE" = true ]; then flags+=(--gate-baseline); fi',
+      'exit "$status"',
+    ]) {
+      expect(merge.split('\n').map((written) => written.trim())).toContain(line);
+    }
+    expect(merge).toContain('--plan-result "$PLAN_RESULT" --shards-result "$SHARDS_RESULT" --stryker-result "$STRYKER_RESULT" "${flags[@]}" > /dev/null || status=$?');
   });
 });
 

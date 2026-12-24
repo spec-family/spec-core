@@ -946,3 +946,67 @@ under main's last measurement, which the `coverage` job of its latest run on
 main prints. The check of
 [thresholds-are-measurements](rules/tests-and-toolchain.md#thresholds-are-measurements)
 then no longer says "not so in …", and this entry is deleted.
+
+## guard-crash-disables-reviewed
+
+**Look again at each `Stryker disable` of spec-guard.**
+
+**Next:** when no release of spec-guard is on its way, in a pull request of its own
+there
+
+spec-guard's crash disables stay until a later pull request of its own, with
+its baseline recorded with kinds, keeps or removes each with a reason.
+
+The baseline has kinds now, so it can hold a mutant that ends its worker, or one
+that Stryker's clock stops. Most of the other disables stand over mutants that
+are equivalent. By
+[equivalent-has-its-comment](rules/mutation-gate.md#equivalent-has-its-comment)
+such a mutant takes a precise comment: it then still runs, and a test that kills
+it shows that the reason was wrong. spec-core has one disable of that kind too,
+in `src/markdown/scan.ts`.
+
+It is done when every disable left in the two repositories stands over a mutant
+that cannot have a verdict. The checks of
+[equivalent-has-its-comment](rules/mutation-gate.md#equivalent-has-its-comment)
+and [loops-end-under-mutants](rules/mutation-gate.md#loops-end-under-mutants)
+then name spec-guard no longer, or only for what is left, and this entry is
+deleted.
+
+## limits-by-dry-run-time
+
+**Bound each test file by the time it takes in the dry run.**
+
+**Next:** when a run fails on a limit of time alone, or the slowest test of a
+repository comes near its bound
+
+The limits are to follow each test file's own time in the dry run; the fixed
+bounds stay until that has a design of its own.
+
+Today each repository has one bound for every test and one `timeoutMS` for
+Stryker's clock.
+[clock-timeout-never-caught](rules/mutation-gate.md#clock-timeout-never-caught)
+has its `stryker.config.mjs` say beside the number what was measured. spec-core,
+spec-brief and spec-harness do not say it.
+
+It is done when the limits follow the time of each file in all five repositories,
+or a record says why they stay fixed and those three say what was measured. The
+check of
+[clock-timeout-never-caught](rules/mutation-gate.md#clock-timeout-never-caught)
+then no longer says "not so in …", and this entry is deleted.
+
+## load-failure-is-an-error
+
+**Correct what two tools say of a test file that fails to load.**
+
+**Next:** when `AGENTS.md` or `CONTRIBUTING.md` of spec-guard or spec-graph next
+changes
+
+Both documents of spec-guard say that a test file that fails to load counts as a
+survivor. `CONTRIBUTING.md` of spec-graph says that such a mutant reads as
+survived, and has whoever meets a survivor that Stryker marks static write it
+into the source first. Stryker reports it as an error since its 10.1, and
+[load-failure-gets-a-test](rules/mutation-gate.md#load-failure-gets-a-test) asks
+for no such step.
+
+It is done when neither tool says so any more, but in a record of its day, and
+this entry is deleted.

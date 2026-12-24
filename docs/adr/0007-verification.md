@@ -104,6 +104,12 @@ holds checks it, and fails with an internal error where it made none,
 which the code as written never does. The record below has the
 measurements.
 
+*Amended 2026-12-24*: a static mutant that survives is no longer written into
+the source by hand first. Stryker reports a mutant that stops a test file
+loading as an error since its 10.1, not as a survivor, and the gate fails on
+an error (ADR-0010). Where no test can kill such a mutant, a `Stryker disable`
+over it says why. What the record below measured before that stands.
+
 **Thresholds are measurements, never targets.** The first full sweep sets the
 `break` a little under what it measured; it moves up with the measurement and
 never down to let a change pass. A surviving mutant is read, and either killed
