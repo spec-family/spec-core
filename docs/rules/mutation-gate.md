@@ -199,7 +199,7 @@ same mutant the same way on any runner.
 In spec-core a test's bound cannot go under five seconds: the dry run
 instruments every file of the scope at once, and a test past its bound there
 stops Stryker before its first mutant. The bound there is 30 seconds and
-`timeoutMS` 40; a dry run that meets the bound says to raise both.
+`timeoutMS` 40; when a dry run meets the bound, both are raised.
 
 ## equivalent-has-its-comment
 
