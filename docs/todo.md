@@ -1018,8 +1018,9 @@ tools still say otherwise:
   to load counts as a survivor. `docs/adr/0003-mutation-testing.md` has static
   mutants verified by hand and not by a sweep, and so has the reason of its
   `@assert-present` for `scripts/mutation-regex.mjs`.
-- spec-graph: `CONTRIBUTING.md` says that such a mutant reads as survived, and
-  has whoever meets a survivor that Stryker marks static write it in first.
+- spec-graph: `AGENTS.md` and `CONTRIBUTING.md` say that such a mutant reads as
+  survived, and `CONTRIBUTING.md` has whoever meets a survivor that Stryker
+  marks static write it in first.
 
 It is done when neither tool says so any more, but in a record of its day, and
 this entry is deleted.
