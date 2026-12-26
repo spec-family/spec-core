@@ -224,13 +224,34 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for spec-guard 0.38.0, spec-brief 0.18.0,
-spec-graph 0.32.0 and spec-harness 0.30.0, all of 2026-12-22, and later
-ones; each tool's CHANGELOG says what an older release does otherwise.
+The jobs below are written for spec-guard 0.39.0 and spec-graph 0.32.1, both
+of 2026-12-23, spec-brief 0.18.0 and spec-harness 0.30.0, both of 2026-12-22,
+and later ones; each tool's CHANGELOG says what an older release does
+otherwise.
 
 Each of the releases below can fail a run that passed under the one before
 it. Read those newer than the release you upgrade from:
 
+- **spec-guard 0.39.0** finds code that 0.38.0 took for part of a comment or a
+  string, so an absence, count or import rule can fail on it, and `cites` can
+  report an id in a comment it had missed. Remove what a rule finds or, where
+  it may stay, raise the `expected`, the `max` or the baseline entry that did
+  not count it. Correct an id that `cites` reports.
+  - A line comment ends where its language ends a line: at a lone CR in most
+    languages, at U+2028 and U+2029 too in JavaScript and TypeScript, and at
+    those and U+0085 in C#. Where the compilers of a language disagree, as
+    those of C, C++ and SQL do, the text after a lone CR counts as code. If
+    your compiler reads that text as comment, delete the character; do not
+    turn it into a line end, which makes the text code. Most editors do not
+    show U+0085, U+2028 and U+2029.
+  - A JavaScript string that a backslash continues over a CRLF is read to its
+    end, and the code after it is read as code.
+  - An apostrophe in a C# directive, as in `#region it's`, no longer hides
+    each `using` below it. Write the directive without the apostrophe: an
+    import rule over the file fails under `--strict` while it is there.
+  - A `min` or an `expected` fails where only a `#` comment in a script whose
+    `#!` line runs `php` met it, or an empty match after a lone CR that ends
+    the file. Lower the number, or name what the code has.
 - **spec-guard 0.38.0**, under either grammar.
   - A `<!-- @...` comment left open over a rule fails the run,
     `invalid-directive`, whatever its kind: an `@assert` rule,
