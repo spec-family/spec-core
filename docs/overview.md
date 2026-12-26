@@ -323,8 +323,8 @@ the two run side by side.
   ([ADR-0005](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0005-a-guard-is-a-guardrail.md)).
 - **A ruling proves the agent did not sign it, not that two people
   reviewed.** It counts when a key the base branch's allowed signers list
-  signed the commit that last changed it. One person may write the brief, run
-  the round and sign its rulings; nothing checks that the signer is someone
+  signed a commit that holds it and names it. One person may write the brief,
+  run the round and sign its rulings; nothing checks that the signer is someone
   other than the brief's author, so a ruling is not separation of duties
   ([concepts](concepts.md#ruling)). A forge that squashes or rebases on merge
   drops the signature
