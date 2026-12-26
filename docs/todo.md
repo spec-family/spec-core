@@ -965,8 +965,15 @@ such a mutant takes a precise comment: it then still runs, and a test that kills
 it shows that the reason was wrong. spec-core has one disable of that kind too,
 in `src/markdown/scan.ts`.
 
-It is done when every disable left in the two repositories stands over a mutant
-that cannot have a verdict. The checks of
+A disable leaves out every mutant of its mutator on the line below it, and ten of
+spec-guard's leave out more than one (the lines are those of 2026-12-26). In two
+the reason speaks of both: `src/polyglot.ts:545` and `:910`. In the other eight it
+speaks of one: `src/comments.ts:1237` leaves out ten, and `src/imports.ts:673`,
+`:732` and `:747`, `src/parser.ts:1079`, `src/polyglot.ts:1401`,
+`src/runner.ts:1033` and `src/specs.ts:251` two each.
+
+It is done when no mutant that a disable of the two repositories leaves out could
+have a verdict. The checks of
 [equivalent-has-its-comment](rules/mutation-gate.md#equivalent-has-its-comment)
 and [loops-end-under-mutants](rules/mutation-gate.md#loops-end-under-mutants)
 then name spec-guard no longer, or only for what is left, and this entry is
@@ -1001,12 +1008,45 @@ then no longer says "not so in …", and this entry is deleted.
 **Next:** when `AGENTS.md` or `CONTRIBUTING.md` of spec-guard or spec-graph next
 changes
 
-Both documents of spec-guard say that a test file that fails to load counts as a
-survivor. `CONTRIBUTING.md` of spec-graph says that such a mutant reads as
-survived, and has whoever meets a survivor that Stryker marks static write it
-into the source first. Stryker reports it as an error since its 10.1, and
-[load-failure-gets-a-test](rules/mutation-gate.md#load-failure-gets-a-test) asks
-for no such step.
+Stryker reports a mutant that stops a test file loading as an error since its
+10.1, and
+[load-failure-gets-a-test](rules/mutation-gate.md#load-failure-gets-a-test) no
+longer asks that a static survivor is written into the source by hand first. Two
+tools still say otherwise:
+
+- spec-guard: `AGENTS.md` and `CONTRIBUTING.md` say that a test file that fails
+  to load counts as a survivor. `docs/adr/0003-mutation-testing.md` has static
+  mutants verified by hand and not by a sweep, and so has the reason of its
+  `@assert-present` for `scripts/mutation-regex.mjs`.
+- spec-graph: `CONTRIBUTING.md` says that such a mutant reads as survived, and
+  has whoever meets a survivor that Stryker marks static write it in first.
 
 It is done when neither tool says so any more, but in a record of its day, and
 this entry is deleted.
+
+## mutation-report-loose-ends
+
+**Make the report of a mutation run say what the rules say.**
+
+**Next:** when the pull requests that take the ten ADRs out of force are made, in
+one of its own
+
+Three things in `scripts/mutation/` are not as
+[report-counts-each-once](rules/mutation-gate.md#report-counts-each-once) and
+[worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) say, and
+one comment is out of date:
+
+- A mutant that was rerun takes its result with the second run's numbers of the
+  tests, while the report keeps the first run's list. So its `killedBy` and
+  `coveredBy` name other tests. `confirm.mjs merge` can map them by file, name,
+  line and column, as the report does for the shards.
+- A mutant left `Pending` is counted and fails no run, where the rule calls it
+  an error. Stryker 10.1.1 writes none into a finished report.
+- Where a baseline is named and its file is not there, a crash is listed as
+  `not held`, and its `held` is `false`. The rule has `no baseline read` and
+  `null`.
+- A comment in `lib.mjs` says that a test holds vitest to 5.1.0. It holds 5.1.2.
+
+It is done when a test holds each of the first three, the comment is right, and
+the four tools have the scripts with their next copy. The checks of the two
+rules then no longer say "not so in …", and this entry is deleted.

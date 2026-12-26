@@ -222,14 +222,16 @@ reason, in one of two forms:
   preferred, as it cannot outlive the code it describes.
 
 - `// Stryker disable next-line <Mutator>: <reason>`, naming one mutator, only
-  for a mutant that cannot have a verdict. A disable with no reason, of
-  several mutators, of `all`, or a `restore` fails the plan, as does a precise
-  comment that names no mutant. A disable stands right above the line it is
-  for, one to a line, not above a blank line or another comment. Stryker 10.1
-  would apply it across a blank line, and would apply two stacked above one
-  line; the rule is the family's, so that a review reads each disable beside
-  the one line it reaches. Two equivalent mutants of different mutators on one
-  line take two precise comments, which stack.
+  for a mutant that cannot have a verdict. It leaves out every mutant of that
+  mutator on its line, killed ones too, so the line is written to make no
+  other. A disable with no reason, of several mutators, of `all`, or a
+  `restore` fails the plan, as does a precise comment that names no mutant. A
+  disable stands right above the line it is for, one to a line, not above a
+  blank line or another comment. Stryker 10.1 would apply it across a blank
+  line, and would apply two stacked above one line; the rule is the family's,
+  so that a review reads each disable beside the one line it reaches. Two
+  equivalent mutants of different mutators on one line take two precise
+  comments, which stack.
 
 - A comment is a directive where Stryker reads one, and the plan reads it with
   Stryker's own parts: every comment of a mutated file as the instrumenter's
@@ -299,7 +301,8 @@ that two mutants of one key fail, and that the maintainer reads a change to
 
 **Status:** active  
 **Check:** `tests/mutation-gate.test.ts`, "the shards' tests merged", "the
-report"
+report"; not so in the tests named for a mutant that was rerun, which have the
+other run's numbers
 
 - The report merges the shards and checks every planned mutant appears once,
   from its shard. It writes `summary.md` for the job's summary, `summary.json`
@@ -320,13 +323,15 @@ report"
 **Status:** active  
 **Check:** `tests/mutation-gate.test.ts`, "the baseline", "the report", "the
 workflow", "this repository"; each tool's `tests/mutation-gate.test.ts`, "when
-the gate runs"
+the gate runs"; unchecked: the run by hand before a tag
 
-- Every mutant runs weekly, by schedule, and in each tool's release workflow,
-  which a version's tag starts, before anything is packed; never on a push to
-  main. The crons are staggered an hour apart (spec-core Monday 02:00 UTC,
-  brief 03:00, graph 04:00, guard 05:00, harness 06:00), so that two weekly
-  runs do not share the jobs that the organization may run at once.
+- Every mutant runs weekly, by schedule; before a tool's version is tagged, by
+  hand, on main or on the branch of its release; and once more in the tool's
+  release workflow, which the tag starts, before anything is packed. It never
+  runs on a push to main. The crons are staggered an hour apart (spec-core
+  Monday 02:00 UTC, brief 03:00, graph 04:00, guard 05:00, harness 06:00), so
+  that two weekly runs do not share the jobs that the organization may run at
+  once.
 
 - A full run is set beside `mutation-baseline.json` at the root of the
   repository: the undetected mutants (unexplained, the clock's Timeouts, and
@@ -340,13 +345,13 @@ the gate runs"
   request. A mutant gone from the baseline (killed, or recorded by a comment)
   is listed, and the next baseline drops it.
 
-- Nothing is packed for a release while its full run shows a new one: it is
-  killed, recorded beside its line, or added to the baseline in a pull request
-  first.
+- Before a tag, a full run shows nothing new: a new one is killed, recorded
+  beside its line, or added to the baseline in a pull request first. The
+  release workflow packs nothing while its own full run shows a new one.
 
 - A change that leaves unchanged code unkilled (a test weakened, a guard made
-  unreachable) is not the gate's to see. A full run sees it, against the
-  baseline.
+  unreachable) is not the gate's to see. The weekly full runs and those of a
+  release see it, against the baseline.
 
 ## worker-crash-allowlist
 
@@ -354,7 +359,10 @@ the gate runs"
 
 **Status:** active  
 **Check:** `tests/mutation-gate.test.ts`, "a worker that crashed", "the
-comments the plan reads", "the report"
+comments the plan reads", "the report"; not so in two cases: a mutant left
+Pending is counted and fails no run, where the rule calls it an error (Stryker
+10.1.1 writes none into a finished report), and a crash is listed as
+`not held` where the baseline named is not there
 
 A vitest worker that the system kills, or that exits under a mutant, leaves
 that mutant a RuntimeError with no verdict. Stryker restarts the worker and

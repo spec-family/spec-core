@@ -110,6 +110,13 @@ loading as an error since its 10.1, not as a survivor, and the gate fails on
 an error (ADR-0010). Where no test can kill such a mutant, a `Stryker disable`
 over it says why. What the record below measured before that stands.
 
+*Amended 2026-12-26*: a loop may count where Stryker's hit counter ends its
+mutants. The counter stops a mutant once it is reached a hundred times as
+often as in the dry run, the same way on every machine, and the gate counts it
+as caught (ADR-0010). Only where the clock would have to end them is a loop
+over a known number of things made by its length, and a loop whose progress no
+bound holds checks it.
+
 **Thresholds are measurements, never targets.** The first full sweep sets the
 `break` a little under what it measured; it moves up with the measurement and
 never down to let a change pass. A surviving mutant is read, and either killed

@@ -225,7 +225,7 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | [2026-12-06-crash-held-by-the-baseline](records/2026-12-06-crash-held-by-the-baseline.md) | no | |
 | ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | [guard-crash-disables-reviewed](todo.md#guard-crash-disables-reviewed) | no | |
 | ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | [worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) | no | of 1 sentence: 1 reworded |
-| ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | obsolete | no | a pointer to another passage; how a fault was found |
+| ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | obsolete | no | a pointer to another passage; how a fault was found; said by another text that stays |
 | ADR-0010 | 2026-12-06: spec-core on its own gate | [clock-timeout-never-caught](rules/mutation-gate.md#clock-timeout-never-caught) | no | of 2 sentences: 2 reworded |
 | ADR-0010 | 2026-12-06: spec-core on its own gate | obsolete | no | a step that is done; the measurement behind a decision |
 | ADR-0010 | 2026-12-12: a stop on time alone is rerun before it counts | [2026-12-12-time-stops-are-rerun](records/2026-12-12-time-stops-are-rerun.md) | no | of 5 sentences: 1 reworded |
