@@ -55,8 +55,8 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@spec-family/spec-graph": "^0.32.0",
-    "@spec-family/spec-guard": "^0.38.0",
+    "@spec-family/spec-graph": "^0.32.1",
+    "@spec-family/spec-guard": "^0.39.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^22.20.8",
