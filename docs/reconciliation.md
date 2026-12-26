@@ -197,3 +197,38 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0008 | Amended 2026-11-12: the record shared between a sweep's workers | obsolete | no | said by another text that stays; a step that is done |
 | ADR-0008 | Amended 2026-11-13: a pull request runs no macOS leg | [pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) | no | of 5 sentences: 3 reworded, 2 without the label of an amendment |
 | ADR-0008 | Amended 2026-11-13: a pull request runs no macOS leg | obsolete | no | the measurement behind a decision; said by another text that stays; replaced by a later text |
+| ADR-0007 | Decision | [quickest-test-file-first](rules/mutation-gate.md#quickest-test-file-first) | no | of 6 sentences: 5 reworded |
+| ADR-0007 | Decision | [nothing-measured-under-as](rules/mutation-gate.md#nothing-measured-under-as) | no | of 4 sentences: 1 reworded, 1 without the label of an amendment |
+| ADR-0007 | Decision | [load-failure-gets-a-test](rules/mutation-gate.md#load-failure-gets-a-test) | no | of 2 sentences: 2 reworded |
+| ADR-0007 | Decision | [equivalent-written-out-first](rules/mutation-gate.md#equivalent-written-out-first) | no | of 4 sentences: 3 reworded, 1 without the label of an amendment |
+| ADR-0007 | Decision | [loops-end-under-mutants](rules/mutation-gate.md#loops-end-under-mutants) | no | of 2 sentences: 2 reworded |
+| ADR-0007 | Decision | [survivor-is-read](rules/mutation-gate.md#survivor-is-read) | no | of 2 sentences: 1 reworded |
+| ADR-0007 | Decision | obsolete | no | the retired mutation sweep; a pointer to another passage; said by another text that stays; the measurement behind a decision |
+| ADR-0010 | Context | [2026-12-06-the-diff-is-the-gate](records/2026-12-06-the-diff-is-the-gate.md) | no | of 5 sentences: 1 reworded |
+| ADR-0010 | Context | obsolete | no | a pointer to another passage |
+| ADR-0010 | The pull request's gate | [changed-lines-gated](rules/mutation-gate.md#changed-lines-gated) | no | of 8 sentences: 4 reworded |
+| ADR-0010 | Two kinds of Timeout | [clock-timeout-never-caught](rules/mutation-gate.md#clock-timeout-never-caught) | no | of 15 sentences: 5 reworded |
+| ADR-0010 | Equivalent mutants | [equivalent-has-its-comment](rules/mutation-gate.md#equivalent-has-its-comment) | no | of 14 sentences: 4 reworded |
+| ADR-0010 | The plan, the shards and the report | [plan-holds-every-mutant](rules/mutation-gate.md#plan-holds-every-mutant) | yes | |
+| ADR-0010 | The plan, the shards and the report | [report-counts-each-once](rules/mutation-gate.md#report-counts-each-once) | yes | |
+| ADR-0010 | Full runs and the baseline | [full-run-weekly](rules/mutation-gate.md#full-run-weekly) | no | of 6 sentences: 4 reworded |
+| ADR-0010 | A worker's crash in a full run | [worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) | no | of 19 sentences: 2 reworded |
+| ADR-0010 | A worker's crash in a full run | obsolete | no | a step that is done |
+| ADR-0010 | The baseline file | [baseline-entries-by-kind](rules/mutation-gate.md#baseline-entries-by-kind) | no | of 12 sentences: 1 reworded |
+| ADR-0010 | The baseline file | obsolete | no | how it was before the decision; a step that is done |
+| ADR-0010 | Packaging | [one-copy-of-the-scripts](rules/mutation-gate.md#one-copy-of-the-scripts) | no | of 7 sentences: 2 reworded |
+| ADR-0010 | Packaging | obsolete | no | a step that is done |
+| ADR-0010 | Consequences | [2026-12-06-the-diff-is-the-gate](records/2026-12-06-the-diff-is-the-gate.md) | no | of 6 sentences: 1 reworded |
+| ADR-0010 | Consequences | [full-run-weekly](rules/mutation-gate.md#full-run-weekly) | no | of 2 sentences: 1 reworded |
+| ADR-0010 | Consequences | [one-copy-of-the-scripts](rules/mutation-gate.md#one-copy-of-the-scripts) | no | of 1 sentence: 1 reworded |
+| ADR-0010 | 2026-12-06: the gate's first form | obsolete | no | how a fault was found |
+| ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | [2026-12-06-crash-held-by-the-baseline](records/2026-12-06-crash-held-by-the-baseline.md) | no | |
+| ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | [guard-crash-disables-reviewed](todo.md#guard-crash-disables-reviewed) | no | |
+| ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | [worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) | no | of 1 sentence: 1 reworded |
+| ADR-0010 | 2026-12-06: a worker's crash against the baseline, and baseline schemaVersion 2 | obsolete | no | a pointer to another passage; how a fault was found; said by another text that stays |
+| ADR-0010 | 2026-12-06: spec-core on its own gate | [clock-timeout-never-caught](rules/mutation-gate.md#clock-timeout-never-caught) | no | of 2 sentences: 2 reworded |
+| ADR-0010 | 2026-12-06: spec-core on its own gate | obsolete | no | a step that is done; the measurement behind a decision |
+| ADR-0010 | 2026-12-12: a stop on time alone is rerun before it counts | [2026-12-12-time-stops-are-rerun](records/2026-12-12-time-stops-are-rerun.md) | no | of 5 sentences: 1 reworded |
+| ADR-0010 | 2026-12-12: a stop on time alone is rerun before it counts | [stops-on-time-are-rerun](rules/mutation-gate.md#stops-on-time-are-rerun) | no | of 17 sentences: 5 reworded |
+| ADR-0010 | 2026-12-12: a stop on time alone is rerun before it counts | [limits-by-dry-run-time](todo.md#limits-by-dry-run-time) | no | of 1 sentence: 1 reworded |
+| ADR-0010 | 2026-12-12: a stop on time alone is rerun before it counts | obsolete | no | a step that is done; a pointer to another passage |
