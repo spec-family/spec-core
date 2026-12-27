@@ -364,7 +364,7 @@ comments the plan reads", "the report"; not so in the four tools until their
 next copy of the scripts, in two cases: a mutant left `Pending` is counted and
 fails no run, where the rule calls it an error (Stryker 10.1.1 writes none
 into a finished report), and a crash is listed as `not held` where the
-baseline named is not there
+baseline named is missing or cannot be read
 
 A vitest worker that the system kills, or that exits under a mutant, leaves
 that mutant a RuntimeError with no verdict. Stryker restarts the worker and

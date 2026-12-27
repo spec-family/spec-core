@@ -1277,6 +1277,13 @@ describe('the report', () => {
     ]);
   });
 
+  it("lists a worker's crash as not held where the baseline read holds no entry", () => {
+    const { dirs, baseline } = crashed([]);
+    const weekly = report(dirs, '--baseline', baseline);
+    expect(weekly.summary['crashes']).toEqual([{ ...crashAt2, held: false }]);
+    expect(weekly.text).toContain('not held: src/a.ts:2:18 ArithmeticOperator → 0');
+  });
+
   it("lists a worker's crash as read against no baseline where the file named is missing or cannot be read, and fails it all the same", () => {
     const cases: Array<[string | undefined, string]> = [
       [undefined, 'fails: 1 mutant(s) that ended in an error, with no verdict and 2 undetected mutant(s) new against the baseline, 1 of them worker crash(es)'],
@@ -1451,6 +1458,22 @@ describe('a stop on time alone', () => {
     ]);
     // With no confirm pass the report's tests stay as they were.
     expect(mergeConfirmed(first, undefined, confirmSet(first, new Set()), CONFIRM_FACTOR)['testFiles']).toEqual(first['testFiles']);
+  });
+
+  it("tells two files' tests apart, lists each test only the confirm pass has once, and takes a rerun that nothing killed", () => {
+    const test = (id: string, name: string) => ({ id, name, location: { start: { line: 1, column: 1 } } });
+    const report = (status: string, more: Record<string, unknown>, testFiles: Record<string, unknown>): StrykerReport => {
+      const made = shardReport([{ m: at(1), status }]);
+      return { ...made, files: { 'src/a.ts': { ...made.files['src/a.ts']!, mutants: made.files['src/a.ts']!.mutants.map((m) => ({ ...m, ...more })) } }, testFiles };
+    };
+    const first = report('Timeout', { coveredBy: ['0', '1'] }, { 'tests/a.test.ts': { tests: [test('0', 'one')] }, 'tests/b.test.ts': { tests: [test('1', 'one')] } });
+    const before = structuredClone(first);
+    const second = report('Survived', { killedBy: undefined, coveredBy: ['0', '1', '2', '3'] }, { 'tests/b.test.ts': { tests: [test('0', 'one'), test('1', 'new')] }, 'tests/a.test.ts': { tests: [test('2', 'one')] }, 'tests/c.test.ts': { tests: [test('3', 'one')] } });
+    const merged = mergeConfirmed(first, second, confirmSet(first, new Set()), CONFIRM_FACTOR);
+    expect(merged['testFiles']).toEqual({ 'tests/a.test.ts': { tests: [test('0', 'one')] }, 'tests/b.test.ts': { tests: [test('1', 'one'), test('2', 'new')] }, 'tests/c.test.ts': { tests: [test('3', 'one')] } });
+    expect(merged.files['src/a.ts']!.mutants[0]).toMatchObject({ status: 'Survived', coveredBy: ['1', '2', '0', '3'] });
+    expect(merged.files['src/a.ts']!.mutants[0]!['killedBy']).toBeUndefined();
+    expect(first).toEqual(before);
   });
 
   it('counts each kill by what it rests on', () => {

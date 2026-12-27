@@ -1032,3 +1032,34 @@ tools still say otherwise:
 
 It is done when neither tool says so any more, but in a record of its day, and
 this entry is deleted.
+
+## mutation-scripts-next-copy
+
+**Take the note on the four tools out of two rules.**
+
+**Next:** when the last of the four tools takes its next copy of
+`scripts/mutation/`
+
+The checks of
+[report-counts-each-once](rules/mutation-gate.md#report-counts-each-once) and
+[worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) say what
+is not so in the four tools until they copy the scripts again.
+
+It is done when spec-brief, spec-graph, spec-guard and spec-harness have that
+copy. The two checks then no longer say "not so in the four tools", and this
+entry is deleted.
+
+## unread-baseline-in-the-summary
+
+**Have the summary of a run say one thing of a baseline that was not read.**
+
+**Next:** when `scripts/mutation/report.mjs` next changes
+
+Under "Against the baseline", `summary.md` calls the file missing also where
+it is there and cannot be read. Beside a crash listed as `no baseline read` it
+prints "Worker crashes held by the baseline: 0.". The run fails in both cases,
+or only records.
+
+It is done when a test holds that the summary says "was not read" in both
+cases, and gives no count of held crashes where nothing was read. This entry is
+then deleted.
