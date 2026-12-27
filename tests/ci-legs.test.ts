@@ -21,13 +21,14 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(import.meta.dirname, '..');
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8').replace(/\r\n/g, '\n');
 
-/** A line without its comment, since a comment runs nothing. */
-const code = (line: string): string => line.replace(/(?:^|\s)#.*$/, '');
+/** A line without its comment, since a comment runs nothing. Only a space or a tab before the `#` makes it one: after any other blank it is text. */
+const code = (line: string): string => line.replace(/(?:^|[ \t])#.*$/, '');
 
-const ci = read('.github/workflows/ci.yml').split('\n').map(code);
+const written = read('.github/workflows/ci.yml').split('\n');
+const ci = written.map(code);
 
-/** The lines without comments and without empty ones, and without the commit an action is pinned to, which Dependabot moves and `action-pins.test.ts` holds. */
-const said = ci.map((line) => line.trimEnd().replace(/^( +- uses: [\w./-]+@)[0-9a-f]{40}$/, '$1')).filter((line) => line !== '');
+/** The lines without comments and without empty ones, and without the commit an action is pinned to, which Dependabot moves; no test holds that commit to its version. */
+const said = ci.map((line) => line.replace(/[ \t]+$/, '').replace(/^( +- uses: [\w./-]+@)[0-9a-f]{40}$/, '$1')).filter((line) => line !== '');
 
 /**
  * Every line under `jobs:`, as `said` has it. Whoever changes a job on
@@ -175,7 +176,7 @@ describe("the matrix's legs", () => {
   it('are every image with every Node for a push to main, a run by hand and any other event', () => {
     const events = blocks('on');
     const filters = (event: string): string[] => (events.get(event) ?? ['no such event']).slice(1).filter((line) => /^ {4}(?:branches|paths)/.test(line));
-    expect([...events.keys()]).toEqual(expect.arrayContaining(['push', 'pull_request', 'workflow_dispatch']));
+    expect([...events.keys()]).toEqual(['push', 'pull_request', 'workflow_dispatch']);
     expect(filters('push')).toEqual(['    branches: [main]']);
     expect(filters('pull_request')).toEqual([]);
     const every = axis('os').flatMap((os) => axis('node').map((node) => `${os}, node ${node}`));
@@ -195,6 +196,8 @@ describe('`all green`', () => {
   // jobs are held whole, and so are the keys beside them: `defaults` or `env`
   // there would change every step.
   it('needs jobs that are written as this list has them, line for line', () => {
+    const comments = written.map((line) => line.slice(code(line).length));
+    expect(comments.filter((comment) => /\$\{\{|[^\t -~]/.test(comment)), 'a comment is left out below, so it is plain ASCII, since YAML ends a line at more characters than this test does, and has no expression, which GitHub fills in inside a script before the shell reads it').toEqual([]);
     expect(said.slice(said.indexOf('jobs:') + 1), 'a job of ci.yml changed: if that is on purpose, and `all green` still fails where the job does, change `JOBS` in this test with it').toEqual(JOBS);
     expect(said.filter((line) => /^\S/.test(line)), 'a key of the whole workflow can change every job: if it is on purpose, add it here').toEqual(['name: CI', 'on:', 'concurrency:', 'permissions:', 'jobs:']);
   });

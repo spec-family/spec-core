@@ -289,10 +289,11 @@ in each `ci.yml` then names `macos-26` without a Node version.
 **Check:** `tests/ci-legs.test.ts`, "`all green`", which holds the jobs of
 spec-core's `ci.yml` line for line; in each tool
 `tests/mutation-gate.test.ts`, which names the jobs it needs; unchecked: here
-what the npm scripts do that a job runs; in the four tools a new job, that a
-job is skipped only on purpose and none has `continue-on-error`, `always()`,
-what the steps of each job run, and what the step of `all green` accepts; the
-ruleset on main
+the commit an action is pinned to, what npm and its scripts do in a job, and a
+change that skips every job that runs this test; in the four tools a new job,
+that a job is skipped only on purpose and none has `continue-on-error`,
+`always()`, what the steps of each job run, and what the step of `all green`
+accepts; the ruleset on main
 
 One more job, `all green`, needs every other job in `ci.yml` and fails unless
 each passed or was skipped on purpose. A main ruleset that requires checks
