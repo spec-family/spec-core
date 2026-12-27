@@ -1056,7 +1056,7 @@ describe('cost', () => {
     // A name four times as long takes about four times as long to match, and
     // the check allows twice that: a ratio, which a slow or busy machine
     // keeps, where a number of milliseconds is one it can break. It is read
-    // past a stall, as ADR-0007 has it since 2026-10-19, with no allowance
+    // past a stall, as [[cost-is-a-ratio]] has it since 2026-10-19, with no allowance
     // for noise; the tenth of a millisecond it once allowed was about two of
     // the shorter name's runs, and a stall that spoiled the three stretches
     // it read failed a mutant that changes nothing. A matcher that lets a
@@ -1068,7 +1068,7 @@ describe('cost', () => {
     const read = (): number => fastestRatioInTurn(21, 3, () => glob.match(shorter), () => glob.match(longer));
     const first = read();
     expect(first < 8 ? first : Math.min(first, read())).toBeLessThan(8);
-    // A backtracking engine takes about 28 seconds on this; see the ADR.
+    // A backtracking engine takes about 28 seconds on this; see https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0001-one-core-copied-by-hash.md#context.
     expect(glob.match(`${'a-'.repeat(60)}y`)).toBe(false);
   });
 
@@ -1078,7 +1078,7 @@ describe('cost', () => {
     // costs what one of 16 does. No answer shows it: read to its end, the
     // name is refused all the same. With the stop taken out the longer read
     // 38 to 57 times the shorter, plain and under coverage, and with it 0.67
-    // to 1.66 over 200 readings (ADR-0007, 2026-10-24).
+    // to 1.66 over 200 readings (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-10-24-what-a-clock-decided).
     const glob = compileGlob('src/**/*.ts', PATH);
     const short = `x${'a'.repeat(15)}`;
     const long = `x${'a'.repeat(1023)}`;

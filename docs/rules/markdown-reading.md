@@ -2,9 +2,6 @@
 
 What holds today, one rule under each name.
 
-The ADRs in `docs/adr/` are still in force: where this document differs from
-them, they win.
-
 ## commonmark-decides-code
 
 **CommonMark decides what is code or a comment.**

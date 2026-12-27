@@ -1,5 +1,7 @@
 # Architecture decision records
 
+No longer in force: the rules are in `docs/rules/`, and [this table](../reconciliation.md) says where each section went.
+
 | ADR | Status | Decision |
 | --- | --- | --- |
 | [0001](0001-one-core-copied-by-hash.md) | accepted | One core, copied into each tool and verified by hash |

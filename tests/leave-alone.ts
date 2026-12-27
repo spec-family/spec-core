@@ -55,7 +55,6 @@ export const LIST: readonly Entry[] = [
     ids: {
       '.github/workflows/ci.yml': 'adr, ADRs ×2',
       '.spec-graph.json': 'adr',
-      'docs/todo.md': 'ADRs',
       'tests/action-pins.test.ts': 'adr',
       'tests/names.test.ts': 'adr/0005-the-family-contract',
       'tests/organization.test.ts': 'adr, adr/0001-one-core-copied-by-hash, adr/0005-the-family-contract ×2',

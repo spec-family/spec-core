@@ -16,7 +16,7 @@ import { limitFactor } from './scripts/mutation/lib.mjs';
  * a run of the whole file passes; it also reads back what the other workers
  * write to the same cache file. So in a sweep a file that killed one mutant,
  * in any worker, stayed failed for every mutant after it, and the order lost
- * the file that killed the last mutant (ADR-0008, amended 2026-11-08). So the
+ * the file that killed the last mutant ([[quickest-test-file-first]]). So the
  * order keeps its own record, by vitest 4's rule: a file that passed or failed
  * in a run has that verdict until a run runs it again, and a file the run
  * skipped or did not reach keeps the one it had. Vitest calls the sequencer
@@ -31,13 +31,13 @@ import { limitFactor } from './scripts/mutation/lib.mjs';
  * last writer held; a record kept in memory alone begins empty there. Static
  * mutants run last in each shard, after the timeouts, so mostly on such
  * workers, and with the record in memory alone they ran half as many tests
- * again before their kills (ADR-0007, 2026-11-12). A worker reads the file
+ * again before their kills (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-11-12-the-record-shared-between-a-sweeps-workers). A worker reads the file
  * once and no more: a record read back before each sort would be vitest 5's
  * cache again, a file failed for every worker once it failed in one.
  *
  * The times stay the cache's, on vitest 5 the dry run's, of each whole file,
  * where vitest 4 took each run's, narrowed or stopped. A record of each run's
- * time as well, swept, read no better (ADR-0007, 2026-11-09).
+ * time as well, swept, read no better (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-11-09-the-orders-own-record-of-the-last-run).
  */
 const failedLast = new Map<string, boolean>();
 
@@ -96,7 +96,7 @@ if (shared !== undefined) for (const [id, failed] of readRecord(shared)) failedL
 /** The reporter that keeps the record above, named in the suite below. */
 export const lastRun = {
   // No `onInit`: vitest 5 calls it at the start of every run, which would
-  // empty the record before each sort (ADR-0007, 2026-11-09).
+  // empty the record before each sort ([[quickest-test-file-first]]).
   onTestModuleEnd(module: TestModule): void {
     const state = module.state();
     if (state === 'passed' || state === 'failed') failedLast.set(module.moduleId, state === 'failed');
@@ -125,7 +125,7 @@ export const lastRun = {
  * static mutant that the first test of `tests/path.test.ts` kills, a file of
  * milliseconds, had run 827 tests before it; and a mutant killed late is one
  * that can run out its clock first: 31 mutants were killed in one of those
- * sweeps and timed out in another (ADR-0007, 2026-10-11).
+ * sweeps and timed out in another (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-10-11-the-order-a-mutants-test-files-run-in).
  *
  * No test leaves the run and none is added: a mutant survives when every file
  * has passed, in any order. The first sweep in this order read 96.34% over the
@@ -183,13 +183,13 @@ export default defineConfig({
     // over one and a half times the covering tests' own time), so that a
     // mutant that leaves a promise of src/jsonrpc unsettled fails the test
     // that waits on it, a kill, before the clock calls it a Timeout, which
-    // the gate fails (ADR-0010). And over the slowest test of the dry run,
+    // the gate fails ([[clock-timeout-never-caught]]). And over the slowest test of the dry run,
     // where every file of the scope is instrumented at once: the whole suite
-    // took 69 to 90 seconds so (ADR-0007), and a test past its bound there
+    // took 69 to 90 seconds so (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-09-30-the-sweep-in-shards), and a test past its bound there
     // stops Stryker before its first mutant. `npm test` keeps its minute.
     // Times the factor the gate's confirm pass sets, four, as it does
     // Stryker's clock: a mutant stopped on time alone is rerun with every
-    // limit that much wider before its stop counts (ADR-0010, 2026-12-12).
+    // limit that much wider before its stop counts ([[stops-on-time-are-rerun]]).
     testTimeout: 30_000 * limitFactor(process.env),
     hookTimeout: 30_000 * limitFactor(process.env),
     sequence: { sequencer: QuickestFirst },

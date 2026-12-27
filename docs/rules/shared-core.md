@@ -2,9 +2,6 @@
 
 What holds today, one rule under each name.
 
-The ADRs in `docs/adr/` are still in force: where this document differs from
-them, they win.
-
 ## module-dependencies-declared
 
 **Modules depend only as `modules.json` says.**

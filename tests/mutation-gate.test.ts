@@ -1,5 +1,5 @@
 /**
- * The family's mutation gate (scripts/mutation/, docs/adr/0010-the-family-mutation-gate.md): what
+ * The family's mutation gate (scripts/mutation/, docs/rules/mutation-gate.md): what
  * its comments, its configuration check, its scope, its shards, its two kinds of Timeout, the
  * worker crashes it reads, its baseline and its merged report say, how the report exits, and
  * spec-core's own run of it.
@@ -395,7 +395,7 @@ describe('the comments the plan reads', () => {
 
   it('are read with the instrumenter of Stryker 10.1.1, whose directive expression and parsers the plan was checked against', () => {
     // As the plan resolves it, from scripts/mutation/, and as Stryker's core does. Another version
-    // fails here until the reader is checked against it again (docs/adr/0010-the-family-mutation-gate.md).
+    // fails here until the reader is checked against it again ([[worker-crash-allowlist]]).
     const fromPlan = createRequire(join(ROOT, 'scripts', 'mutation', 'lib.mjs')).resolve('@stryker-mutator/instrumenter/package.json');
     const fromStryker = createRequire(join(STRYKER, 'package.json')).resolve('@stryker-mutator/instrumenter/package.json');
     expect([versionAt(fromPlan), versionAt(fromStryker)]).toEqual(['10.1.1', '10.1.1']);
@@ -889,7 +889,7 @@ describe('the baseline', () => {
 describe('the baseline matched kind by kind', () => {
   const RUN = ['unexplained', 'clock', 'crash'];
   const ENTRY = ['unexplained', 'clock', 'crash', V1_KIND];
-  // Which entry may hold which mutant, written out from ADR-0010 rather than read from HELD_BY.
+  // Which entry may hold which mutant, written out from [[baseline-entries-by-kind]] rather than read from HELD_BY.
   const fits = (run: string, entry: string): boolean => run === 'clock' || (run === 'unexplained' ? entry !== 'crash' : entry === 'crash' || entry === 'clock');
   // The most of a run's mutants any matching holds: every way of holding one mutant at a time, or
   // not holding it, searched to the end and remembered by the counts left.
@@ -1317,7 +1317,7 @@ describe('the report', () => {
 });
 
 /**
- * A stop on time alone (ADR-0010, 2026-12-12; dev-method 1.8.0): each shard reruns its Timeouts of
+ * A stop on time alone ([[stops-on-time-are-rerun]]; dev-method 1.8.0): each shard reruns its Timeouts of
  * the clock, and its kills on a test's own limit of a mutant a precise comment names, alone, in the
  * same instrumented code, with every limit four times wider, and the rerun's result is the
  * mutant's. A rerun that does not finish leaves the first result.

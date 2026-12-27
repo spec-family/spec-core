@@ -8,7 +8,7 @@
  * which put the gate's plugins and each run's `mutate` on top of this file:
  * on a pull request the mutants of the lines it changes, and every mutant
  * weekly, against mutation-baseline.json (.github/workflows/mutation.yml,
- * called from ci.yml and mutation-full.yml; docs/adr/0010-the-family-mutation-gate.md).
+ * called from ci.yml and mutation-full.yml; [[changed-lines-gated]] and [[full-run-weekly]]).
  * The plan lists a pull request's mutants with this file as its merge base
  * has it, so it imports nothing beside it.
  *
@@ -44,7 +44,7 @@ export default {
   clearTextReporter: { allowColor: false, maxTestsToLog: 0, reportScoreTable: true },
 
   // A hung mutant is a real detection when Stryker's hit counter ends it, and
-  // not when this clock does (ADR-0010): a loop that no longer ends runs until
+  // not when this clock does ([[clock-timeout-never-caught]]): a loop that no longer ends runs until
   // the hit limit ends the run, a count that is the same on any runner. This
   // is what a mutant is allowed over one and a half times its tests' own time
   // before the clock calls it hung, and the gate fails such a Timeout. The
@@ -60,8 +60,8 @@ export default {
 
   // The score is reported and never a gate: a pull request fails on a mutant
   // of a line it changed that is undetected and unexplained, and the weekly
-  // run on one new against mutation-baseline.json (ADR-0010). The family's
+  // run on one new against mutation-baseline.json ([[report-counts-each-once]]). The family's
   // plan refuses a `break`. The sweep's was 94.5, under the last measurement
-  // and moved only up (docs/adr/0007-verification.md).
+  // and moved only up (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-09-27-the-sweep-of-119345e-and-the-gate-at-945).
   thresholds: { high: 97, low: 93, break: null },
 };

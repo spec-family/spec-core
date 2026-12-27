@@ -1,4 +1,4 @@
-// The report of a mutation run of the family's gate (docs/adr/0010-the-family-mutation-gate.md). It
+// The report of a mutation run of the family's gate ([[report-counts-each-once]]). It
 // merges the shards' Stryker reports, checks that together they hold every mutant of the plan
 // exactly once, each from the shard the plan dealt it to, and reports the outcomes by file.
 //

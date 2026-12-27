@@ -5,7 +5,7 @@ import { findRegisterRows, flatCell, scanMarkdown } from '../../src/markdown/ind
 /**
  * A register kept as a table: each row named by its key, at the status it
  * stands at, as spec-graph read them before the reading moved here
- * (ADR-0004).
+ * ([[register-rows-by-key]]).
  */
 
 const doc = (...lines: string[]): string => lines.join('\n');

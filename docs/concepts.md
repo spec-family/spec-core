@@ -15,13 +15,13 @@ matter holds its status, `wave`, `dependsOn`, `affectedFiles` and
 must not do, and the checks that prove it finished. It is the record: no
 manifest or index says anything a brief does not
 ([spec-brief](https://github.com/spec-family/spec-brief#a-brief),
-[ADR-0002](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0002-the-brief-is-the-record.md)).
+[ADR-0002](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0002-the-brief-is-the-record.md)).
 
 A brief's status is one of four words, each configurable: `draft` (not yet
 approved), `active` (the round may run), `deferred` (put off until the event
 its `trigger` names) and `archived` (closed). How each tool reads status
-words in general is the lifecycle table of
-[ADR-0005](adr/0005-the-family-contract.md#documents-and-state). Those words
+words in general is the table of
+[lifecycle-words](rules/document-status.md#lifecycle-words). Those words
 are English, except those a repository names itself in spec-brief's `status`
 setting: a document may be written in any language, and gives its status in
 English.
@@ -34,7 +34,7 @@ works on brief 012) and measured against the [base](#base). The branch (in
 CI, the one the forge's variables name), the `--brief` flag or `SPEC_BRIEF`
 names the brief; nothing guesses it
 ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/rounds.md#a-round),
-[ADR-0004](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0004-the-active-brief-is-named-not-guessed.md)).
+[ADR-0004](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0004-the-active-brief-is-named-not-guessed.md)).
 
 ### Wave
 
@@ -43,7 +43,7 @@ so no two of them may be able to write the same file. `spec-brief matrix`
 checks the briefs of a wave against each other as globs, and `spec-brief
 schedule` computes the waves from the dependencies and the collisions
 ([spec-brief](https://github.com/spec-family/spec-brief/blob/main/docs/reference/commands.md#spec-brief-schedule),
-[ADR-0011](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0011-waves-are-computed-not-guessed.md)).
+[ADR-0011](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0011-waves-are-computed-not-guessed.md)).
 
 ### dependsOn
 
@@ -63,7 +63,7 @@ names the claim that `<!-- @spec-item id="refund-limit" -->` names in
 claim's evidence holds is spec-guard's to say, in the same CI run: no tool
 calls another
 ([spec-brief](https://github.com/spec-family/spec-brief/blob/main/docs/reference/brief.md#claims-a-round-raises-rows-it-waits-on),
-[ADR-0012](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0012-a-brief-names-the-claims-it-raises.md)).
+[ADR-0012](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0012-a-brief-names-the-claims-it-raises.md)).
 
 ### awaits
 
@@ -80,7 +80,7 @@ row is `registers.settled` in `.spec-brief.json`
 ### affectedFiles
 
 The globs a round may write, in spec-core's `path` dialect
-([ADR-0003](adr/0003-glob-dialects.md)). A path with no glob syntax is read
+([dialect-is-named](rules/glob-dialects.md#dialect-is-named)). A path with no glob syntax is read
 from the tree; `src/newmod/` names a directory the round will create
 ([spec-brief](https://github.com/spec-family/spec-brief#a-brief)).
 
@@ -111,7 +111,7 @@ a message and a [hint](#hint). A tool writes its findings as a text report,
 JSON, SARIF, GitHub's annotations and GitLab's Code Quality, and one defect is
 one finding. A few things that fail a run are not in every format, so a script
 reads the [exit code](#exit-codes) too
-([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
+([finding-and-hint](rules/tool-output.md#finding-and-hint) and [format-versions](rules/tool-output.md#format-versions)).
 
 ### Severity
 
@@ -122,7 +122,7 @@ read a severity from their configuration, spec-graph also from `--rule`, and
 there `warn` is read as `warning` and `info` as `note`. spec-graph's help,
 reference, text and Markdown reports still write `warn` and `info`; its other
 formats write the family's words
-([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
+([severity-words](rules/tool-output.md#severity-words)).
 
 ### Hint
 
@@ -139,7 +139,7 @@ something or refused an action, `2` its answer cannot be trusted - a
 configuration that did not load, an option that names nothing, a question
 it could not decide, an error it did not expect. A pipeline treats `2` as a
 failure, never as a pass, and may let `1` through while a tool is adopted
-([ADR-0005](adr/0005-the-family-contract.md#runs),
+([three-exit-codes](rules/tool-runs.md#three-exit-codes),
 [adopting](adopting.md#ci)).
 
 ## Checks
@@ -153,7 +153,7 @@ instructions it is a rule the code keeps, in a brief it is a [goal](#goal) or a
 [premise](#premise). `spec-guard prove` shows each rule a violation of itself,
 so a rule that cannot fail is found
 ([spec-guard](https://github.com/spec-family/spec-guard#directives),
-[ADR-0016](https://github.com/spec-family/spec-guard/blob/main/docs/adr/0016-rules-seen-to-fail.md)).
+[ADR-0016](https://github.com/spec-family/spec-guard/blob/636338afd3ee167ab53be04b481e769a0d35fe4b/docs/adr/0016-rules-seen-to-fail.md)).
 
 ### Goal
 
@@ -189,9 +189,9 @@ round while one still says the work is open. Its `awaits` names a register
 row whose status must settle before the round starts. A label written in a
 sentence is no claim, and `spec-guard claims` counts those in a note
 ([the tutorial](tutorial.md#one-claim-three-tools),
-[spec-guard ADR-0020](https://github.com/spec-family/spec-guard/blob/main/docs/adr/0020-a-claim-is-held-to-its-evidence.md),
-[spec-graph ADR-0024](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0024-a-claims-label-is-its-state.md),
-[spec-brief ADR-0012](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0012-a-brief-names-the-claims-it-raises.md)).
+spec-guard [ADR-0020](https://github.com/spec-family/spec-guard/blob/636338afd3ee167ab53be04b481e769a0d35fe4b/docs/adr/0020-a-claim-is-held-to-its-evidence.md),
+spec-graph [ADR-0024](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0024-a-claims-label-is-its-state.md),
+spec-brief [ADR-0012](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0012-a-brief-names-the-claims-it-raises.md)).
 
 ### Label
 
@@ -216,7 +216,7 @@ fail: a `signature` in the output, or a JUnit `test`. `spec-harness probe`
 runs it in a temporary worktree at the base, where every run must fail for
 that reason, and at the head, where every run must pass
 ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/probe.md#probe-brief),
-[ADR-0007](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0007-probes-declare-their-failure.md)).
+[ADR-0007](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0007-probes-declare-their-failure.md)).
 
 ### Baseline
 
@@ -245,7 +245,7 @@ reports those of a draft, a proposal or a superseded ADR without running
 them
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/lifecycle.md),
 [spec-guard](https://github.com/spec-family/spec-guard/blob/main/docs/reference/document-status.md),
-[ADR-0005](adr/0005-the-family-contract.md#documents-and-state)).
+[where-a-status-is-read](rules/document-status.md#where-a-status-is-read) and [lifecycle-words](rules/document-status.md#lifecycle-words)).
 
 ### ignoreStatus
 
@@ -254,7 +254,7 @@ naming documents whose status is not read, so each is read as a document
 that declares none - in force, to spec-guard. It is for a format that
 writes a status nobody maintains, as Spec Kit writes `**Status**: Draft`
 into every specification and never changes it
-([ADR-0005](adr/0005-the-family-contract.md#documents-and-state),
+([status-not-read-by-path](rules/document-status.md#status-not-read-by-path),
 [adopting](adopting.md#spec-kit-and-openspec)).
 
 ### Identifier family
@@ -298,7 +298,7 @@ hands work into it. `historyPatterns` in the configuration or
 `<!-- @spec-history -->` at the top of a file declares one, and an archived
 brief is one already
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/journals.md),
-[ADR-0011](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0011-a-record-is-not-a-specification.md)).
+[ADR-0011](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0011-a-record-is-not-a-specification.md)).
 
 ### Obligation
 
@@ -323,7 +323,7 @@ cites a [claim](#claim), by a link that reaches it, or names a
 neither, and `premature-completion` where the claim it cites carries a
 [label](#label) that still leaves work open
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/claims-and-evidence.md#checklists-and-ledgers-held-to-what-they-cite),
-[ADR-0026](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0026-a-completion-cites-its-evidence.md)).
+[ADR-0026](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0026-a-completion-cites-its-evidence.md)).
 
 ### Ledger
 
@@ -347,7 +347,7 @@ its status asks for - a resolution, a citation, a commit - is
 `incomplete-register-row`, and a key given to two rows is `duplicate-key`. A
 brief [awaits](#awaits) a row by its key
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/registers.md),
-[ADR-0027](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0027-a-register-row-is-held-to-its-status.md)).
+[ADR-0027](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0027-a-register-row-is-held-to-its-status.md)).
 
 ### Protocol
 
@@ -360,7 +360,7 @@ yet. One that lacks a field the configuration asks of it is
 whose label asks for a measurement and cites no protocol
 `target-without-protocol`
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/claims-and-evidence.md#figures-resting-on-a-record),
-[ADR-0028](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0028-a-figure-rests-on-a-record.md)).
+[ADR-0028](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0028-a-figure-rests-on-a-record.md)).
 
 ### Figure
 
@@ -381,7 +381,7 @@ it in the history of `gitRef`, `HEAD` unless set: `unknown-commit` where it
 is not there. A shallow clone holds only the newest commits, so it stops the
 run with exit `2`
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/claims-and-evidence.md#commits-looked-for-in-git),
-[ADR-0025](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0025-commits-are-read-from-git.md)).
+[ADR-0025](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0025-commits-are-read-from-git.md)).
 
 ### Orientation document
 
@@ -394,7 +394,7 @@ its manifest does not declare is `missing-command`, and a commit it names is
 looked for in git. `<!-- @spec-path created="docs/plan.md" -->` marks a path
 the document's own work will create
 ([spec-graph](https://github.com/spec-family/spec-graph/blob/main/docs/reference/orientation.md),
-[ADR-0029](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0029-an-orientation-document-names-what-exists.md)).
+[ADR-0029](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0029-an-orientation-document-names-what-exists.md)).
 
 ### Directive
 
@@ -417,7 +417,7 @@ protected file: `spec-harness escalate` (or the MCP tool
 tree, and prints a memo with the options, what each costs, and the agent's
 recommendation
 ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/rulings.md#escalate-rule-rulings),
-[ADR-0003](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0003-state-outside-the-work-tree.md)).
+[ADR-0003](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0003-state-outside-the-work-tree.md)).
 
 ### Ruling
 
@@ -428,7 +428,7 @@ holds the row and names the ruling, with a line of its message that begins
 with `ruling <id>: allow`: an agent can write the row and the line, but not
 the signature
 ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/rulings.md#escalate-rule-rulings),
-[ADR-0006](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
+[ADR-0006](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
 A forge that rewrites commits when it merges drops the signature; see
 [merge settings](adopting.md#merge-settings-that-keep-rulings).
 
@@ -469,7 +469,7 @@ The guard answers at each write - spec-harness's Claude Code hooks,
 that writes through a shell passes it. The gates measure what the round
 actually changed, whatever wrote it: `spec-harness audit`, `spec-brief
 archive`, and CI
-([ADR-0005](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0005-a-guard-is-a-guardrail.md)).
+([ADR-0005](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0005-a-guard-is-a-guardrail.md)).
 
 ### Audit
 
@@ -488,8 +488,8 @@ ruling; otherwise it moves the brief to the archive directory with status
 brief is a record, frozen: every tool reads it as history, not as a retired
 decision
 ([spec-brief](https://github.com/spec-family/spec-brief/blob/main/docs/reference/commands.md#spec-brief-archive-brief),
-[ADR-0004](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0004-archival-is-a-planned-transaction.md),
-[spec-graph ADR-0011](https://github.com/spec-family/spec-graph/blob/main/docs/adr/0011-a-record-is-not-a-specification.md)).
+[ADR-0004](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0004-archival-is-a-planned-transaction.md),
+spec-graph [ADR-0011](https://github.com/spec-family/spec-graph/blob/604ab925e10f5edeb223942e1c845f8ed056370a/docs/adr/0011-a-record-is-not-a-specification.md)).
 
 ### Dispositions
 
@@ -528,11 +528,11 @@ left out is named by path
   so the archive accepts a protected file a ruling allows, and says
   `spec-harness waives` where it does
   ([spec-brief](https://github.com/spec-family/spec-brief/blob/main/docs/reference/plugins.md#plugins),
-  [ADR-0007](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0007-integrations-are-plugins.md)).
+  [ADR-0007](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0007-integrations-are-plugins.md)).
 - **The Claude Code plugin** is the spec-harness repository installed into
   Claude Code (`/plugin install spec-harness@spec-tools`): four skills, the
   guard hooks and the MCP server. The hooks and server are the ones
   `spec-harness init` writes into `.claude/settings.json` and `.mcp.json`, so
   a repository uses one or the other
   ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/install.md#as-a-claude-code-plugin),
-  [ADR-0012](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0012-one-way-into-claude-code.md)).
+  [ADR-0012](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0012-one-way-into-claude-code.md)).

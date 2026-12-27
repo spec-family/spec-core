@@ -3,13 +3,13 @@
  *
  * On 2026-10-26 the five repositories moved from the GitHub organization
  * DescentVTT to spec-family, and the packages from the `@descent-vtt` scope
- * to `@spec-family` (docs/adr/0005-the-family-contract.md, amended
- * 2026-10-26). The old scope written as present - in a command, an import or
+ * to `@spec-family`
+ * ([[one-organization-and-scope]]). The old scope written as present - in a command, an import or
  * an example - names a deprecated package, and the old owner in a path names
  * a repository that is not there.
  *
- * History keeps the old names as written, as that amendment has it: the
- * changelog, and a record or an amendment in an ADR, which says what was so
+ * History keeps the old names as written, as [[history-keeps-old-names]] has it: the
+ * changelog, and a record or an amendment in a numbered document, which says what was so
  * on its date. Elsewhere a passage that names the date of the move is about
  * the move and may name what it moved from - "Until 2026-10-26 the tools
  * were published as ..." is past. A link is a pointer and names spec-family

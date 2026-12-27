@@ -1,4 +1,4 @@
-// The shared parts of the family's mutation gate (docs/adr/0010-the-family-mutation-gate.md): the
+// The shared parts of the family's mutation gate (spec-core's docs/rules/mutation-gate.md): the
 // identity of a Stryker mutant across a listing, a plan and a report; the rules a configuration
 // and a comment are held to; the listing itself; the scope of a run; the pieces and the shards;
 // the ignorer that keeps a shard to its share; the outcomes, the worker crashes a full run's
@@ -128,7 +128,7 @@ export function isWorkerCrash(m) {
 // --------------------------------------------------------------------------------- time stops
 
 // A verdict on time alone is a question, not an answer (dev-method 1.8.0, mutation-testing part 1;
-// docs/adr/0010-the-family-mutation-gate.md, 2026-12-12). A full run ends a few mutants on
+// [[stops-on-time-are-rerun]]). A full run ends a few mutants on
 // Stryker's clock, a different few each run, though each dies within a second when it runs alone:
 // how long a run takes depends on the runner, on the three mutants beside it and on which worker
 // it lands in. So a shard reruns each of its time stops before it reports, alone, in the same

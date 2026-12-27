@@ -3,7 +3,7 @@
 The shared core of the **spec-\*** tools: how they read paths, patterns and
 Markdown the same way, and how their servers speak MCP. Pure TypeScript, no
 dependencies, no I/O, copied into each tool byte for byte and verified there
-by hash ([ADR-0001](docs/adr/0001-one-core-copied-by-hash.md)).
+by hash ([copied-and-verified-by-hash](docs/rules/shared-core.md#copied-and-verified-by-hash)).
 
 If you are looking for a tool to run, you want one of the four below. This
 repository is where their common ground is written, tested and decided.
@@ -43,7 +43,7 @@ cannot collide. `spec-harness init` sets up all four so they agree from the
 first day - which directories hold briefs, which statuses retire a document,
 which globs mean what.
 
-What the family shares, whatever you install ([ADR-0005](docs/adr/0005-the-family-contract.md)):
+What the family shares, whatever you install (the rules on [runs](docs/rules/tool-runs.md), [output](docs/rules/tool-output.md), [status](docs/rules/document-status.md) and [releases](docs/rules/tool-releases.md)):
 
 - **One package each, zero runtime dependencies**, no account, no API key, no
   IDE. Node 22 or later.
@@ -56,7 +56,7 @@ What the family shares, whatever you install ([ADR-0005](docs/adr/0005-the-famil
 - **False positives cost more than misses**, and every finding says what to do
   next.
 
-Why five tools and not the eleven once planned: [ADR-0006](docs/adr/0006-five-tools-not-eleven.md). The family's documentation:
+Why five tools and not the eleven once planned: [the record of 2026-09-26](docs/records/2026-09-26-five-tools-not-eleven.md). The family's documentation:
 
 - [Overview](docs/overview.md): which document each tool keeps true, which
   problem each answers, how the family differs from its neighbours, and what
@@ -68,7 +68,7 @@ Why five tools and not the eleven once planned: [ADR-0006](docs/adr/0006-five-to
   of the family's words, each in a sentence or two.
 - [Tutorial](docs/tutorial.md): the whole loop in ten steps on a small
   repository, with the output of each.
-- [Versions before 1.0](docs/adr/0009-versions-before-1-0.md): what a
+- [Versions before 1.0](docs/rules/tool-releases.md#version-says-what-changes): what a
   release's number promises about your CI.
 
 ## Names
@@ -88,7 +88,7 @@ project has none installed, so the family always gives it the full one:
 `npx --no-install @spec-family/spec-guard` in a project that installed the
 tool, `npx @spec-family/spec-guard` where nothing is installed.
 [Adopting](docs/adopting.md#names) has the reasons, and what was measured
-([ADR-0005](docs/adr/0005-the-family-contract.md#names)).
+([full-package-names](docs/rules/tool-releases.md#full-package-names)).
 
 ## Modules
 
@@ -98,7 +98,7 @@ tool, `npx @spec-family/spec-guard` where nothing is installed.
 | `text` | Line tables for `\n`, `\r\n` and `\r`; offset-preserving masks; the **display width** of a string in terminal columns, per grapheme cluster - East Asian Wide and Fullwidth characters and emoji sequences two, marks and joiners none - for lining up a table's columns. | all |
 | `pattern` | Globs in three named dialects - `path`, `ripgrep`, `gitignore` - on one non-backtracking automaton, a malformed one refused with a reason (for `docs/**.md`, the two patterns it may have meant: `docs/**/*.md` and `docs/*.md`); a shortest **witness** path two scopes share, less what either protects, or a proof there is none; scope inclusion; each brace **alternative** as it is read, rooted or not and without its leading `./` and slashes; a pattern typed in a subdirectory **rebased** onto the root, brace alternative by alternative (`{/docs,x}` typed in `sub` is `{/docs,sub/x}`); the regex matcher behind spec-graph's `~=`. | all |
 | `markdown` | One pass that is exact about code and comments per CommonMark: headings, list items with their extent and checkboxes, the **claims** among them (an item opening with a label such as `` `Implemented` ``), the **commit references** in the prose (`commit "Subject"`, `commit 1a2b3c4`), the item a comment annotates and the name a `@spec-item` gives it, the **rows of a register** kept as a table, links in six forms (a link inside a link is the link, and a definition never interrupts a paragraph, as CommonMark reads them), tables, front matter and word of any that never closes, code and raw-text HTML blocks, each HTML block with its tag, and three masks for three questions. | all |
-| `color` | Whether a report draws colour, from `NO_COLOR`, `FORCE_COLOR`, `TERM=dumb`, a terminal and `--color`/`--no-color`, and whether its marks are ASCII, from the tool's own variable, the platform and the terminal - each as the caller read it, as ADR-0005 writes the rules. | spec-brief, spec-graph, spec-guard, as each moves to it |
+| `color` | Whether a report draws colour, from `NO_COLOR`, `FORCE_COLOR`, `TERM=dumb`, a terminal and `--color`/`--no-color`, and whether its marks are ASCII, from the tool's own variable, the platform and the terminal - each as the caller read it, as [colour-variables](docs/rules/tool-runs.md#colour-variables) and [marks-asked-one-way](docs/rules/tool-runs.md#marks-asked-one-way) write the rules. | spec-brief, spec-graph, spec-guard, as each moves to it |
 | `report` | GitHub workflow commands and their escaping; GitLab Code Quality issues, fingerprinted by a hash the caller gives, in either of the two ways the tools write the key; a SARIF 2.1.0 log with columns, related places, fingerprints and `%SRCROOT%` where given; a finding's message with its hint. | all four, as each moves to it |
 | `records` | The names of decision records: a slug, a dated name of a real day, and `whyNotARecordName`, the first rule a text breaks; the one reading of a file's stem (a date's shape is never a number) and of the number its title opens with, whether a file is a named record, the foreign number a whole-slug name takes and the `id` that takes it back, and `[[name]]` citations under a template, each answered as a citation, a malformed attempt with its reason, or prose. A conformance vector every tool's suite runs over. | spec-guard, spec-graph, spec-harness, spec-brief, from round 31 |
 | `jsonrpc` | MCP over JSON-RPC 2.0 without an SDK: both protocol eras (the `initialize` handshake through 2025-11-25, and 2026-07-28), tools, resources, prompts, line framing with cancellation. | spec-guard, spec-harness |
@@ -138,19 +138,27 @@ read or a directory with no `VENDOR.json`.
 `.github/workflows/vendor-check.yml` runs it against each tool's main every
 Monday and fails for a copy that has fallen behind.
 
-## Decisions
+## Rules
 
-| ADR | Decision |
+What is decided here stands as named rules in `docs/rules/`, one document a
+topic, and those are in force. The decisions whose reasons still matter are in
+`docs/records/`, by date.
+
+| Topic | What its rules decide |
 | --- | --- |
-| [0001](docs/adr/0001-one-core-copied-by-hash.md) | One core, copied into each tool and verified by hash |
-| [0002](docs/adr/0002-pure-and-total.md) | Pure and total |
-| [0003](docs/adr/0003-glob-dialects.md) | Three named glob dialects on one automaton |
-| [0004](docs/adr/0004-markdown-structure.md) | Markdown structure is exact about code and comments, and simple about the rest |
-| [0005](docs/adr/0005-the-family-contract.md) | The family contract |
-| [0006](docs/adr/0006-five-tools-not-eleven.md) | Five tools, not eleven |
-| [0007](docs/adr/0007-verification.md) | Verification is against something outside the code |
-| [0008](docs/adr/0008-toolchain.md) | The toolchain, and latest is not newest |
-| [0009](docs/adr/0009-versions-before-1-0.md) | Versions before 1.0 |
+| [The shared core](docs/rules/shared-core.md) | One core, pure and total, copied into each tool and verified by hash |
+| [Glob dialects](docs/rules/glob-dialects.md) | Three named dialects on one automaton |
+| [Reading Markdown](docs/rules/markdown-reading.md) | Exact about code and comments, and simple about the rest |
+| [How a tool runs](docs/rules/tool-runs.md) | Exit codes, input and options that are refused, no prompts and no network |
+| [What a tool writes](docs/rules/tool-output.md) | Findings and hints, severities, the JSON envelope, versions of a format |
+| [Documents and their status](docs/rules/document-status.md) | Where a status is read, what each word means, and what needs a person |
+| [Names, documents and releases](docs/rules/tool-releases.md) | Package names, the shared guides, what a version says before 1.0, what 1.0 takes |
+| [Tests and toolchain](docs/rules/tests-and-toolchain.md) | Verified against something outside the code, and latest is not newest |
+| [The mutation gate](docs/rules/mutation-gate.md) | Which mutants a pull request and the weekly full run answer for |
+
+They came from ten numbered documents. Those are no longer in force, and are
+kept as they were until they are deleted:
+[this table](docs/reconciliation.md) says where each section of them went.
 
 ## Security
 

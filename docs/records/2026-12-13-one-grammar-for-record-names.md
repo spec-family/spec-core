@@ -19,14 +19,14 @@ one:
   the separator, so a brief could not have a slug for its id at all.
 
 A fix in each tool would be four readings that drift apart again, as the
-status words did before ADR-0005 wrote them down once.
+status words did before [the contract](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md#documents-and-state) wrote them down once.
 
 ## Options
 
 - Each tool keeps its own expression and gains a date rule: four rules to
   keep in step, and nothing to show they are.
 - One module in spec-core with the grammar, the reading of a stem and the
-  citation scanner, copied into each tool by hash (ADR-0001), with a vector
+  citation scanner, copied into each tool by hash ([copied-and-verified-by-hash](../rules/shared-core.md#copied-and-verified-by-hash)), with a vector
   of cases each tool's suite must agree on: one place to change, and a
   disagreement fails a suite instead of a user's run.
 
@@ -74,7 +74,7 @@ holds:
 
 ## Consequences
 
-- spec-core is 0.2.0 (ADR-0009, amended 2026-12-13), and 0.3.0 with the
+- spec-core is 0.2.0 ([core-stays-private](../rules/shared-core.md#core-stays-private)), and 0.3.0 with the
   change below. spec-guard, spec-graph, spec-harness and spec-brief each
   copy `records` and must carry the same hash of it when they release.
 - A tool's own expression for a record name is a defect: it reads through
@@ -136,12 +136,12 @@ So:
 
 spec-core is 0.3.0: a copy of it refuses, under a spec-guard `{slug}`
 family, `docs/records/adr-0007.md` with `id: adr-0007`, which the copy at
-0.2.0 named, so it can turn a run red (ADR-0009, amended 2026-12-13). No
+0.2.0 named, so it can turn a run red ([core-stays-private](../rules/shared-core.md#core-stays-private)). No
 tool has released a copy of 0.2.0.
 
 ## Rules changed
 
 None: spec-core keeps no `docs/rules/`. The decisions it amends are
-[ADR-0005](../adr/0005-the-family-contract.md) and
-[ADR-0009](../adr/0009-versions-before-1-0.md), each with an amendment dated
+[the family contract](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md#documents-and-state) and
+[versions before 1.0](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0009-versions-before-1-0.md#decision), each with an amendment dated
 2026-12-13 that links here.

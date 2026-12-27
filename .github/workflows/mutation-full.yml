@@ -2,7 +2,7 @@ name: mutation (full)
 
 # Every mutant, weekly, set beside the record of the undetected mutants known
 # when it was written (mutation-baseline.json). spec-core's own call of the
-# family's gate (ADR-0010); the tools call the same workflow, pinned to the
+# family's gate ([[one-copy-of-the-scripts]]); the tools call the same workflow, pinned to the
 # commit they vendored, and core calls it from its own tree.
 #
 # A pull request's own gate is the `mutation` job in ci.yml: the mutants of
@@ -18,7 +18,7 @@ name: mutation (full)
 on:
   # Monday 02:00 UTC, the first of the family's five, an hour before
   # spec-brief's, so that two full runs never share the organization's
-  # concurrent jobs (ADR-0010).
+  # concurrent jobs ([[full-run-weekly]]).
   schedule:
     - cron: '0 2 * * 1'
   workflow_dispatch:
@@ -44,7 +44,7 @@ jobs:
   # Stryker makes no mutant of what stands under a TypeScript `as`, and no
   # report says so. The merged report of every mutant is read for such places
   # (scripts/mutation-unmeasured.mjs), and one more than LEFT records fails
-  # the job (ADR-0007, 2026-10-12). `npm test` reads the sources for the
+  # the job ([[nothing-measured-under-as]]). `npm test` reads the sources for the
   # same; this reads what the run itself was handed. Where the run found a
   # new undetected mutant too, the report is what it read.
   unmeasured:

@@ -39,7 +39,7 @@ copies a module names the spec-core commit in its own changelog.
   spec-graph's `declared-id` aspect. A
   spec-guard `{slug}` family that copies this refuses
   `docs/records/adr-0007.md` with `id: adr-0007`, which 0.2.0 named, so it
-  can turn a run red: version 0.3.0 (ADR-0009, amended 2026-12-13).
+  can turn a run red: version 0.3.0 ([ADR-0009, amended 2026-12-13](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0009-versions-before-1-0.md)).
   Upgrading: re-vendor `records`; call `isForeignNumber(prefix)`, which takes
   no path now, and read the escape and the rule from `slugReadAsNumber`,
   with the H1 the tool reads a number from.
@@ -47,7 +47,7 @@ copies a module names the spec-core commit in its own changelog.
 ### Added
 
 - **`records`: one grammar for record names, one reading of a stem, and a
-  citation scanner** (ADR-0005, amended 2026-12-13;
+  citation scanner** ([ADR-0005, amended 2026-12-13](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md);
   [the record](docs/records/2026-12-13-one-grammar-for-record-names.md)).
   A slug is two words or more of `a-z` and `0-9`, a letter first, at most
   100 characters; a dated name is a real day, a hyphen and one word or more.
@@ -63,10 +63,10 @@ copies a module names the spec-core commit in its own changelog.
   every tool's suite runs over; a tool's exception names the row and the
   comparison it excuses, and no other. A tool that copies the module reads a dated
   file as no number where it read one before, which can turn a run red:
-  its release notes say so. Version 0.2.0 (ADR-0009, amended 2026-12-13).
+  its release notes say so. Version 0.2.0 ([ADR-0009, amended 2026-12-13](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0009-versions-before-1-0.md)).
 
 - **The mutation gate reruns a stop on time alone before it counts**
-  (ADR-0010, amended 2026-12-12; dev-method 1.8.0). Each shard reruns its
+  ([ADR-0010, amended 2026-12-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0010-the-family-mutation-gate.md#2026-12-12-a-stop-on-time-alone-is-rerun-before-it-counts); dev-method 1.8.0). Each shard reruns its
   Timeouts of the clock, and its kills on a test's own time limit of a
   mutant a precise comment names, alone, in the same instrumented code, with
   every limit four times wider (`scripts/mutation/confirm.mjs`). The rerun's
@@ -88,8 +88,8 @@ copies a module names the spec-core commit in its own changelog.
   spec-brief's matrix, spec-graph and spec-guard skip the search for such
   pairs. A pair the search left undecided at its budget may now answer
   `none`; no other answer changes. Never true for a glob that ignores case.
-  spec-brief's own `apart` (its `scope.ts`) moves here (ADR-0003, amended
-  2026-12-06).
+  spec-brief's own `apart` (its `scope.ts`) moves here ([ADR-0003, amended
+  2026-12-06](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 
 - **`createClientRequester` in `jsonrpc`: a server can send its client a
   request**, such as `roots/list`, and wait for the answer. It reads every
@@ -98,12 +98,12 @@ copies a module names the spec-core commit in its own changelog.
   capabilities the client declares in `initialize` or a request's `_meta`
   (`declares`). `request` resolves to the result, or `null` for an error, a
   result that is no object, a write that fails, or no answer within
-  `limitMs`; it never rejects. The timer is the caller's (ADR-0002, amended
-  2026-12-06). spec-harness's own `rootsClient` is the same thing for
+  `limitMs`; it never rejects. The timer is the caller's ([ADR-0002, amended
+  2026-12-06](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0002-pure-and-total.md)). spec-harness's own `rootsClient` is the same thing for
   `roots/list`; spec-guard's MCP server can now read the client's roots.
   Nothing a server already did changes.
 
-- **ADR-0005: a status section is read as a history, and a value as it is
+- **[ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md): a status section is read as a history, and a value as it is
   written.** A later entry that retires a document wins, a list alone is
   read to its end, a list marker and struck text that open a value are not
   part of it, and a preamble table written across holds the status under its
@@ -112,16 +112,16 @@ copies a module names the spec-core commit in its own changelog.
   and the template are recorded as deliberate differences. No module
   changes.
 
-- **ADR-0005: `roots`, the family's key for the folders where module names
+- **[ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md): `roots`, the family's key for the folders where module names
   start**: a list of repository-relative folders, tried in order; a glob,
   `.`, `..`, a backslash, an absolute path, a repeat or a missing folder is
   exit `2`. spec-guard reads it from round 30 for Lean; spec-graph's
   `orientation.roots` stays a narrower key of its own.
 
-- **ADR-0005: `deferred` and `postponed` keep their open items.** spec-graph's
+- **[ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md): `deferred` and `postponed` keep their open items.** spec-graph's
   `orphaned-obligation` skips them; they stay retired in every other rule.
 
-- **The family mutation gate (ADR-0010): the script module `mutation` and
+- **The family mutation gate ([ADR-0010](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0010-the-family-mutation-gate.md)): the script module `mutation` and
   the workflow `.github/workflows/mutation.yml` the tools call.** A pull
   request fails on an unexplained mutant or a Timeout of the clock on the
   lines it changes; a Timeout of Stryker's hit counter counts as caught. The
@@ -129,7 +129,7 @@ copies a module names the spec-core commit in its own changelog.
   `scripts/vendor.mjs` copies a script module with `--dir`. Development only:
   no module a tool ships changes. Upgrading: nothing to do until a tool moves.
 
-- **ADR-0005: a `Status:` label may open a bullet list item** (MADR 2's
+- **[ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md): a `Status:` label may open a bullet list item** (MADR 2's
   `* Status: accepted`): marker `-`, `*` or `+`, at most three spaces before
   it, not ordered or nested. A contract change for spec-graph and spec-guard,
   which read it from round 30; no module changes.
@@ -146,17 +146,17 @@ copies a module names the spec-core commit in its own changelog.
   outside the ISO 8859-1 names and a few others, and a full reference link
   `[text][label]`. Measured against GitHub's Markdown API on 2026-11-12, 183
   headings and 136 lines of inline Markdown, all alike but those `null`s
-  and a bare URL GitHub links by itself (ADR-0004, amended 2026-11-12).
+  and a bare URL GitHub links by itself ([ADR-0004, amended 2026-11-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
   Nothing a tool reads changes until it reads the field; spec-graph is to
   resolve an anchor against it beside the two it reads.
 
 - **`color`: whether a report draws colour, and its marks in ASCII**, from
   what the caller read of the process and what its command line asked:
-  `useColor` and `useAscii`, as ADR-0005 writes the rules. spec-brief,
+  `useColor` and `useAscii`, as [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) writes the rules. spec-brief,
   spec-graph and spec-guard each wrote the colour decision, and on their
   mains of 2026-11-12 the three answered alike for every one of 5,400
   combinations of the variables, a terminal and an option, which
-  `tests/color.test.ts` holds them to (ADR-0001, amended 2026-11-12).
+  `tests/color.test.ts` holds them to ([ADR-0001, amended 2026-11-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0001-one-core-copied-by-hash.md)).
 
 - **`report`: what a tool writes for a forge**: `githubCommand`,
   `escapeData` and `escapeProperty` for GitHub's workflow commands, with
@@ -167,43 +167,43 @@ copies a module names the spec-core commit in its own changelog.
   properties, a rule's `helpUri`, `%SRCROOT%` and notes where given; and
   `findingText`, the message with its hint. `tests/report.test.ts` holds
   each tool's writer of 2026-11-12 against what the module builds from the
-  same findings (ADR-0001, amended 2026-11-12).
+  same findings ([ADR-0001, amended 2026-11-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0001-one-core-copied-by-hash.md)).
 
 - **`tests/text-guard.test.ts`: spec-guard's own line table and mask
   against `text`'s**, which every tool counts by: a lone `\r` ends a line
   in `text` and not in spec-guard, which also opens an empty line after a
   final `\n` and blanks a `\r` in a mask. Nothing in `text` changes; the
-  test is what spec-guard reads before it moves (ADR-0001, amended
-  2026-11-12).
+  test is what spec-guard reads before it moves ([ADR-0001, amended
+  2026-11-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0001-one-core-copied-by-hash.md)).
 
 - **`findClaims` in `markdown`: the list items that open with a label of a
   vocabulary the caller names**, `` - `Implemented`: ``, each with its label,
   every label its own text writes, and the item, whose range holds what is
   written under it. For spec-guard, which holds a claim to its evidence, and
   spec-graph, which holds a checklist or a ledger to the claims it cites
-  (ADR-0004, amended 2026-11-07). Nothing that reads the scan changes.
+  ([ADR-0004, amended 2026-11-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)). Nothing that reads the scan changes.
 
 - **`findCommitReferences` in `markdown`: the commits a document names**,
   `commit "Refuse a refund over its capture"` or `commit 1a2b3c4`, each with
   its kind, its subject or hash and its offsets. Marked, never guessed: the
   word, then a quoted subject or a hash of 7 to 40 digits on its line, and
   never in code, a comment or front matter. For spec-graph, which holds a
-  register row and a checklist item to the commits they name (ADR-0004,
-  amended 2026-11-07). Nothing that reads the scan changes.
+  register row and a checklist item to the commits they name ([ADR-0004,
+  amended 2026-11-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)). Nothing that reads the scan changes.
 
 - **`bindToItems`, `findItemIds` and `findRegisterRows` in `markdown`: what
   a comment annotates, the name a `@spec-item` gives an item, and a
   register's rows by key and status**, as spec-graph read them, for
   spec-brief, which names the claims a round raises and the rows it waits on
-  by them, and for spec-graph, which reads through them next (ADR-0004,
-  amended 2026-11-08). Nothing that reads the scan changes.
+  by them, and for spec-graph, which reads through them next ([ADR-0004,
+  amended 2026-11-08](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)). Nothing that reads the scan changes.
 
 ### Changed
 
 - **The Windows legs ask for `windows-2025`, and a pull request runs a macOS
   leg again.** GitHub is retiring `windows-2025-vs2026`, and no run on the
   five repositories' mains since 2026-11-14 failed for want of a macOS runner
-  (ADR-0008, amended 2026-12-24).
+  ([ADR-0008, amended 2026-12-24](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0008-toolchain.md)).
 
 - **`measure-scan.yml` measures a change to the Markdown scanner on its
   branch.** Dispatched by hand with `ref` set to the branch, it builds the
@@ -222,15 +222,15 @@ copies a module names the spec-core commit in its own changelog.
   setext underline reads its mark as a char code; `leadIndex` and
   `isSpaceOrTab` are bounded, and the link reader's walks over spaces stop
   at the paragraph's end; the table search checks before each turn that it
-  moved on. Clock entries leave `mutation-baseline.json` (ADR-0007,
-  amended 2026-12-07). Development only: the same scans are made.
+  moved on. Clock entries leave `mutation-baseline.json` ([ADR-0007,
+  amended 2026-12-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-12-07-the-scanners-loops-bounded)). Development only: the same scans are made.
 
 - **The inline reader's loops end under every mutant.** In
   `markdown/inline.ts`, the inline link's tail takes `skipSpaces`' index
   with `| 0`, so an emptied `skipSpaces` reads as 0 rather than as `NaN`,
   which `charCodeAt` reads as 0 for ever. The heading-slug test of
   `linear.test.ts` takes half its size under instrumentation only. Clock
-  entries leave `mutation-baseline.json` (ADR-0007, amended 2026-12-07).
+  entries leave `mutation-baseline.json` ([ADR-0007, amended 2026-12-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-12-07-the-scanners-loops-bounded)).
   Development only: the same scans are made.
 
 - **The glob matcher's loops end under every mutant.** In
@@ -242,7 +242,7 @@ copies a module names the spec-core commit in its own changelog.
   over a pair's second half did. In `pattern/glob.ts`, the brace
   expansion's loop checks before each turn that it moved on, as the link
   walk's does. Four entries of the clock leave `mutation-baseline.json`
-  (ADR-0007, amended 2026-12-07). Development only: every glob matches the
+  ([ADR-0007, amended 2026-12-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-12-07-the-scanners-loops-bounded)). Development only: every glob matches the
   same paths.
 
 - **`measure-scan.yml` measures the glob matcher too.** Beside the scan,
@@ -258,8 +258,8 @@ copies a module names the spec-core commit in its own changelog.
   `>>>=`, where three mutants of `while (high - low > 1)` never ended.
   `lineStarts` goes on while `Math.max(lf, cr) >= 0`, one comparison,
   where a mutant of `lf !== -1 || cr !== -1` pushed a start at 0 for ever.
-  Four entries of the clock leave `mutation-baseline.json` (ADR-0007,
-  amended 2026-12-07). Development only: the same lines and positions are
+  Four entries of the clock leave `mutation-baseline.json` ([ADR-0007,
+  amended 2026-12-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-12-07-the-scanners-loops-bounded)). Development only: the same lines and positions are
   found.
 
 - **The link walk ends under every mutant.** The walk over a paragraph's
@@ -268,7 +268,7 @@ copies a module names the spec-core commit in its own changelog.
   does. The check is the loop's condition, so a mutant that empties the
   walk's body, steps back, or reads a link's end as `undefined` fails at
   once where it ran out the mutation run's clock, and leaves
-  `mutation-baseline.json` (ADR-0007, amended 2026-12-07). Development
+  `mutation-baseline.json` ([ADR-0007, amended 2026-12-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-12-07-the-scanners-loops-bounded)). Development
   only: the same links are found.
 
 - **The scanner's loops end under every mutant.** In `markdown/scan.ts`,
@@ -280,7 +280,7 @@ copies a module names the spec-core commit in its own changelog.
   where a scan that searched to the end from each one ran out the mutation
   run's clock. Each of those mutants, a crash among them, is now a fast kill
   or an equivalent recorded beside its line, and leaves
-  `mutation-baseline.json` (ADR-0007, amended 2026-12-07). Development only:
+  `mutation-baseline.json` ([ADR-0007, amended 2026-12-07](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-12-07-the-scanners-loops-bounded)). Development only:
   the same scan comes out.
 
 - **spec-core runs the family's mutation gate on itself.** A pull request
@@ -298,8 +298,8 @@ copies a module names the spec-core commit in its own changelog.
   it behaves as before, and a tool's copy reads as changed until its next
   re-vendor. A precise comment over an operand now names the operand's
   mutants, whose replacement Stryker prints after the operand's own
-  comments; a re-vendor of `mutation` brings that (ADR-0007 and ADR-0010,
-  amended 2026-12-06). Development only: no module a tool ships behaves
+  comments; a re-vendor of `mutation` brings that ([ADR-0007](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md) and [ADR-0010,
+  amended 2026-12-06](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0010-the-family-mutation-gate.md)). Development only: no module a tool ships behaves
   differently.
 
 - **The mutation gate's full run may hold a worker's crash, and its
@@ -320,7 +320,7 @@ copies a module names the spec-core commit in its own changelog.
   file alike, so an entry written with them still holds its mutant. The
   directive check reads a JavaScript file with the head configuration's
   `mutator.plugins`, as Stryker does. A re-vendor of `mutation` brings all
-  of it (ADR-0010, amended 2026-12-06). Development only: no module a tool
+  of it ([ADR-0010, amended 2026-12-06](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0010-the-family-mutation-gate.md)). Development only: no module a tool
   ships changes.
 
 - **`lineStarts` in `text` finds line ends with `indexOf`**, the engine's
@@ -334,14 +334,14 @@ copies a module names the spec-core commit in its own changelog.
 - **A pull request runs no macOS leg**: GitHub could not supply a
   `macos-26` runner several times on 2026-11-12, and a leg it cannot start
   fails `all green`, which main's ruleset requires. macOS runs on main and in
-  releases (ADR-0008, amended 2026-11-13).
+  releases ([ADR-0008, amended 2026-11-13](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0008-toolchain.md#amended-2026-11-13-a-pull-request-runs-no-macos-leg)).
 
 - **A pull request runs four legs of the suite's matrix, not nine**: Node
   22 and 26 on `ubuntu-24.04`, and Node 22 on Windows and macOS. A push to
   main, a manual run and a release still run every leg. With several pull
   requests open across the family, the runner queue, not the tests, set the
   pace. One job, `all green`, needs every other, so that a main ruleset can
-  require a single check (ADR-0008, amended 2026-11-12).
+  require a single check ([ADR-0008, amended 2026-11-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0008-toolchain.md)).
 
 - **A worker of the mutation sweep that Stryker starts after a timeout
   begins with the order's record the others left, as on vitest 4.** The
@@ -353,7 +353,7 @@ copies a module names the spec-core commit in its own changelog.
   workers of one sweep now share the record through a file in Stryker's
   sandbox, read once when a worker starts and written whole after each run;
   the sweep of the change read 17,621 with the score and the survivors
-  unchanged (ADR-0007 and ADR-0008, amended 2026-11-12). No module
+  unchanged ([ADR-0007](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md) and [ADR-0008, amended 2026-11-12](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0008-toolchain.md)). No module
   changes, and no file's hash.
   Upgrading: nothing for a tool's user. Each tool takes it in a pull request
   of its own, with a full sweep.
@@ -385,8 +385,8 @@ copies a module names the spec-core commit in its own changelog.
   the sweep of it read 9.58, and the mutants that are not static 4.91, as on
   vitest 4, with `scan.ts` 213 killed by its sixth test again; a second
   sweep read 10.03. The times stay the cache's: a record of each run's time
-  as well, as vitest 4 kept them, read 9.60 (ADR-0007 and ADR-0008, amended
-  2026-11-09). No module changes, and no file's hash.
+  as well, as vitest 4 kept them, read 9.60 ([ADR-0007](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md) and [ADR-0008, amended
+  2026-11-09](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0008-toolchain.md#amended-2026-11-09-the-orders-record-carried-with-vitest-5)). No module changes, and no file's hash.
   Upgrading: nothing for a tool's user. A tool takes the record with its
   move to vitest 5, in each configuration file that copies `QuickestFirst`.
 
@@ -394,7 +394,7 @@ copies a module names the spec-core commit in its own changelog.
   in their text and not in what they answer.** The lines whose mutants a
   sweep told apart only by its clock are written again, or marked for the
   sweep to leave out where every way of writing them makes an equivalent
-  mutant (ADR-0007, amended 2026-11-08), and the header of `links.ts` says
+  mutant ([ADR-0007, amended 2026-11-08](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-11-08-what-a-clock-decided-written-out-or-marked)), and the header of `links.ts` says
   what a paragraph's end is where the text has no final line ending. Each
   of the three files has a new hash: a tool copies them at its next change,
   and its vendor test, which holds the copy it has, does not break.
@@ -408,7 +408,7 @@ copies a module names the spec-core commit in its own changelog.
   the first under the new names. The `@descent-vtt` packages are
   deprecated, and no release under the new scope looks for one. The
   README, the guides and every link here name the new organization and
-  scope; ADR-0005 records the move, and ADR-0009's user outside the family
+  scope; [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) records the move, and [ADR-0009](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0009-versions-before-1-0.md)'s user outside the family
   is outside spec-family.
   Upgrading: for each tool a project has,
   `npm uninstall @descent-vtt/<name>` and
@@ -433,7 +433,7 @@ copies a module names the spec-core commit in its own changelog.
   11.20.0 and 12.2.0, measured with a made-up name). The guides now write
   `npx --no-install @descent-vtt/<name>`, which runs the project's install
   or stops with an error that names this package, and
-  [Names](docs/adopting.md#names) says why. ADR-0005 makes it the family's
+  [Names](docs/adopting.md#names) says why. [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) makes it the family's
   rule, and `tests/names.test.ts` holds every document, workflow, script and
   source file here to it.
   Upgrading: in a job or a script copied from the guide, write
@@ -450,7 +450,7 @@ copies a module names the spec-core commit in its own changelog.
   is compared with: this module's grammar (`isSlug` of the id against
   `isSlug` of the stem, and the two where both are slugs), not `readStem`
   or `recordNameOfFile`. A comment only; nothing reads differently.
-- ADR-0005 writes the family's JSON envelope: `tool`, `toolVersion`,
+- [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) writes the family's JSON envelope: `tool`, `toolVersion`,
   `schemaVersion`, `command`, `ok`, `summary` with `errors`, `warnings` and
   `notes`, and `findings`, each with `rule`, `severity`, `message`, `hint`
   and its place. During the freeze each tool adds the fields it lacks beside
@@ -469,7 +469,7 @@ copies a module names the spec-core commit in its own changelog.
   by pattern: spec-guard's limit, which spec-graph raises its 4 MiB to. The
   paragraph on GitLab fingerprints no longer names as open the two defects
   spec-brief 0.3.0 and spec-guard 0.17.0 fixed.
-- ADR-0009 and the overview say the freeze began with round 28's batch,
+- [ADR-0009](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0009-versions-before-1-0.md) and the overview say the freeze began with round 28's batch,
   spec-brief 0.14.0, spec-graph 0.25.0, spec-guard 0.34.0 and spec-harness
   0.25.0, where "the first release after round 27" also read as the patches
   between the rounds.
@@ -516,12 +516,12 @@ copies a module names the spec-core commit in its own changelog.
 - The overview's *Measured* section no longer copies each repository's
   mutation score, mutants, commit and run from one day's sweeps, which every
   release left behind. It links, for each repository, to where the score is
-  kept - a tool's README, spec-core's ADR-0007 record - and to the runs of
+  kept - a tool's README, spec-core's [ADR-0007](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md) record - and to the runs of
   its sweep on main, and says which pushes run it: every push, except
   spec-harness's full sweep, which runs where a push changes what only it
   reads and each Monday. `tests/overview.test.ts` fails a percentage, a
   count, a run, a commit or a release written there again.
-- ADR-0005 adds `ignoreStatus` to where a status is read: spec-guard and
+- [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) adds `ignoreStatus` to where a status is read: spec-guard and
   spec-graph each take the key, `true` for every document or an array of
   `path`-dialect globs for some, and read a document it names as one that
   declares no status. Both refuse a pattern that starts with `!`, and `.`,
@@ -556,7 +556,7 @@ copies a module names the spec-core commit in its own changelog.
   lifecycle, record, obligation, checklist, ledger, register, protocol,
   figure, commit reference, orientation document and directive. No heading
   or anchor that was there moves.
-- ADR-0005 says where a tool's documentation lives: its README is a front
+- [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) says where a tool's documentation lives: its README is a front
   page, and its full reference is in its repository's `docs/reference/`,
   published in its package and linked relatively, while the guides that
   span the tools stay here. The two clauses that sent a reader to a tool's
@@ -582,11 +582,11 @@ copies a module names the spec-core commit in its own changelog.
   spec-harness 0.24.0 has it: the base is read as `origin/main` where the
   checkout has no `main`, so the step that made the branch is for 0.23 and
   earlier, and no plugin is required on a runner.
-- The adopting guide lists what exit `2` covers as ADR-0005 has it since
+- The adopting guide lists what exit `2` covers as [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) has it since
   2026-10-08, an error a tool did not expect and an output its reader closed
   among them, and says why its GitLab job lets exit `1` through and never
-  `2`. ADR-0005 records the one line each tool prints for a closed output.
-- ADR-0005 states the family's rule for an input that is set and names
+  `2`. [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) records the one line each tool prints for a closed output.
+- [ADR-0005](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0005-the-family-contract.md) states the family's rule for an input that is set and names
   nothing - an empty `--root`, a list of separators alone, a number outside
   what an option documents, a variable of a tool's own that it cannot use:
   exit `2` and a line that names it, never a run as if it had not been
@@ -595,7 +595,7 @@ copies a module names the spec-core commit in its own changelog.
   `FORCE_COLOR`, `FORCE_COLOR=0` off and any other value on, `TERM=dumb` off
   unless colour is forced, and `CI` not read for colour. The adopting guide
   lists the refusal under exit `2`.
-- ADR-0009 promises, from each tool's first release after round 27, two
+- [ADR-0009](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0009-versions-before-1-0.md) promises, from each tool's first release after round 27, two
   consecutive minors with its JSON fields and exit codes unchanged, and from
   then on a new rule first as a warning or behind an option; and the user its
   1.0 asks for is someone other than the tools' author, in any organization.
@@ -625,21 +625,21 @@ What the tools that copied 7e41240 - all four - see when they copy again.
   them, so `.//docs` is `docs` in every dialect, inside braces too: it was
   `/docs`, rooted at the filesystem's root in `path` and `ripgrep` and
   anchored at the repository root in `gitignore`, and `./{/docs,x}` rooted
-  `/docs` the same way. `.//./` is refused as `./` is (ADR-0003).
+  `/docs` the same way. `.//./` is refused as `./` is ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
   Upgrading: a test that pins `.//docs` as rooted changes; the tool's
   changelog says that `.//docs` now reads as `./docs`.
 - `markdown`: `renderScalar` writes a value plain when it starts with a
   letter of any script, so a status written back as `封存` is `封存`, no
   longer `"封存"`. A value with `: ` or ` #`, a space at either end,
   full-width punctuation, or a digit or a mark first is still quoted
-  (ADR-0004).
+  ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
   Upgrading: nothing to change; a test that pins the quoted form of such a
   value changes.
 - `markdown`: front matter reads a key of any script - a letter or `_`
   first, then letters, marks, digits and `_.-` - so `título: Caché` is the
   entry `título`, where it was the problem `not a "key: value" line` and no
   entry. A digit or a mark first, a space, punctuation and a full-width
-  colon are still no key (ADR-0004).
+  colon are still no key ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
   Upgrading: such a line is an entry now, not a problem a tool reports; a
   test that pinned the problem changes.
 
@@ -649,18 +649,18 @@ What the tools that copied 7e41240 - all four - see when they copy again.
   typed in a directory below the root to read from the root, each brace
   alternative on its own: `{/docs,x}` typed in `sub` is `{/docs,sub/x}`, a
   `!` stays in front, and a `..` that climbs above the root is refused
-  (ADR-0003).
+  ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 - `pattern`: `globAlternatives(source, options)` gives the alternatives a
   pattern's braces give, each rooted or not as `parseGlob` reads it and
   its text without the `./` and slashes it starts with, so a tool that
   reads alternatives one by one - spec-brief refusing a rooted one,
   spec-guard anchoring one and handing each to ripgrep - no longer expands
-  braces or reads a leading `./` and `/` itself (ADR-0003).
+  braces or reads a leading `./` and `/` itself ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 - `text`: `displayWidth(text)` gives the columns a string takes in a
   terminal, per grapheme cluster: an East Asian Wide or Fullwidth character
   or an emoji sequence two, a mark, a joiner, a format or a control
   character none, anything else one, with Unicode 16.0's widths. A tool
-  lines up a table's columns with it (ADR-0002).
+  lines up a table's columns with it ([ADR-0002](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0002-pure-and-total.md)).
 
 ### Changed since 56c7e54
 
@@ -678,7 +678,7 @@ What the tools that copied 56c7e54 - all four - see when they copy again.
   `{/./docs,x}`, `{.//docs,x}` and `{a,/b}c` read the same way, as
   `//docs`, `/./docs`, `.//docs` and `/bc` do. `/{docs,x}`, `{docs,x}`,
   `{a/,b}` and `a/{/b,c}` - `a/b` or `a/c`, as `a//b` is `a/b` - read as
-  they did, and `{/,a}` is refused as it was (ADR-0003).
+  they did, and `{/,a}` is refused as it was ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 
 ### Changed since f9ce375
 
@@ -697,11 +697,11 @@ What the tools that copied f9ce375 - all four - see when they copy again.
   `"./"`; `{,a}`, `{a,}` and `{}` as
   `the braces expand to an empty pattern`. A pattern without braces is
   refused in the words it was, and `a{,.ts}`, `src/{./,a}`, `{./a,b}` and
-  `{a/,b}` read as they did (ADR-0003).
+  `{a/,b}` read as they did ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 - `pattern`: `/./` and `/.//` are refused as `/.` is,
   `the pattern names no path`, where the `path` and `ripgrep` dialects read
   them as the root's contents, every rooted path. `gitignore` refused them
-  already (ADR-0003).
+  already ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 
 ### Changed since 65ef842
 
@@ -715,7 +715,7 @@ What the tools that copied 65ef842 - all four - see when they copy again.
   base is `src` where it was `''`. In the `ripgrep` dialect the alternative
   is matched against the whole path, as `src/` is: `{src/,*.md}` matches
   `src/deep/a.ts` and no longer `lib/src`. The `gitignore` dialect reads it
-  as before, the directory and everything in it (ADR-0003).
+  as before, the directory and everything in it ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 - `pattern`: a pattern that compiles to more than `MAX_STATES` states is a
   refusal, as its documentation always said. `parseGlob` returns
   `{ ok: false, error: 'the pattern compiles to more than 65536 states' }`
@@ -727,7 +727,7 @@ What the tools that copied 65ef842 - all four - see when they copy again.
   No function the module exports throws `AutomatonTooLarge` any more, and
   a caller that caught it - spec-brief's `parseGlob` does - catches nothing;
   the class stays exported, so that catch still compiles. What a `literal`
-  function throws still passes through both (ADR-0003).
+  function throws still passes through both ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 
 ### Changed since 119345e
 
@@ -740,16 +740,16 @@ What the tools that copied 119345e see when they copy again.
   its brackets are the paragraph's. A definition is still read at the start
   of the document, after a blank line, a heading, a thematic break, code,
   front matter or an HTML block a comment opens, in a block quote opened on
-  its line, and under another definition (ADR-0004).
+  its line, and under another definition ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 - `markdown`: a definition's label holds no unescaped bracket and at most
   999 characters, as CommonMark's link label does. `[[r]: r.md](z.md)` is a
   link to `z.md` with the text `[r]: r.md`, where it was a definition of
   `r.md](z.md)`, and a label of 1000 characters defines nothing. A label
-  with an escaped `]`, `[a\]b]: x`, is now read (ADR-0004).
+  with an escaped `]`, `[a\]b]: x`, is now read ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 - `markdown`: a second bracket holding a bracket or more than 999 characters
   is no label, and the bracket before it is read as a shortcut: with `[r]`
   defined, `[r][a[b]c]` gives `r`'s destination and then reads `[b]`, where
-  it gave nothing for `[r]` (ADR-0004).
+  it gave nothing for `[r]` ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 
 ### Changed since 8840d36
 
@@ -760,13 +760,13 @@ What the tools that copied 8840d36 see when they copy again.
   `[a [b](inner.md) c](outer.md)` gives `inner.md`, and no longer
   `outer.md`, at any depth and in every bracket form - with `[ref]` defined,
   `[a [ref] c](x.md)` gives the shortcut alone. A link in an image's alt text
-  leaves the image an image, and a link may still hold an image (ADR-0004).
+  leaves the image an image, and a link may still hold an image ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 - `markdown`: `MarkdownScan.unclosedFrontMatter` gives the kind, line and
   offsets of front matter opened on the first line and never closed, which
   the scan reads as no front matter, so a tool can say so. The rest of the
-  document is read as before (ADR-0004).
+  document is read as before ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 - `markdown`: `Block.tag` names an HTML block's element, lowercased -
-  `script`, `pre`, `style` or `textarea` - and is `null` for code (ADR-0004).
+  `script`, `pre`, `style` or `textarea` - and is `null` for code ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 - Both fields are new and every other field is as it was; a caller that
   builds a `Block` or a `MarkdownScan` itself, as a test double might, adds
   them.
@@ -774,7 +774,7 @@ What the tools that copied 8840d36 see when they copy again.
   pattern: `docs/**.md` is told `docs/**/*.md` for any depth or `docs/*.md`
   for one level, `src/a**` `src/a*/**` or `src/a*`, where every such pattern
   was told `docs/**/*.md` or `*.md`. The message's first clause is as it was
-  (ADR-0003).
+  ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 
 ### Changed since cbe2223
 
@@ -782,10 +782,10 @@ What the tools that copied cbe2223 see when they copy again.
 
 - `markdown`: an image inside a link's text is read, after the link - a badge
   wrapped in a link, `[![build](badge.svg)](actions)`, gives both
-  destinations, where the image went unread (ADR-0004).
+  destinations, where the image went unread ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 - `markdown`: links, list items and the `directives` mask are made the
   first time each is read. A caller reading none of them - spec-guard's
-  query - scans 28% faster; every answer is identical (ADR-0004).
+  query - scans 28% faster; every answer is identical ([ADR-0004](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0004-markdown-structure.md)).
 
 ### Added
 
@@ -797,7 +797,7 @@ What the tools that copied cbe2223 see when they copy again.
   every scope matches and no protected scope does, or a proof there is none);
   `globCovers`; `parseGlobList` with `!` entries; the regex matcher from
   spec-graph as `compileRegex`. `**` inside a name is refused rather than
-  read one of the three ways the tools read it (ADR-0003).
+  read one of the three ways the tools read it ([ADR-0003](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0003-glob-dialects.md)).
 - `markdown`: one pass exact about code and comments per CommonMark, three
   masks, headings, list items, links, tables, front matter.
 - `jsonrpc`: MCP over JSON-RPC 2.0 for both protocol eras, with tools,
@@ -808,4 +808,4 @@ What the tools that copied cbe2223 see when they copy again.
   at cbe2223, 94.89% at 8840d36). Tests pin what the second sweep found
   unpinned - list item columns, the items a marker leaves open, images in a
   link's text, the JSON-RPC error codes and `_meta` keys - and the
-  equivalent mutants carry comments (ADR-0007).
+  equivalent mutants carry comments ([ADR-0007](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md)).

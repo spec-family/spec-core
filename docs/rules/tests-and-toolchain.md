@@ -2,9 +2,6 @@
 
 What holds today, one rule under each name.
 
-The ADRs in `docs/adr/` are still in force: where this document differs from
-them, they win.
-
 ## checked-against-something-else
 
 **Every module is checked against something it did not write.**

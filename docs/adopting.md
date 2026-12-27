@@ -22,7 +22,7 @@ repository with no JavaScript of its own, such as a .NET solution, keeps a
 The documents may be written in any language, with the status in English -
 `status: accepted` in front matter, or `Accepted` under a `## Status`
 heading - which is the one set of status words for the tools that read one
-([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)); a brief
+([status-words-in-english](rules/document-status.md#status-words-in-english)); a brief
 has [four words of its own](concepts.md#brief).
 
 Give `npx` the package's full name, and `--no-install` wherever the project
@@ -101,7 +101,7 @@ and never changes the line, so spec-guard runs none of the directives in a
 specification and takes none of its tests as a claim's evidence. Name the
 specifications in `ignoreStatus`, in both tools' configurations, and their
 status is not read; every other document's still is
-([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)):
+([status-not-read-by-path](rules/document-status.md#status-not-read-by-path)):
 
 ```json
 { "ignoreStatus": ["specs/**/spec.md"] }
@@ -142,7 +142,7 @@ project moves by uninstalling each `@descent-vtt/<name>`, installing
 one - a command for `npx`, a CI job, the paths under `node_modules/` that
 `spec-harness init` wrote for the hooks and the MCP server, the plugin
 `.spec-brief.json` loads. Each tool's CHANGELOG says what its first release
-under the new name asks ([ADR-0005](adr/0005-the-family-contract.md#names)).
+under the new name asks ([one-organization-and-scope](rules/tool-releases.md#one-organization-and-scope)).
 
 The same names without the scope are not this project. On npm, `spec-harness`
 is another publisher's package, and `spec-brief`, `spec-graph`, `spec-guard`
@@ -373,7 +373,7 @@ key, a directory that does not exist, an option or a variable set to
 something that names nothing, a question it could not decide, an
 output its reader closed before all of it was written, or an error the tool
 did not expect, which it reports on stderr as `<tool>: unexpected error:`
-with its stack ([ADR-0005](adr/0005-the-family-contract.md#runs)). Treat `2`
+with its stack ([three-exit-codes](rules/tool-runs.md#three-exit-codes) and [unexpected-error-exits-two](rules/tool-runs.md#unexpected-error-exits-two)). Treat `2`
 as a failure of the pipeline, never as a pass.
 
 Each tool writes its findings in the forge's own format:
@@ -397,7 +397,7 @@ spec-harness command does. A CI checkout is usually on no branch, so on a
 detached HEAD it reads the branch the forge's CI names:
 `GITHUB_HEAD_REF`, `GITHUB_REF_NAME` on a branch push,
 `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` or `CI_COMMIT_BRANCH`
-([ADR-0004](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0004-the-active-brief-is-named-not-guessed.md)).
+([ADR-0004](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0004-the-active-brief-is-named-not-guessed.md)).
 The jobs below rely on that, and on `premises` writing a forge's format.
 
 `spec-harness audit` reports on the round as a whole: what spec-brief's
@@ -466,7 +466,7 @@ jobs:
 
 - The job names its image, `ubuntu-24.04`, rather than `ubuntu-latest`,
   which GitHub moves from one Ubuntu to the next on a date of its own; the
-  family's own jobs do the same ([ADR-0008](adr/0008-toolchain.md)). Move the
+  family's own jobs do the same ([runner-images-named](rules/tests-and-toolchain.md#runner-images-named)). Move the
   label when you choose to.
 - The actions are pinned to commits, with the version beside each, because a
   tag can be moved and a commit cannot; Dependabot's `github-actions` updates
@@ -709,7 +709,7 @@ agent's, and every step of it is checked.
 
 A ruling counts where a commit that carries the person's signature holds its
 row and names it, with a line of the message that begins with
-`ruling <id>: allow` ([ADR-0006](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
+`ruling <id>: allow` ([ADR-0006](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
 A merge that rewrites the round's commits leaves that commit behind: the row
 then belongs to one the forge made, unsigned or signed with the forge's own
 key, which no allowed signers file lists. Rulings are verified on the branch

@@ -4,7 +4,7 @@ import { bindToItems, findItemIds, scanMarkdown } from '../../src/markdown/index
 
 /**
  * Which item a comment is about, and the name a `@spec-item id` gives it, as
- * spec-graph read them before the rule moved here (ADR-0004). These are its
+ * spec-graph read them before the rule moved here ([[annotations-bind-below]]). These are its
  * cases, each answered as it answered them.
  */
 

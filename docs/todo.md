@@ -596,7 +596,7 @@ Three promises are not kept:
   ([version-says-what-changes](rules/tool-releases.md#version-says-what-changes)).
   `SECURITY.md` of spec-graph says the same as its CHANGELOG, and spec-guard's
   `AGENTS.md`, `CONTRIBUTING.md` and
-  [record of its releases](https://github.com/spec-family/spec-guard/blob/main/docs/adr/0019-releases-are-staged-by-ci.md)
+  [record of its releases](https://github.com/spec-family/spec-guard/blob/636338afd3ee167ab53be04b481e769a0d35fe4b/docs/adr/0019-releases-are-staged-by-ci.md)
   repeat the two lists without the exception.
 
 It is done when every place named in the third point has the exception, and
@@ -698,7 +698,7 @@ the `id` itself. The two tools differ in this:
 
 The documents of both tools say something else than the rules. spec-brief's
 reference, a hint and its
-[decision on claims and rows](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0012-a-brief-names-the-claims-it-raises.md)
+[decision on claims and rows](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0012-a-brief-names-the-claims-it-raises.md)
 have the column of the status after that of the key. spec-graph's reference
 names the item below an annotation first, also for one indented under another
 item.
@@ -883,10 +883,11 @@ record's to measure.
 It is done when the gates of all five repositories run on the new image, and
 [runner-images-named](rules/tests-and-toolchain.md#runner-images-named),
 [pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) and the
-`AGENTS.md` of each repository name it, and as long as the ADRs are in force a
-dated paragraph of `docs/adr/0008-toolchain.md` too. The two full runs of each
-repository, by their addresses, and what they read stand in its pull request,
-and a record says it when a condition was not met. This entry is then deleted.
+`AGENTS.md` of each repository name it.
+The two full runs of each repository, by their addresses, and what they read
+stand in its pull request, and a record says it when a condition was not met.
+This entry is then deleted, and with it the three comments that name it, one
+in `ci.yml` and two in `tests/runner-images.test.ts`.
 
 ## test-order-record-goes
 

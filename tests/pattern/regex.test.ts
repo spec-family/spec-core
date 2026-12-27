@@ -162,7 +162,7 @@ describe('termination', () => {
    * guarded against is seven orders of magnitude away from it. It is a number
    * of milliseconds, where other tests of cost are ratios, because nothing
    * rests on it: every mutant these tests fail changes an answer they assert
-   * first (ADR-0007).
+   * first ([[cost-is-a-ratio]]).
    */
   const BLOW_UP = 2000;
 

@@ -1,7 +1,7 @@
 /**
  * The order a mutant's test files run in, in a mutation run
- * (vitest.mutation.config.ts; ADR-0007, 2026-10-11, 2026-11-09 and
- * 2026-11-12; ADR-0008, amended 2026-11-08): a file that failed when the
+ * (vitest.mutation.config.ts;
+ * [[quickest-test-file-first]]): a file that failed when the
  * worker last ran it first, then the quickest, with the record of the last
  * verdicts the workers of a run share through a file.
  *
@@ -13,7 +13,7 @@
  * and the suite's bound on a test, which sits under Stryker's clock.
  *
  * These tests moved here from tests/mutation-shards.test.ts when the sweep's
- * shards and its merge went (ADR-0010, 2026-12-06).
+ * shards and its merge went (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0010-the-family-mutation-gate.md#2026-12-06-spec-core-on-its-own-gate).
  */
 
 import { execFileSync } from 'node:child_process';
@@ -274,7 +274,7 @@ describe("the order a mutant's test files run in", () => {
     // that failed in the run before; then, as it passed there, the quicker
     // again; and after a run of its one quick test, still `short`, by the
     // cache's time, the whole file's: a record of each run's time, which
-    // would run `long` first there, swept no better (ADR-0007, 2026-11-09). A
+    // would run `long` first there, swept no better (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-11-09-the-orders-own-record-of-the-last-run). A
     // record emptied at the start of each run, as an `onInit` of the reporter
     // would empty it, runs the quicker first in the third.
     expect(runs.map(({ order }) => order)).toEqual([
@@ -286,7 +286,7 @@ describe("the order a mutant's test files run in", () => {
     ]);
     // Why the order keeps a record: from the second run on vitest's cache has
     // `long` failed, and by it the fourth run would run `long` first. Where it
-    // does not, vitest forgets a failure as 4 did, and ADR-0008 says what a
+    // does not, vitest forgets a failure as 4 did, and [[test-order-record-goes]] says what a
     // sweep must show before the record goes.
     expect(runs.map(({ failed }) => failed)).toEqual([false, true, true, true, true]);
   });
@@ -322,7 +322,7 @@ describe("the order a mutant's test files run in", () => {
     // worker then writes `long` failed again, and this one runs the quicker
     // first, by its own run: a record read back before each sort would be
     // vitest 5's cache again, a file failed in every worker once it failed in
-    // one (ADR-0008, amended 2026-11-12).
+    // one ([[quickest-test-file-first]]).
     const runs = asStrykerRuns(root, ['holds$', 'holds$'], { worker: '2', others: { after: 0, record: { short: false, long: true } } });
     expect(orders(runs)).toEqual([
       ['long', 'short'],
@@ -408,13 +408,13 @@ describe('the suites that run in this order', () => {
   });
 
   it("stop a test that waits on what never comes before Stryker's clock ends the mutant, so that it is a kill and not a Timeout the gate fails", async () => {
-    // A Timeout of the clock is never caught (ADR-0010), and the clock is
+    // A Timeout of the clock is never caught ([[clock-timeout-never-caught]]), and the clock is
     // `timeoutMS` over one and a half times the covering tests' own time. A
     // promise of src/jsonrpc that a mutant leaves unsettled has its test wait
     // on it; a test's bound under the clock fails that test first. The bound
     // stays over the slowest test of the dry run, where every file of the
     // scope is instrumented at once and the whole suite took 69 to 90 seconds
-    // (ADR-0007), or Stryker cannot start.
+    // (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-09-30-the-sweep-in-shards), or Stryker cannot start.
     const { timeoutMS } = await strykerConfig();
     expect(timeoutMS).toBeGreaterThanOrEqual(40_000);
     const { test } = (await mutationSuite()).default as { test: Test };
@@ -425,7 +425,7 @@ describe('the suites that run in this order', () => {
   });
 
   it("are four times as wide in the gate's confirm pass, as Stryker's clock is, so a mutant stopped on time alone is rerun with every limit wider", () => {
-    // The gate sets MUTATION_LIMIT_FACTOR in the confirm pass alone (ADR-0010, 2026-12-12). Node
+    // The gate sets MUTATION_LIMIT_FACTOR in the confirm pass alone ([[stops-on-time-are-rerun]]). Node
     // reads the configuration as vitest would, its types stripped, in a process of its own.
     const bounds = (factor: string): number[] =>
       JSON.parse(
