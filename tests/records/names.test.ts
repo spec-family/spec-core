@@ -1,7 +1,7 @@
 /**
  * The grammar of a record's name, against tables of its edges and an
  * automaton written a character at a time, with no regular expression and
- * the calendar from `Date` (P1).
+ * the calendar from `Date`.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -198,7 +198,7 @@ function generate(rand: () => number): string {
   }
 }
 
-describe('P1: the grammar equals an automaton', () => {
+describe('the grammar equals an automaton', () => {
   it('on 20,000 strings near its edges', () => {
     const rand = random(20261213);
     let names = 0;

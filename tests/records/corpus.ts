@@ -1,7 +1,7 @@
 /**
- * The named corpus of the differential property (P3): every `.md` stem tracked
- * in the five product repositories at the commits round 31 started from, and
- * the stems of spec-graph's fixtures there, each once.
+ * The named corpus of the differential property (P3 in stem.test.ts): every
+ * `.md` stem tracked in the five product repositories at the commits round 31
+ * started from, and the stems of spec-graph's fixtures there, each once.
  *
  * spec-core e90347e, spec-guard 0a74e03, spec-graph 76b8b16, spec-brief
  * 26d92c3, spec-harness 6703c3d.

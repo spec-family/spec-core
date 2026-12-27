@@ -444,6 +444,17 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Documentation
 
+- **What is decided here has a name, and the rules in `docs/rules/` are in
+  force.** A comment that cited a decision by its number cites the rule that
+  covers it, as `[[rule-name]]`, in every module but `path` and in the
+  scripts of `mutation`; a number that was a tool's own has the address of
+  that decision at a commit. In this file each number links to the decision
+  as it was. `docs/reconciliation.md` says where each section of the numbered
+  documents went. Comments only: nothing reads differently, and no flag, exit
+  code or name changes. Upgrading: the hash of each file with such a comment
+  changes. The names are this repository's, so a tool that runs `spec-guard
+  cites` with a family of names of its own leaves the copies out of it
+  (`src/vendor`, `scripts/vendor`).
 - The working agreements move from `CLAUDE.md` to `AGENTS.md`, as the four
   tools moved theirs: `CLAUDE.md` is the single line `@AGENTS.md`.
 - `records`: the vector's `file-name-id` aspect says what spec-brief's id
