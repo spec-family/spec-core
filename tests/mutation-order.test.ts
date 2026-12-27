@@ -393,7 +393,7 @@ describe('the suites that run in this order', () => {
     const { exclude, sequence, reporters, testTimeout, hookTimeout, ...mutation } = (suite.default as { test: Test }).test;
     expect(mutation).toEqual({ include: unit.include, environment: unit.environment });
     // None reaches a function under src/, so none can kill a mutant.
-    expect(exclude).toEqual(['tests/mutation-gate.test.ts', 'tests/mutation-order.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**']);
+    expect(exclude).toEqual(['tests/mutation-gate.test.ts', 'tests/mutation-order.test.ts', 'tests/mutation-unmeasured.test.ts', 'tests/numbered-ids.test.ts', '**/node_modules/**']);
     expect(sequence).toEqual({ sequencer: suite.QuickestFirst });
     // Vitest's default, which the tests below hold to what vitest makes of
     // it, and the one that keeps the order's record.

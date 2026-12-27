@@ -13,6 +13,10 @@ npm run test:mutation   # stryker, every mutant in one process, by hand
 Node 22 or later. Vitest reads `src/` directly; there is no build step for the
 tests.
 
+Decisions here have names, not numbers. A new sample that is numbered like a
+document needs an entry in `tests/leave-alone.ts`: without one
+`tests/numbered-ids.test.ts` fails, and prints the line to paste.
+
 npm 10, 11 and 12 install the same tree from the lockfile and run the same
 suite. `npm ci` leaves the lockfile as it is under each of them; npm 10's
 `npm install` writes it back without the `libc` fields npm 11 and 12 keep, so

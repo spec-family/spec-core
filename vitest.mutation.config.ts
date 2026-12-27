@@ -157,7 +157,7 @@ export class QuickestFirst extends BaseSequencer {
 }
 
 /**
- * The suite as Stryker runs it: the one vitest.config.ts runs, less three
+ * The suite as Stryker runs it: the one vitest.config.ts runs, less four
  * files, without v8 coverage, which Stryker replaces with its own per test,
  * in the order above, with its reporters named and with a bound on a test
  * under Stryker's clock.
@@ -170,13 +170,14 @@ export class QuickestFirst extends BaseSequencer {
  * not read. Neither runs anything under src/: they read the sources as
  * text, which in Stryker's sandbox carry every mutant at once, and load
  * Stryker's instrumenter, which every static mutant that survives would wait
- * for. tests/mutation-order.test.ts holds the rest of this file to
- * vitest.config.ts.
+ * for. numbered-ids.test.ts reads the files git tracks, and the sandbox is no
+ * checkout; it reaches nothing under src/ either. tests/mutation-order.test.ts
+ * holds the rest of this file to vitest.config.ts.
  */
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
-    exclude: ['tests/mutation-gate.test.ts', 'tests/mutation-order.test.ts', 'tests/mutation-unmeasured.test.ts', '**/node_modules/**'],
+    exclude: ['tests/mutation-gate.test.ts', 'tests/mutation-order.test.ts', 'tests/mutation-unmeasured.test.ts', 'tests/numbered-ids.test.ts', '**/node_modules/**'],
     environment: 'node',
     // Under Stryker's clock (`timeoutMS` in stryker.config.mjs, 40 seconds
     // over one and a half times the covering tests' own time), so that a
