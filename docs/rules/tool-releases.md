@@ -151,7 +151,7 @@ documentation lists or names, it means the tool's reference documents.
 
 ## version-says-what-changes
 
-**Before 1.0 a minor can turn a run red, and a patch cannot.**
+**Before 1.0 a minor can turn a run red, a patch only for a security fix.**
 
 **Status:** active  
 **Check:** unchecked: the release review holds each entry of the CHANGELOG to
@@ -178,20 +178,26 @@ version.
 - **0.x.PATCH**: fixes that report less (a false positive gone), crashes,
   performance, documentation. Never a new failure. Where the two lists meet,
   the minor wins: a crash fixed so that the run now ends with another failing
-  exit code is a minor.
+  exit code is a minor. **A security fix is the one exception to both lists**:
+  it goes out as a patch of the latest minor, even where a run that passed
+  then fails. Its entry stands under *Security* and ends with an `Upgrading:`
+  line that says what can now fail.
 
 So `^0.17.0`, npm's default for an install, takes only releases that cannot
-turn a run red, and a minor is the one upgrade a user reads before taking.
+turn a run red, but for a security fix, and a minor is the one upgrade a user
+reads before taking.
 
 After 1.0 the same rule moves up one place: what can turn a run red is a
-major, a feature a minor, and a patch reports less or crashes less.
+major, a feature a minor, and a patch reports less or crashes less, but for a
+security fix.
 
 - Before 1.0 most releases are minors: most rounds of work change a finding
   somewhere, and each such round ends in a minor.
 
-- A repository that takes `^0.17.0` need not read the patches; before it takes
-  a minor it reads what stands under *Breaking* and *Changed*, whose
-  `Upgrading:` lines say what to do.
+- A repository that takes `^0.17.0` reads of the patches only what stands
+  under *Security*; before it takes a minor it reads what stands under
+  *Breaking*, *Changed* and *Security*, whose `Upgrading:` lines say what to
+  do.
 
 ## deprecated-before-removed
 
@@ -230,16 +236,18 @@ major, a feature a minor, and a patch reports less or crashes less.
 **Status:** active  
 **Check:** unchecked: the release review; not so in the openings: those of
 spec-brief, spec-graph and spec-harness promise a warning before a JSON field
-goes, and that of spec-guard that each entry under *Changed* says what to do
+goes, and that of spec-guard that each entry under *Changed* says what to do;
+those of spec-brief, spec-graph and spec-guard say that no patch can turn a
+run red
 
 - **The CHANGELOG says so.** Each tool's CHANGELOG opens with the policy on
   versions ([version-says-what-changes](#version-says-what-changes)) in two or
   three sentences and a link to where spec-core keeps it, and promises nothing
   its history does not keep. An entry opens with a bold sentence that says
   what changes for a user; what a user needs for the upgrade follows, and the
-  rest is in the document it links to. An entry under *Breaking* or *Changed*
-  that asks something of a user ends with an `Upgrading:` line saying what to
-  do.
+  rest is in the document it links to. An entry under *Breaking*, *Changed* or
+  *Security* that asks something of a user ends with an `Upgrading:` line
+  saying what to do.
 
 ## what-stable-takes
 
@@ -274,9 +282,9 @@ A new rule ships first as a warning, which does not change the exit code
 unless the run asks for that, as with `--strict`, or behind an option that
 turns it on, and becomes a finding that fails a run by default only in a later
 minor, whose CHANGELOG says so under *Breaking* or *Changed* with its
-`Upgrading:` line. A fix that has an existing rule report more is no new rule:
-it goes out in a minor, with no warning before it
-([version-says-what-changes](#version-says-what-changes)).
+`Upgrading:` line. A fix that has an existing rule report more is no new rule,
+and neither is a security fix: both come with no warning before them, and
+[version-says-what-changes](#version-says-what-changes) says in which release.
 
 ## harness-lower-bounds
 
