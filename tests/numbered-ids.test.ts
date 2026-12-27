@@ -112,6 +112,8 @@ describe('a numbered id', () => {
     ['a zero-width space', 'decision 00\u200b05'],
     ['a reference to a full-width digit', 'decision &#65296;005'],
     ['a reference to a soft hyphen', 'decision 00&#173;05'],
+    ['a soft hyphen inside a percent escape', 'decision %\u00ad30005'],
+    ['a zero-width space inside a character reference', 'decision &\u200b#48;005'],
     ['a percent sign that is full-width', 'decision ％30005'],
   ])('is read through %s, and leaves the lines as they are', (_, text) => {
     expect(numberedIds(`\n\r\n${text}\nADR-0007`)).toEqual([
@@ -232,6 +234,24 @@ describe('the list', () => {
 
   it('adds what two reasons say of one file', () => {
     expect(faults({ 'a.md': 'ADR-0005 ADR-0005 012' }, { ids: { 'a.md': 'ADR-0005' } }, { ids: { 'a.md': '012, ADR-0005' } })).toEqual([]);
+  });
+
+  it.each<[string, readonly Omit<Entry, 'why'>[]]>([
+    ['whole and by its ids', [{ whole: ['a.md'] }, { ids: { 'a.md': '0008' } }]],
+    ['by its ids and whole', [{ ids: { 'a.md': '0008' } }, { whole: ['a.md'] }]],
+    ['whole and by its ids in one entry', [{ whole: ['a.md'], ids: { 'a.md': '0008' } }]],
+    ['whole and for its links', [{ whole: ['a.md'] }, { linked: { 'a.md': ['spec-core'] } }]],
+    ['whole twice', [{ whole: ['a.md'] }, { whole: ['a.md'] }]],
+    ['whole twice in one entry', [{ whole: ['a.md', 'a.md'] }]],
+  ])('does not have a file %s: one of the two would not be read', (_, list) => {
+    expect(faults({ 'a.md': `0007 [ADR-0005](${CONTRACT})` }, ...list)).toEqual(['a.md is on the list as a whole, and a second time. A whole file has no other place there.']);
+  });
+
+  it('does not have a file for its links twice, and has it once for them and once by its ids', () => {
+    const text = `012 [ADR-0005](${CONTRACT})`;
+    const links = { linked: { 'a.md': ['spec-core'] } };
+    expect(faults({ 'a.md': text }, { ...links, ids: { 'a.md': '012' } })).toEqual([]);
+    expect(faults({ 'a.md': text }, { linked: { 'a.md': ['spec-graph'] } }, links, { ids: { 'a.md': '012' } })).toEqual(['a.md is on the list for its links twice. One entry names all its repositories.']);
   });
 
   it('can have an id that is a property of every object', () => {

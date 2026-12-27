@@ -64,19 +64,23 @@ function character(code: number): string {
   return char === '\n' || char === '\r' ? ' ' : char;
 }
 
+const INVISIBLE = /\p{Cf}/gu;
+
 /**
  * One way to write what can be written in several: full-width and other
  * compatibility forms, invisible characters, percent escapes and character
- * references by number. No line is added or lost.
+ * references by number. No line is added or lost. Invisible characters go
+ * twice: one may stand inside an escape, and an escape may stand for one.
  */
 export function fold(text: string): string {
   return text
     .normalize('NFKC')
+    .replace(INVISIBLE, '')
     .replace(/&#[xX]([0-9a-fA-F]{1,6});/g, (_, hex: string) => character(Number.parseInt(hex, 16)))
     .replace(/&#(\d{1,7});/g, (_, digits: string) => character(Number(digits)))
     .replace(/%([2-7][0-9a-fA-F])/g, (_, hex: string) => character(Number.parseInt(hex, 16)))
     .normalize('NFKC')
-    .replace(/\p{Cf}/gu, '');
+    .replace(INVISIBLE, '');
 }
 
 /**
@@ -171,6 +175,18 @@ function counts(ids: string): Map<string, number> {
   return out;
 }
 
+/** The files the list names in two places of which one is not read. Ids under several reasons are added, and stand beside links, so both of those are fine. */
+function twice(list: readonly Entry[]): string[] {
+  const whole = list.flatMap((entry) => entry.whole ?? []);
+  const linked = list.flatMap((entry) => Object.keys(entry.linked ?? {}));
+  const ids = list.flatMap((entry) => Object.keys(entry.ids ?? {}));
+  const again = (files: readonly string[]): string[] => files.filter((file, index) => files.indexOf(file) !== index);
+  return [
+    ...[...new Set([...again(whole), ...whole.filter((file) => linked.includes(file) || ids.includes(file))])].map((file) => `${file} is on the list as a whole, and a second time. A whole file has no other place there.`),
+    ...[...new Set(again(linked))].map((file) => `${file} is on the list for its links twice. One entry names all its repositories.`),
+  ];
+}
+
 /** The files compared with the list: every id has to be an entry's, and every entry has to have its ids, as often as it says. */
 export function leftovers(files: ReadonlyMap<string, string>, list: readonly Entry[], base: string): Leftovers {
   const whole = new Set(list.flatMap((entry) => entry.whole ?? []));
@@ -182,7 +198,7 @@ export function leftovers(files: ReadonlyMap<string, string>, list: readonly Ent
     listed.set(file, sum);
   }
 
-  const stale: string[] = [];
+  const stale = twice(list);
   for (const { until, why } of list) {
     if (until !== undefined && ![...files.keys()].some((file) => file.startsWith(until))) stale.push(`${until} is gone, and this entry was to go with it: ${why}`);
   }
