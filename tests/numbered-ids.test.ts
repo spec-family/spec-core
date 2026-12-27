@@ -43,6 +43,7 @@ describe('this repository', () => {
   });
 
   it('needs every shape: each takes out a number that names no document', () => {
+    expect(OWN.filter((file) => !FILES.has(file))).toEqual([]);
     const spared = (shape: RegExp): boolean => {
       const others = [...SHAPES.values()].filter((other) => other !== shape);
       // Its own cases would keep any shape.
@@ -208,6 +209,7 @@ describe('a link to an ADR', () => {
 
   it.each([
     ['another number', `[ADR-0006](${CONTRACT})`, 'ADR-0006'],
+    ['a folder in front', `[ADR-0005](${at('spec-core', BASE, 'old/docs/adr/0005-x.md')})`, 'ADR-0005'],
     ['a longer number', `[ADR-00051](${CONTRACT})`, 'ADR-00051'],
     ['a longer word', `[xADR-0005](${CONTRACT})`, 'xADR-0005'],
     ['a range', `[ADR-0005 to 7](${CONTRACT})`, 'ADR-0005'],
