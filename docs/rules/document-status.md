@@ -373,8 +373,11 @@ before the first change to code, and of the pull request that archives it
 **A ruling comes through a channel an agent cannot use.**
 
 **Status:** active  
-**Check:** spec-harness's `integration/rulings.test.ts`; unchecked: that there
-is no other channel, which no test can show
+**Check:** in spec-harness: `integration/rulings.test.ts`,
+`integration/origin.test.ts`, `integration/ruling-origin.test.ts`,
+`integration/ruling-brief.test.ts` and `integration/ruling-hook.test.ts`;
+`unit/held.test.ts`, for what is read of a row that was signed; unchecked:
+that there is no other channel, which no test can show
 
 - A ruling that lifts a protection must arrive through a channel an agent
   cannot impersonate - a signature by a key the agent cannot use, or a review
