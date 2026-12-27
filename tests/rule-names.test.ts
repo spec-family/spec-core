@@ -208,6 +208,6 @@ describe('what the other checks read', () => {
   });
 
   it('is every document for spec-guard, which leaves out nothing of docs/', () => {
-    expect((json('.spec-guard.json') as { readonly exclude: unknown }).exclude).toEqual(['dist', 'src/records/scan.ts', 'tests/markdown/reference']);
+    expect((json('.spec-guard.json') as { readonly exclude: unknown }).exclude).toEqual(['dist', 'tests/markdown/reference']);
   });
 });
