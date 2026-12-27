@@ -113,7 +113,7 @@ A row is one section and one place its text went to. The old documents are in
 | ADR-0005 | Documentation | obsolete | no | how it was before the decision |
 | ADR-0009 | Context | [version-says-what-changes](rules/tool-releases.md#version-says-what-changes) | no | of 4 sentences: 2 reworded |
 | ADR-0009 | Context | obsolete | no | how a fault was found |
-| ADR-0009 | Decision | [version-says-what-changes](rules/tool-releases.md#version-says-what-changes) | no | of 8 sentences: 1 reworded |
+| ADR-0009 | Decision | [version-says-what-changes](rules/tool-releases.md#version-says-what-changes) | no | of 8 sentences: 3 reworded |
 | ADR-0009 | Decision | [deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed) | no | of 2 sentences: 1 reworded |
 | ADR-0009 | Decision | [one-release-a-round](rules/tool-releases.md#one-release-a-round) | no | of 2 sentences: 1 reworded |
 | ADR-0009 | Decision | [changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy) | no | of 3 sentences: 2 reworded |

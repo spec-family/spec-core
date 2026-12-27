@@ -423,19 +423,19 @@ recommendation
 
 A person's answer to an escalation, `allow` or `deny`, written by
 `spec-harness rule` as a row of the brief's `## Rulings` table. It counts only
-when the commit that last changed the row is signed by a key the
-[allowed signers](#allowed-signers) list: an agent can write the row, but not
+where a commit signed by a key the [allowed signers](#allowed-signers) list
+holds the row and names the ruling, with a line of its message that begins
+with `ruling <id>: allow`: an agent can write the row and the line, but not
 the signature
 ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/rulings.md#escalate-rule-rulings),
 [ADR-0006](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
 A forge that rewrites commits when it merges drops the signature; see
 [merge settings](adopting.md#merge-settings-that-keep-rulings).
 
-What a ruling proves is that the agent did not sign it: the commit that
-last changed its row is signed by a key the base branch's allowed-signers
-file names, and the agent cannot use that key - kept away from its account,
-or a FIDO2 key (`ed25519-sk`), whose every signature needs a touch no
-process can supply
+What a ruling proves is that the agent did not sign it: the commit that holds
+and names it is signed by a key the base branch's allowed-signers file lists,
+and the agent cannot use that key - kept away from its account, or a FIDO2 key
+(`ed25519-sk`), whose every signature needs a touch no process can supply
 ([adopting](adopting.md#3-give-the-agent-and-the-person-different-identities)).
 What it does not prove is that a second person looked. A ruling is not
 two-person review or separation of duties: one person may write the brief,
@@ -454,9 +454,10 @@ branch, never from the round's own tree, so a round cannot add a signer
 
 The branch rounds start from and merge into, `base` in `.spec-harness.json`,
 which `init` also writes as spec-brief's `archiving.base`. A round's changes
-are its diff from the merge base, the allowed signers are read on the base,
-and CI checks a change against the base branch's rules, not the ones the
-change carries ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/init.md#init),
+are its diff from the merge base, `audit` reads the configuration, the allowed
+signers and the brief on the base that `--base` names, and CI checks a change
+against the base branch's rules, not the ones the change carries
+([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/init.md#init),
 [adopting](adopting.md#2-check-a-change-against-the-base-branchs-rules)).
 
 ## Ending a round
@@ -473,8 +474,8 @@ archive`, and CI
 ### Audit
 
 One report at the end of a round: what the archive would refuse, the brief's
-goals and premises through spec-guard, rulings whose signatures do not verify,
-and every dependency the round added. A part that could not be measured is a
+goals and premises through spec-guard, the rulings that do not count, and
+every dependency the round added. A part that could not be measured is a
 finding, never a silence
 ([spec-harness](https://github.com/spec-family/spec-harness/blob/main/docs/reference/audit.md#audit-brief)).
 

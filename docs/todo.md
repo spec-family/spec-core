@@ -583,7 +583,7 @@ then no longer says "not so in …", and this entry is deleted.
 
 [changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
 has the opening of a CHANGELOG promise nothing that its history does not keep.
-Two promises are not kept:
+Three promises are not kept:
 
 - Those of spec-brief, spec-graph and spec-harness say that a JSON field is
   removed only after a release that warns of it. spec-brief 0.16.0, spec-graph
@@ -591,8 +591,16 @@ Two promises are not kept:
 - That of spec-guard says that each entry under *Changed* says what to do when
   upgrading. Eleven of them since 0.17.0 do not, nearly all because there is
   nothing to do.
+- Those of spec-brief, spec-graph and spec-guard say that no patch can turn a
+  run red. A security fix can
+  ([version-says-what-changes](rules/tool-releases.md#version-says-what-changes)).
+  `SECURITY.md` of spec-graph says the same as its CHANGELOG, and spec-guard's
+  `AGENTS.md`, `CONTRIBUTING.md` and
+  [record of its releases](https://github.com/spec-family/spec-guard/blob/main/docs/adr/0019-releases-are-staged-by-ci.md)
+  repeat the two lists without the exception.
 
-It is done when the first three say of a JSON field what
+It is done when every place named in the third point has the exception, and
+the first three openings say of a JSON field what
 [deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed)
 says, and from which release on, and spec-guard's says of its entries what
 [changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
