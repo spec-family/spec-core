@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 22 is the floor, 24 the active LTS, 26 the current release.
+        # 22 is the floor, and 24 and 26 are the newer lines with long support.
         # Each image by a label that names its system's release, never
         # `-latest`, which GitHub moves: these are what the three `-latest`
         # labels gave on 2026-10-07. One Ubuntu image, the gates': this suite
@@ -35,8 +35,8 @@ jobs:
         # has the steps that move one.
         os: [ubuntu-24.04, windows-2025, macos-26]
         node: ['22', '24', '26']
-        # A pull request runs four of the nine legs: the floor and the current
-        # release on the gates' image, and the floor on Windows and on macOS.
+        # A pull request runs four of the nine legs: the floor and the newest
+        # line on the gates' image, and the floor on Windows and on macOS.
         # A push to main and a manual run take all nine, so every leg still
         # passes on main.
         # [[pull-request-legs]] says why, and when the
