@@ -107,11 +107,18 @@ describe('`all green`', () => {
   });
 
   // It passes a skipped job, and one that failed where it may: both are
-  // `skipped` or `success` to it.
-  it('needs no job that is skipped but the mutants of a pull request, and none that may fail', () => {
-    const named = (key: RegExp): string[] => [...jobs].filter(([job]) => job !== 'all-green').flatMap(([job, lines]) => lines.filter((line) => key.test(line)).map((line) => `${job}: ${line.trim()}`));
-    expect(named(/^ {4}if:/), 'a job that is skipped passes `all green`').toEqual(["mutation: if: github.event_name == 'pull_request'"]);
-    expect(named(/^\s+(?:- )?continue-on-error:/), 'a job that may fail passes `all green`').toEqual([]);
+  // `skipped` or `success` to it. So is a job whose step was skipped, or
+  // failed where it may, its own step too.
+  it('needs no job that is skipped but the mutants of a pull request, none that skips a step, and none that may fail', () => {
+    const named = (key: string): string[] => {
+      const written = new RegExp(`(?:^|[\\s{,])["']?${key}["']?\\s*:`);
+      return [...jobs].flatMap(([job, lines]) => lines.filter((line) => written.test(line)).map((line) => `${job}: ${line.trim()}`));
+    };
+    expect(named('if'), 'a job that is skipped, or that skips a step, passes `all green`').toEqual([
+      "mutation: if: github.event_name == 'pull_request'",
+      'all-green: if: ${{ always() }}',
+    ]);
+    expect(named('continue-on-error'), 'a job that may fail passes `all green`').toEqual([]);
   });
 
   // The step is run where the workflow runs it, on Linux and in its bash;
