@@ -1033,29 +1033,33 @@ tools still say otherwise:
 It is done when neither tool says so any more, but in a record of its day, and
 this entry is deleted.
 
-## mutation-report-loose-ends
+## mutation-scripts-next-copy
 
-**Make the report of a mutation run say what the rules say.**
+**Take the note on the four tools out of two rules.**
 
-**Next:** when the pull requests that take the ten ADRs out of force are made, in
-one of its own
+**Next:** when the last of the four tools takes its next copy of
+`scripts/mutation/`
 
-Three things in `scripts/mutation/` are not as
+The checks of
 [report-counts-each-once](rules/mutation-gate.md#report-counts-each-once) and
-[worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) say, and
-one comment is out of date:
+[worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) say what
+is not so in the four tools until they copy the scripts again.
 
-- A mutant that was rerun takes its result with the second run's numbers of the
-  tests, while the report keeps the first run's list. So its `killedBy` and
-  `coveredBy` name other tests. `confirm.mjs merge` can map them by file, name,
-  line and column, as the report does for the shards.
-- A mutant left `Pending` is counted and fails no run, where the rule calls it
-  an error. Stryker 10.1.1 writes none into a finished report.
-- Where a baseline is named and its file is not there, a crash is listed as
-  `not held`, and its `held` is `false`. The rule has `no baseline read` and
-  `null`.
-- A comment in `lib.mjs` says that a test holds vitest to 5.1.0. It holds 5.1.2.
+It is done when spec-brief, spec-graph, spec-guard and spec-harness have that
+copy. The two checks then no longer say "not so in the four tools", and this
+entry is deleted.
 
-It is done when a test holds each of the first three, the comment is right, and
-the four tools have the scripts with their next copy. The checks of the two
-rules then no longer say "not so in …", and this entry is deleted.
+## unread-baseline-in-the-summary
+
+**Have the summary of a run say one thing of a baseline that was not read.**
+
+**Next:** when `scripts/mutation/report.mjs` next changes
+
+Under "Against the baseline", `summary.md` calls the file missing also where
+it is there and cannot be read. Beside a crash listed as `no baseline read` it
+prints "Worker crashes held by the baseline: 0.". The run fails in both cases,
+or only records.
+
+It is done when a test holds that the summary says "was not read" in both
+cases, and gives no count of held crashes where nothing was read. This entry is
+then deleted.
