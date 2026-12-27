@@ -112,7 +112,7 @@ export const LIST: readonly Entry[] = [
       'CHANGELOG.md': 'ADR ×3, ADRs',
       'docs/adopting.md': 'ADRs ×4, adr ×2',
       'docs/concepts.md': 'ADR ×3',
-      'docs/overview.md': 'ADR ×17, ADRs ×4, adrs, adr ×2',
+      'docs/overview.md': 'ADR ×16, ADRs ×4, adrs, adr ×2',
       'docs/records/2026-09-26-five-tools-not-eleven.md': 'ADRs',
       'docs/records/2026-12-13-one-grammar-for-record-names.md': 'ADR ×2, adr',
       'docs/rules/document-status.md': 'ADR, ADRs',

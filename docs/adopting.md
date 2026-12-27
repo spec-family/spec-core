@@ -135,14 +135,15 @@ named without it:
 Until 2026-10-26 the tools were published as `@descent-vtt/<name>`, up to
 spec-brief 0.11.0, spec-graph 0.20.0, spec-guard 0.29.0 and spec-harness
 0.21.0. Those packages are deprecated and still install, and no release
-under `@spec-family` looks for one: spec-harness finds its siblings under
-its own scope only, so a project that runs it moves every tool at once. A
-project moves by uninstalling each `@descent-vtt/<name>`, installing
-`@spec-family/<name>`, and writing the new name wherever it names the old
-one - a command for `npx`, a CI job, the paths under `node_modules/` that
-`spec-harness init` wrote for the hooks and the MCP server, the plugin
-`.spec-brief.json` loads. Each tool's CHANGELOG says what its first release
-under the new name asks ([one-organization-and-scope](rules/tool-releases.md#one-organization-and-scope)).
+under `@spec-family` takes one for a sibling: spec-harness finds the other
+tools under its own scope only, so a project that runs it moves every tool at
+once. Where a project still names the old scope, spec-harness writes the new
+name or says how to. A project moves by uninstalling each
+`@descent-vtt/<name>`, installing `@spec-family/<name>`, and writing the new
+name wherever it names the old one - a command for `npx`, a CI job, the paths
+under `node_modules/` that `spec-harness init` wrote for the hooks and the
+MCP server, the plugin `.spec-brief.json` loads. Each tool's CHANGELOG says
+what its first release under the new name asks ([one-organization-and-scope](rules/tool-releases.md#one-organization-and-scope)).
 
 The same names without the scope are not this project. On npm, `spec-harness`
 is another publisher's package, and `spec-brief`, `spec-graph`, `spec-guard`
