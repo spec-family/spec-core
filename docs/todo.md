@@ -225,3 +225,135 @@ reads as a `.gitignore` does:
   the bare names given to `--ignore` is right.
 
 It is done when each of them names the difference. Then this entry is deleted.
+
+## graph-and-guard-read-alike
+
+**Settle where spec-graph and spec-guard read one status in two ways.**
+
+**Next:** when either of the two next changes how it reads a status
+
+[deliberate-differences](rules/document-status.md#deliberate-differences)
+names the three differences that are deliberate. Any other is not decided yet,
+except what a rule in `docs/rules/document-status.md` says of one tool by its
+name or leaves to each tool. `Archived` in a later paragraph and a name such
+as `0003-template-engine.md` are open although a rule names one tool there.
+Those that are known, the first two to be settled first:
+
+- **Two words in one value.** spec-guard takes the first word. spec-graph
+  looks for a word anywhere, and for a retirement first. So `Accepted, amends
+  the deprecated ADR-3` is retired in spec-graph, and `Proposed, accepted by the
+  team` is in force there: both are wrong. `Accepted, superseded by ADR-9` is
+  retired in spec-graph, and spec-guard runs its rules. The first line of a `##
+  Status` section and each entry of its list are read in the same way.
+- **`Superceded by ...`**, the spelling of adr-tools (its `src/adr-new`, read
+  2026-12-23). spec-graph retires the document; spec-guard does not know the
+  word, and runs its rules.
+- **What stands before the word**: a date, a number, a quote mark, an emoji, a
+  link, code marks, the box of a tick list (`- [x] Superseded`). spec-graph
+  reads past it; spec-guard finds no status it can read.
+- **`Archived` in a later paragraph**, after `Accepted`. spec-guard runs no
+  rule of the document; in spec-graph it stays in force.
+- **Code in a `## Status` section.** The section ends there in spec-graph;
+  spec-guard reads on.
+- **An empty place**: a `status:` with nothing in it, front matter that is
+  never closed, an empty `## Status` section. spec-graph goes on to a section or
+  a table, not to a label. spec-guard stops, and keeps the document in force.
+- **A table with a status word in another header**: `| Status | Approved by |`
+  over `| Superseded | A |`. spec-guard reads `Superseded`; spec-graph reads
+  `Approved by`, and keeps the document in force.
+- **TOML front matter.** spec-guard reads its `status`; spec-graph does not,
+  and reports a problem.
+- **A name such as `0003-template-engine.md`**, which is no template's.
+  spec-graph reads no status in it either.
+- **A heading `## State` or `## Status:`.** spec-graph reads the section.
+  spec-guard does not, and keeps the document in force.
+
+spec-guard's `docs/reference/document-status.md` is behind its code: it does
+not name `deferred`, and says that a table of more than two columns is never
+read.
+
+It is done when both tools read each of these in one way, or the rule names it
+as deliberate. The checks of
+[where-a-status-is-read](rules/document-status.md#where-a-status-is-read) and
+[status-section-is-history](rules/document-status.md#status-section-is-history)
+then no longer say "not so in …", and this entry is deleted.
+
+## guard-status-list-whole-path
+
+**Hold spec-guard to what the rule says of `ignoreStatus`, or name its exceptions.**
+
+**Next:** when spec-guard next has a release that may change results
+
+[status-not-read-by-path](rules/document-status.md#status-not-read-by-path)
+says that one pattern names the same documents in spec-graph and spec-guard,
+and that a status the key names is not read. In spec-guard it is not so in
+three places:
+
+- A pattern with no `/` names a file at any depth: `*.md` is every document
+  there, and in spec-graph only those at the top of the repository. `**/*.md` is
+  every document in both.
+- With `true`, a run still warns of front matter whose status it cannot read,
+  and `query` still names the status of a document. With a list neither happens.
+- `cites` does not read the key, so it still reports a comment that cites a
+  retired document.
+
+What `query` and `cites` do is a decision of spec-guard (its ADR-0010), to be
+kept or changed.
+
+It is done when each of the three is as the rule says, with a test in
+spec-guard, or the rule names it as an exception. The rule's check then no
+longer says "not so in spec-guard", and this entry is deleted.
+
+## paths-in-another-case
+
+**Decide where a path in another case names the same file.**
+
+**Next:** when one of the tools below next changes how it finds a file
+
+[paths-compare-case-sensitively](rules/document-status.md#paths-compare-case-sensitively)
+says that case counts on every host, except in a path that spec-guard or
+spec-harness is asked about. That exception is decided, and stays. Case does
+not count in these places either:
+
+- In spec-graph a link to `B.md` finds the file `b.md` on every host, by a
+  decision of its own.
+- In spec-guard `specs` and `roots` are looked up on the disk. On one that
+  ignores case, as on Windows, `Specs/a.md` finds `specs/a.md`; in CI on Linux
+  it finds nothing. There `roots` can also name one folder twice, as `lib` and
+  `Lib`, and on every host as `lib` and `lib/`.
+- In spec-brief the directories `briefs` and `archive` are looked up in the
+  same way.
+
+It is done when each of these places is held to its spelling, or the rule
+names it as one more exception. The checks of the rule and of
+[roots-name-module-folders](rules/document-status.md#roots-name-module-folders)
+then no longer say "not so", and this entry is deleted.
+
+## status-tests-in-each-tool
+
+**Give each tool the tests that the rules on documents ask for.**
+
+**Next:** when one of the tools below next changes its tests
+
+The behaviour is there, and no test asks for it:
+
+- [deliberate-differences](rules/document-status.md#deliberate-differences):
+  in spec-graph, that a file named a template has no status where it says
+  `accepted` or `superseded`; in spec-guard, that such a file's status is read,
+  and that a value in braces leaves it in force.
+- [status-section-is-history](rules/document-status.md#status-section-is-history):
+  in both, that a numbered list in a `## Status` section is not read as a
+  history.
+- [status-words-in-english](rules/document-status.md#status-words-in-english):
+  in both, that a `Status` label with a full-width colon is not read.
+- [roots-name-module-folders](rules/document-status.md#roots-name-module-folders):
+  in spec-guard, that no flag sets `roots`, that a glob with `[` or `!` is
+  refused, and that a folder after the first must be there.
+- [paths-compare-case-sensitively](rules/document-status.md#paths-compare-case-sensitively):
+  in spec-guard, that `cites` and the MCP server take a path as the disk spells
+  it.
+- [state-outside-the-tree](rules/document-status.md#state-outside-the-tree):
+  in spec-harness, that a sandbox is made outside the working tree.
+
+It is done when each of these has a test that fails without it. The checks of
+these rules then name those tests, and this entry is deleted.

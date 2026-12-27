@@ -61,6 +61,13 @@ describe('repository paths', () => {
     expect(relativePath('a/b', 'a')).toBe('..');
   });
 
+  it('compares paths with their case, on every host', () => {
+    expect(normalise('Docs/ADR/A.md')).toBe('Docs/ADR/A.md');
+    expect(isInside('SRC/a.ts', 'src')).toBe(false);
+    expect(isInside('SRC', 'src')).toBe(false);
+    expect(relativePath('Docs', 'docs/a.md')).toBe('../docs/a.md');
+  });
+
   it('splits paths into names', () => {
     expect(segments('./a//b/./c/')).toEqual(['a', 'b', 'c']);
     expect(dirname('a/b/c.md')).toBe('a/b');
