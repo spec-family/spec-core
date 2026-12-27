@@ -217,6 +217,13 @@ from spec-graph as they stood, so the tools answer alike:
   or else the one it is written on or indented under; written flush under an
   item and above no other, it continues that item. Code, raw-text HTML and
   front matter are no blank line. One pass, the open items on a stack.
+
+  *Amended 2026-12-24*: **an annotation indented under an item is about the
+  innermost item it is indented under**, also where another item stands
+  directly below it, unless that one is nested in it. The text above names the
+  item below first. spec-graph decided this on 2026-09-15, and its reading moved
+  here as it stood.
+
 - **`findItemIds`**: the name each item's `@spec-item` gives it - a closed
   comment that opens with the directive, attributes quoted with either mark
   or bare, the last `id` written, a flag read as `true` - and where two are
@@ -226,6 +233,11 @@ from spec-graph as they stood, so the tools answer alike:
   (`Status`, `State`, `Stage`, ...); each row named by its key cell read
   flat, a key of no letter or digit or a placeholder naming none, at the
   status its cell says, or none for an empty cell or a placeholder.
+
+  *Amended 2026-12-24*: **the status column may stand before the key
+  column**: `findRegisterRows` takes the first column whose header names a
+  key and the first whose header names a status, in either order.
+
 - spec-graph's own cases are the tests here, each answered as it answered
   them; spec-graph reads through these from its next release.
 

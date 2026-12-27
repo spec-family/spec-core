@@ -36,9 +36,10 @@ describe('a register row', () => {
     }
   });
 
-  it('takes the first column that names a key and the first after it that names a status, wherever they stand', () => {
+  it('takes the first column that names a key and the first that names a status, in either order', () => {
     expect(rows(doc('| ID | Key | Status | State |', '| --- | --- | --- | --- |', '| a | b | open | done |'))).toEqual([['a', 'open', 3]]);
     expect(rows(doc('| Title | ID | Status |', '| --- | --- | --- |', '| t | a | open |', '| short |'))).toEqual([['a', 'open', 3]]);
+    expect(rows(doc('| Status | State | Key | ID |', '| --- | --- | --- | --- |', '| open | done | a | b |'))).toEqual([['a', 'open', 3]]);
   });
 
   it('is no row of a table without a key column or a status column', () => {
