@@ -7,8 +7,10 @@
  * this file holds the finder and the comparison to cases of their own.
  *
  * It cannot see a small number after another word than ADR, a number in words
- * or a wrong name that exists. The cases under "does not see" write that down,
- * so that whoever closes one changes the claim with it.
+ * or a wrong name that exists, nor a padded number that a circled or raised
+ * digit in front makes longer or that reads as a short hash. The cases under
+ * "does not see" write that down, so that whoever closes one changes the claim
+ * with it.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -22,6 +24,9 @@ import { type Entry, leftovers, message, numberedIds, SHAPES, tracked } from './
 
 const ROOT = join(import.meta.dirname, '..');
 const FILES = tracked(execFileSync('git', ['ls-files', '-s', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }), (file) => readFileSync(join(ROOT, file)));
+
+/** The files of this test. */
+const OWN = ['tests/leave-alone.ts', 'tests/numbered-ids.test.ts', 'tests/numbered-ids.ts'];
 
 /** A commit of another tool, and one of this repository that is not the base commit. */
 const COMMIT = '0f'.repeat(20);
@@ -40,7 +45,8 @@ describe('this repository', () => {
   it('needs every shape: each takes out a number that names no document', () => {
     const spared = (shape: RegExp): boolean => {
       const others = [...SHAPES.values()].filter((other) => other !== shape);
-      return [...FILES.values()].some((text) => numberedIds(text, others).length > numberedIds(text).length);
+      // Its own cases would keep any shape.
+      return [...FILES].some(([file, text]) => !OWN.includes(file) && numberedIds(text, others).length > numberedIds(text).length);
     };
     expect([...SHAPES].filter(([, shape]) => !spared(shape)).map(([name]) => name)).toEqual([]);
   });
@@ -93,6 +99,9 @@ describe('a numbered id', () => {
       { line: 3, id: 'ADR 7' },
     ]);
     expect(numberedIds('// see ADR\n// 0005')).toEqual([{ line: 1, id: 'ADR 0005' }]);
+    expect(ids('> see ADR\n> 5')).toEqual(['ADR 5']);
+    expect(ids('| see ADR\n| 5')).toEqual(['ADR | 5']);
+    expect(ids(`see ADR\n${' '.repeat(10)}5`)).toEqual(['ADR 5']);
   });
 
   it('is each of two numbers, on its own line', () => {
@@ -122,6 +131,10 @@ describe('a numbered id', () => {
     ]);
   });
 
+  it('is read through an escaped slash', () => {
+    expect(ids('docs%2Fadr%2F5')).toEqual(['adr/5']);
+  });
+
   it('is no less on its line where a reference stands for a line end', () => {
     expect(lines('&#10;&#13;&#x0a;\nADR-0005')).toEqual([2]);
   });
@@ -134,6 +147,7 @@ describe('a shape', () => {
     ['a hexadecimal number', '0x0005', '0005x', '0005x'],
     ['the hash of a package', `sha512-${'00aZ'.repeat(22)}==`, 'sha512-0005', '0005'],
     ['a commit or a hash', '00a1b2c', '0001234', '0001234'],
+    ['a commit or a hash', '00a1b2c', '00a1b2', '00a1b2'],
     ['a commit or a hash', `00${'a1'.repeat(19)}`, 'x00a1b2c', 'x00a1b2c'],
     ['a date', '2026-12-05', '2026-13-0005', '0005'],
     ['a date', '2026-05', '2026-13-05', '05'],
@@ -169,7 +183,7 @@ describe('a shape', () => {
 });
 
 describe('the finder does not see', () => {
-  it.each(['decision 5', 'decision #5', 'the fifth decision', '5th decision', '1.0005', 'ADRNumber', 'readADRFile', 'XADR-5', 'A.D.R. 5'])('%j', (text) => {
+  it.each(['decision 5', 'decision #5', 'the fifth decision', '5th decision', '1.0005', 'ADRNumber', 'readADRFile', 'XADR-5', 'A.D.R. 5', '①0005', 'x²0005', '0005bad', '0005add'])('%j', (text) => {
     expect(ids(text)).toEqual([]);
   });
 });
@@ -181,7 +195,7 @@ function faults(files: Readonly<Record<string, string>>, ...list: readonly Omit<
 }
 
 describe('a link to an ADR', () => {
-  const linked = (text: string, repositories = ['spec-core']): string[] => faults({ 'a.md': `${text}\n[ADR-0005](${CONTRACT})\n` }, { linked: { 'a.md': [...repositories, 'spec-core'] } });
+  const linked = (text: string, ...others: string[]): string[] => faults({ 'a.md': `${text}\n[ADR-0005](${CONTRACT})\n` }, { linked: { 'a.md': ['spec-core', ...others] } });
 
   it.each([
     `[ADR-0005](${CONTRACT})`,
@@ -202,6 +216,8 @@ describe('a link to an ADR', () => {
     ['the number outside', `ADR-0005 (${CONTRACT})`, 'ADR-0005'],
     ['an image', `![ADR-0005](${CONTRACT})`, 'ADR-0005'],
     ['another commit of this repository', `[ADR-0005](${CONTRACT.replace(BASE, COMMIT)})`, 'ADR-0005'],
+    ['a longer number of the file', `[ADR-0005](${at('spec-core', BASE, 'docs/adr/00051-x.md')})`, 'ADR-0005'],
+    ['a path that goes on', `[ADR-0005](${at('spec-core', BASE, 'docs/adr/0005-x/../0006-y.md')})`, 'ADR-0005'],
     ['a repository that the entry does not name', `[ADR-0005](${at('spec-graph', COMMIT, 'docs/adr/0005-x.md')})`, 'ADR-0005'],
   ])('is not %s', (_, text, id) => {
     expect(linked(text)).toEqual([`a.md:1 ${id} 1/0`]);
@@ -214,7 +230,7 @@ describe('a link to an ADR', () => {
   });
 
   it('may show another tool at any full commit, in a file whose entry names the tool', () => {
-    expect(linked(`[ADR-0005](${at('spec-graph', COMMIT, 'docs/adr/0005-x.md')})`, ['spec-graph'])).toEqual([]);
+    expect(linked(`[ADR-0005](${at('spec-graph', COMMIT, 'docs/adr/0005-x.md')})`, 'spec-graph')).toEqual([]);
   });
 
   it('is a number like any other in a file that is not on the list for its links', () => {
@@ -249,7 +265,7 @@ describe('the list', () => {
 
   it('does not have a file for its links twice, and has it once for them and once by its ids', () => {
     const text = `012 [ADR-0005](${CONTRACT})`;
-    const links = { linked: { 'a.md': ['spec-core'] } };
+    const links: Omit<Entry, 'why'> = { linked: { 'a.md': ['spec-core'] } };
     expect(faults({ 'a.md': text }, { ...links, ids: { 'a.md': '012' } })).toEqual([]);
     expect(faults({ 'a.md': text }, { linked: { 'a.md': ['spec-graph'] } }, links, { ids: { 'a.md': '012' } })).toEqual(['a.md is on the list for its links twice. One entry names all its repositories.']);
   });
@@ -265,19 +281,22 @@ describe('the list', () => {
     expect(faults({ 'a.md': '' }, { linked: { 'b.md': ['spec-core'] } })).toEqual([gone]);
   });
 
-  it('has a whole file only where there is a number, and one for its links only where there is a link', () => {
+  it('has a whole file only where there is a number, and one for its links only where there is one to each repository', () => {
     expect(faults({ 'a.md': 'ADR-0005 and 0007' }, { whole: ['a.md'] })).toEqual([]);
     expect(faults({ 'a.md': 'none' }, { whole: ['a.md'] })).toEqual(['a.md is on the list as a whole, and has no number.']);
-    expect(faults({ 'a.md': 'none' }, { linked: { 'a.md': ['spec-core'] } })).toEqual(['a.md is on the list for its links to an ADR, and has none.']);
+    expect(faults({ 'a.md': 'none' }, { linked: { 'a.md': ['spec-core'] } })).toEqual(['a.md is on the list for links to an ADR of spec-core, and has none.']);
+    expect(faults({ 'a.md': `[ADR-0005](${CONTRACT})` }, { linked: { 'a.md': ['spec-core', 'spec-graph'] } })).toEqual(['a.md is on the list for links to an ADR of spec-graph, and has none.']);
   });
 
   it('has an entry that waits for a folder no longer than the folder is there', () => {
     expect(faults({ 'old/a.md': '012' }, { until: 'old/', whole: ['old/a.md'] })).toEqual([]);
     expect(faults({ 'a.md': '012' }, { until: 'old/', ids: { 'a.md': '012' } })).toEqual(['old/ is gone, and this entry was to go with it: a reason']);
+    expect(faults({ 'a.md': '012', 'more/old/b.md': '' }, { until: 'old/', ids: { 'a.md': '012' } })).toEqual(['old/ is gone, and this entry was to go with it: a reason']);
   });
 
   it('holds the name of a file like its text', () => {
     expect(faults({ 'docs/0005-x.md': '' })).toEqual(['docs/0005-x.md:0 0005-x 1/0']);
+    expect(faults({ '0005-x/a.md': '' })).toEqual(['0005-x/a.md:0 0005-x 1/0']);
     expect(faults({ 'docs/0005-x.md': '' }, { ids: { 'docs/0005-x.md': '0005-x' } })).toEqual([]);
   });
 });
@@ -301,8 +320,10 @@ describe('the message', () => {
       `  ${BASE}, in words and without its number.`,
       '- It may stay if it is a sample of a made-up project, if it names something of',
       '  another project, or if its digits name no document. Then it goes on the list,',
-      "  tests/leave-alone.ts, under that reason, and the file's line there becomes:",
+      '  tests/leave-alone.ts, under that reason.',
+      'The finished line of each file on the list:',
       "    'docs/guide.md': 'ADR-0007 ×2, adr-tools',",
+      '    or under another reason, a line of its own with the new number',
       "    'src/path/index.ts': 'ADR-0005',",
       "    'docs/0008-x.md': '0008-x',",
     ]);
@@ -313,19 +334,39 @@ describe('the message', () => {
       { why: 'a sample', ids: { 'a.md': '012' } },
       { why: 'a word', ids: { 'a.md': 'ADR ×2' } },
     ];
-    expect(said({ 'a.md': '012 ADR, ADR, ADR-0005' }, ...list).slice(-4)).toEqual(['    // a sample', "    'a.md': '012, ADR-0005',", '    // a word', "    'a.md': 'ADR ×2, ADR-0005',"]);
+    expect(said({ 'a.md': '012 ADR, ADR, ADR-0005' }, ...list).slice(-5)).toEqual([
+      '    // a sample',
+      "    'a.md': '012, ADR-0005',",
+      '    // a word',
+      "    'a.md': 'ADR ×2, ADR-0005',",
+      '    or under another reason, a line of its own with the new number',
+    ]);
     expect(said({ 'a.md': '012 ADR' }, ...list)).toEqual([
       'The list, tests/leave-alone.ts, has numbers that are gone:',
       '  a.md has ADR, the list ADR ×2.',
-      "The file's line there becomes:",
+      'The finished line of each file on the list:',
       '    // a word',
       "    'a.md': 'ADR',",
     ]);
   });
 
   it('says of an entry that nothing is left of that its line goes', () => {
-    expect(said({ 'a.md': '' }, { why: 'a sample', ids: { 'a.md': '012' } }).slice(1)).toEqual(['  a.md has no 012, the list 012.', "The file's line there becomes:", "    delete the line of 'a.md'"]);
+    expect(said({ 'a.md': '' }, { why: 'a sample', ids: { 'a.md': '012' } }).slice(1)).toEqual(['  a.md has no 012, the list 012.', 'The finished line of each file on the list:', "    delete the line of 'a.md'"]);
     expect(said({ 'a.md': '' }, { why: 'a sample', whole: ['b.md'] })).toEqual(['The list, tests/leave-alone.ts, does not fit the repository:', '  b.md is on the list, and is not in the repository.']);
+  });
+
+  it('gives the line once for a file with one number more and another gone', () => {
+    expect(said({ 'a.md': '0007' }, { why: 'a sample', ids: { 'a.md': '012' } }).slice(-5)).toEqual([
+      'The list, tests/leave-alone.ts, has numbers that are gone:',
+      '  a.md has no 012, the list 012.',
+      'The finished line of each file on the list:',
+      "    'a.md': '0007',",
+      '    or under another reason, a line of its own with the new number',
+    ]);
+  });
+
+  it('gives a line that can be pasted where an id has an apostrophe', () => {
+    expect(said({ 'a.md': "ADR '5'" }).at(-1)).toBe(`    'a.md': "ADR '5",`);
   });
 
   it('is empty when nothing is wrong', () => {

@@ -91,7 +91,7 @@ export const LIST: readonly Entry[] = [
   {
     why: "An ADR of another tool, by a link to it. It stands until that tool's own decisions have names.",
     linked: {
-      'docs/adopting.md': ['spec-brief', 'spec-harness'],
+      'docs/adopting.md': ['spec-harness'],
       'docs/concepts.md': ['spec-brief', 'spec-graph', 'spec-guard', 'spec-harness'],
       'docs/overview.md': ['spec-harness'],
     },

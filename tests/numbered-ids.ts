@@ -11,8 +11,8 @@
  * folded and whose shapes have been taken out:
  *
  * 1. a run of two digits or more that starts with 0, inside a word too;
- * 2. the word ADR or ADRs, alone or as a part of a camel-case name, with the
- *    number after it where there is one;
+ * 2. the word ADR or ADRs, alone or as the first or the last part of a
+ *    camel-case name, with the number after it where there is one;
  * 3. a digit of another script.
  *
  * Node loads this file and the list as they are, by taking the types out. So
@@ -28,7 +28,7 @@ export interface Entry {
   /** Files whose every number may stay. */
   readonly whole?: readonly string[];
   /** Files that name an ADR as the text of a link to it at a full commit, and the repositories they may link to. */
-  readonly linked?: Readonly<Record<string, readonly string[]>>;
+  readonly linked?: Readonly<Record<string, readonly [string, ...string[]]>>;
   /** Files, and exactly the ids each has. */
   readonly ids?: Readonly<Record<string, string>>;
 }
@@ -50,8 +50,6 @@ export interface Miscount {
 }
 
 export interface Leftovers {
-  /** How many ids the files have, those on the list included. */
-  readonly hits: number;
   readonly miscounts: readonly Miscount[];
   /** What the list says of files and folders that is not so. */
   readonly stale: readonly string[];
@@ -154,15 +152,15 @@ const DAY = '\\d{4}-\\d\\d-\\d\\d';
 /** `[ADR-0007](address)`: the text is one number, and after it at most ", amended" and dates. */
 const LINK = new RegExp(`(?<!!)\\[ADR-(\\d{4})((?:,\\s+amended\\s+${DAY}(?:(?:,|\\s+and)\\s+${DAY})*)?)\\]\\((${PINNED})\\)`, 'g');
 
-/** The text without the number of each link that shows the ADR it names at a full commit, and how many those are. One of spec-core has to be at `base`. */
-function withoutLinks(text: string, repositories: readonly string[], base: string): { readonly text: string; readonly links: number } {
-  let links = 0;
+/** The text without the number of each link that shows the ADR it names at a full commit, and the repositories those lead to. One of spec-core has to be at `base`. */
+function withoutLinks(text: string, repositories: readonly string[], base: string): { readonly text: string; readonly reached: ReadonlySet<string> } {
+  const reached = new Set<string>();
   const left = text.replace(LINK, (all, number: string, amended: string, address: string, repository: string, commit: string, path: string) => {
-    if (!repositories.includes(repository) || !path.startsWith(`docs/adr/${number}-`) || (repository === 'spec-core' && commit !== base)) return all;
-    links += 1;
+    if (!repositories.includes(repository) || !new RegExp(`^docs/adr/${number}-[^/]+$`).test(path) || (repository === 'spec-core' && commit !== base)) return all;
+    reached.add(repository);
     return `[${amended}](${address})`;
   });
-  return { text: left, links };
+  return { text: left, reached };
 }
 
 /** `ADR-0007 ×2, adr-tools` as a map. Not an object: `constructor` can be an id. */
@@ -204,14 +202,12 @@ export function leftovers(files: ReadonlyMap<string, string>, list: readonly Ent
   }
   for (const file of [...whole, ...linked.keys(), ...listed.keys()]) if (!files.has(file)) stale.push(`${file} is on the list, and is not in the repository.`);
 
-  let hits = 0;
   const miscounts: Miscount[] = [];
   for (const [file, content] of files) {
-    const repositories = linked.get(file);
-    const { text, links } = withoutLinks(content, repositories ?? [], base);
-    if (repositories !== undefined && links === 0) stale.push(`${file} is on the list for its links to an ADR, and has none.`);
+    const repositories = linked.get(file) ?? [];
+    const { text, reached } = withoutLinks(content, repositories, base);
+    for (const repository of repositories) if (!reached.has(repository)) stale.push(`${file} is on the list for links to an ADR of ${repository}, and has none.`);
     const found = [...numberedIds(file).map(({ id }) => ({ line: 0, id })), ...numberedIds(text)];
-    hits += found.length + links;
     if (whole.has(file)) {
       if (found.length === 0) stale.push(`${file} is on the list as a whole, and has no number.`);
       continue;
@@ -223,12 +219,12 @@ export function leftovers(files: ReadonlyMap<string, string>, list: readonly Ent
       if (at.length !== allowed) miscounts.push({ file, id, lines: at, listed: allowed });
     }
   }
-  return { hits, miscounts, stale };
+  return { miscounts, stale };
 }
 
 const times = (id: string, count: number): string => (count === 1 ? id : `${id} ×${count}`);
 
-/** The lines a file needs on the list so that these miscounts are none: the whole line, under each reason it could stand. Empty where its line goes. */
+/** The lines a file needs on the list so that these miscounts are none: the whole line, under each reason the file has. A new number may also need a reason of its own. */
 function finished(file: string, wrong: readonly Miscount[], list: readonly Entry[]): string[] {
   const reasons = list.filter((entry) => Object.hasOwn(entry.ids ?? {}, file));
   const lines = (reasons.length === 0 ? [undefined] : reasons).map((entry) => {
@@ -243,12 +239,12 @@ function finished(file: string, wrong: readonly Miscount[], list: readonly Entry
     const line = [...ids].filter(([, count]) => count > 0).map(([id, count]) => times(id, count)).join(', ');
     return `${reasons.length > 1 ? `    // ${entry?.why}\n` : ''}    ${line === '' ? `delete the line of '${file}'` : `'${file}': ${line.includes("'") ? JSON.stringify(line) : `'${line}'`},`}`;
   });
-  return lines.filter((line) => line !== '');
+  const more = reasons.length > 0 && wrong.some(({ lines: at, listed }) => at.length > listed);
+  return [...lines.filter((line) => line !== ''), ...(more ? ['    or under another reason, a line of its own with the new number'] : [])];
 }
 
 /** What to do about it, for a reader who has never seen the list. Empty when nothing is wrong. */
 export function message({ miscounts, stale }: Leftovers, list: readonly Entry[], base: string): string {
-  const paste = (wrong: readonly Miscount[]): string[] => [...new Set(wrong.map(({ file }) => file))].flatMap((file) => finished(file, miscounts.filter((one) => one.file === file), list));
   const more = miscounts.filter(({ lines, listed }) => lines.length > listed);
   const fewer = miscounts.filter(({ lines, listed }) => lines.length < listed);
   const out: string[] = [];
@@ -267,17 +263,18 @@ export function message({ miscounts, stale }: Leftovers, list: readonly Entry[],
       `  ${base}, in words and without its number.`,
       '- It may stay if it is a sample of a made-up project, if it names something of',
       '  another project, or if its digits name no document. Then it goes on the list,',
-      "  tests/leave-alone.ts, under that reason, and the file's line there becomes:",
-      ...paste(more),
+      '  tests/leave-alone.ts, under that reason.',
     );
   }
   if (fewer.length > 0) {
     out.push(
       'The list, tests/leave-alone.ts, has numbers that are gone:',
       ...fewer.map(({ file, id, lines, listed }) => `  ${file} has ${lines.length === 0 ? `no ${id}` : times(id, lines.length)}, the list ${times(id, listed)}.`),
-      "The file's line there becomes:",
-      ...paste(fewer),
     );
+  }
+  if (miscounts.length > 0) {
+    const files = [...new Set([...more, ...fewer].map(({ file }) => file))];
+    out.push('The finished line of each file on the list:', ...files.flatMap((file) => finished(file, miscounts.filter((one) => one.file === file), list)));
   }
   if (stale.length > 0) out.push('The list, tests/leave-alone.ts, does not fit the repository:', ...stale.map((line) => `  ${line}`));
   return out.join('\n');
