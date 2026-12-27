@@ -151,6 +151,12 @@ describe('the workflows the guides show', () => {
     expect(shown.filter((use) => pinOf(use.written) === null).map((use) => `${use.where}: ${use.written}`)).toEqual([]);
   });
 
+  // The guides' pins are compared by version, so they need all three numbers.
+  // An action that has no tag but a short one, such as `v2`, may run here.
+  it('are held to workflows that pin every action to a commit too, with a tag beside it', () => {
+    expect(run.filter((use) => !/@[0-9a-f]{40} # v\d+(?:\.\d+)*$/.test(use.written)).map((use) => `${use.where}: ${use.written}`)).toEqual([]);
+  });
+
   it('pin each action at the major the workflows here run, and never ahead of them', () => {
     const faults = shown.flatMap((use) => {
       const { action, pin } = pinOf(use.written) ?? { action: '', pin: '' };
