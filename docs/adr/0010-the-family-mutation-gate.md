@@ -147,6 +147,13 @@ Each is recorded beside its line, one at a time, with its reason, in one of two 
 - Before a release the release workflow's full run must show nothing new; a new one is killed,
   recorded beside its line, or added to the baseline in a pull request before the tag.
 
+*Amended 2026-12-26*: a release has a second full run, made on the tag. Each
+tool's release workflow starts when its version's tag is pushed, runs every
+mutant of the tagged commit, and packs nothing while one is new. Each tool
+decided so on 2026-12-06, in its own ADR on releases. The full run before the
+tag stays, by hand, on main or on the release's branch, so that a new one is
+found before there is a tag.
+
 ### A worker's crash in a full run
 
 A vitest worker that the system kills, or that exits under a mutant, leaves that mutant a
