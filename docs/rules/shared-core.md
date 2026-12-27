@@ -132,13 +132,12 @@ which build their own SARIF log; unchecked: what a tool does with the answer
 **LF, CRLF and a lone CR end a line, in every tool but spec-brief.**
 
 **Status:** active  
-**Check:** `tests/text.test.ts`, "the line table"; `line-anchors.test.ts` in
-spec-guard, `markdown.test.ts` and `release-account.test.ts` in spec-graph,
-`answers.test.ts` in spec-harness; `rules.test.ts` in spec-brief, for its lone
-CR; not so in spec-guard, for where a line comment ends and for the lines of
-imports in JavaScript and TypeScript, and in spec-harness, for the lines of
-the allowed signers; unchecked: the lines `cites` names in spec-guard, and
-those of unread front matter in spec-harness
+**Check:** `tests/text.test.ts`, "the line table"; `line-anchors.test.ts` and
+`line-ends.test.ts` in spec-guard, `markdown.test.ts` and
+`release-account.test.ts` in spec-graph, `answers.test.ts` in spec-harness;
+`rules.test.ts` in spec-brief, for its lone CR; not so in spec-harness, for
+the lines of the allowed signers; unchecked: the lines `cites` names in
+spec-guard, and those of unread front matter in spec-harness
 
 - **`text`** counts `\n`, `\r\n` and a lone `\r` as a line's end, as
   CommonMark does, and that is the count every tool but spec-brief reports
