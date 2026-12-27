@@ -348,12 +348,11 @@ the two run side by side.
   language and gives its status in English, except for words that the
   repository names itself in spec-brief's `status` setting
   ([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)).
-- **The output is not frozen yet.** The tools are before 1.0; from round
-  28's batch (spec-brief 0.14.0, spec-graph 0.25.0, spec-guard 0.34.0,
-  spec-harness 0.25.0), two consecutive minor releases keep their JSON fields
-  and exit codes, and a new rule arrives first as a warning or behind an
-  option ([ADR-0009](adr/0009-versions-before-1-0.md)). Since round 30
-  the JSON documents of the four tools open with the same fields
+- **The output is not frozen.** The tools are before 1.0: a minor release may
+  change JSON fields and exit codes, and its CHANGELOG says so. A new rule
+  arrives first as a warning or behind an option
+  ([ADR-0009](adr/0009-versions-before-1-0.md)). Since round 30 the JSON
+  documents of the four tools open with the same fields
   ([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
 
 ## Measured
