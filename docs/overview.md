@@ -367,12 +367,12 @@ than repeating it, so that a release cannot leave a copy behind.
 - **Mutation testing**: each repository runs every mutant with Stryker in
   GitHub Actions every Monday, and a tool before each release too. Such a run
   fails for an undetected mutant that the repository's baseline does not hold
-  ([full-run-weekly](rules/mutation-gate.md#full-run-weekly)), and a pull
-  request for one of the lines it changes
+  ([full-run-weekly](rules/mutation-gate.md#full-run-weekly)). A pull request
+  fails for a mutant of a line it changes that is undetected and unexplained
   ([changed-lines-gated](rules/mutation-gate.md#changed-lines-gated)). The
   score is reported and fails nothing. Each tool's README gives the one a
-  recent run measured and links the tool's own decision on it, and the
-  workflow's runs on main are the runs themselves, the newest first.
+  recent run measured and links the tool's own decision on it. The last column
+  lists the full runs, the newest first.
 
 | Repository | The score | The full runs of main |
 | --- | --- | --- |

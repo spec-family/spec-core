@@ -415,8 +415,10 @@ what to set
 **Status:** active  
 **Check:** unchecked: for each departure that a check in these documents
 names, a reviewer looks for the tool's record of why, and in each AGENTS.md
-for the link, which in spec-graph, spec-brief and spec-harness leads to
-[full-package-names](tool-releases.md#full-package-names) alone
+for the link; not so in the four tools, whose link still leads to the numbered
+document these rules came from, and in spec-graph, spec-brief and spec-harness
+to its section on names alone, which is here
+[full-package-names](tool-releases.md#full-package-names)
 
 Each tool's AGENTS.md links to the family's contract in spec-core - the rules
 on [how a tool runs](tool-runs.md), [what it writes](tool-output.md), the

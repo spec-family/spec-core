@@ -4,7 +4,8 @@
  * Each module is copied on its own, so a module may import only the modules
  * its manifest entry says it needs, and nothing from outside the library - not
  * even `node:`, which would tie a pure function to one runtime and hide I/O in
- * code every tool trusts not to do any. [[module-dependencies-declared]] and [[nothing-imported-from-outside]].
+ * code every tool trusts not to do any ([[module-dependencies-declared]],
+ * [[nothing-imported-from-outside]]).
  */
 
 import { readdirSync, readFileSync } from 'node:fs';

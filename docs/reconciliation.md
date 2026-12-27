@@ -2,9 +2,9 @@
 
 A title names a section of the old document, since most of them were divided.
 A row is one section and one place its text went to. The old documents are in
-`docs/adr/`, and their text is the one at commit `548d8df`. Later dated
-paragraphs changed a sentence above them. Each went, with that sentence, to
-one of the rules that its section has rows for.
+`docs/adr/`. A row names a section as it stood at commit `548d8df`; the
+paragraphs dated after that changed a sentence above them. Each went, with
+that sentence, to one of the rules that its section has rows for.
 
 - `Verbatim` is `yes` where the rule has every sentence of that section that
   went to it, word for word. Where it is `no`, the reason counts the sentences

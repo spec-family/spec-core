@@ -291,7 +291,7 @@ export function verdict(measured, left = LEFT, report = undefined) {
   const passed = measured.sites <= left;
   const message = passed
     ? `${measured.sites} under an \`as\`, and ${left} recorded as left.`
-    : `${measured.sites} under an \`as\`, and ${left} recorded as left: a mutation run does not mutate the ${measured.sites - left} more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (nothing-measured-under-as).`;
+    : `${measured.sites} under an \`as\`, and ${left} recorded as left: a mutation run does not mutate the ${measured.sites - left} more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (the rule nothing-measured-under-as in docs/rules/mutation-gate.md).`;
   return { passed, lines, message };
 }
 

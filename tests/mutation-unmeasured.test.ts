@@ -214,7 +214,7 @@ describe('the gate', () => {
     const over = verdict(measured, TOTAL - 1);
     expect(over.passed).toBe(false);
     expect(over.message).toBe(
-      `${TOTAL} under an \`as\`, and ${TOTAL - 1} recorded as left: a mutation run does not mutate the 1 more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (nothing-measured-under-as).`,
+      `${TOTAL} under an \`as\`, and ${TOTAL - 1} recorded as left: a mutation run does not mutate the 1 more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (the rule nothing-measured-under-as in docs/rules/mutation-gate.md).`,
     );
     expect(over.lines[0]).toBe(`2 sources, 11 \`as\` expressions and enums, outermost only; 9 of them stand over ${TOTAL} places a mutator applies.`);
     // The most first, so the expression that hides the most is the first read.
@@ -359,8 +359,8 @@ describe('this repository', () => {
  * verdict, such as one that keeps the test files from loading. It leaves out
  * every mutant of its mutators on its line, killed ones too, so the line is
  * written to make no other, and it names one mutator. An equivalent mutant
- * has no mark, but for the one in scan.ts: its line is written to make none,
- * and where every way makes one ([[equivalent-written-out-first]]) it takes a
+ * has no mark, but for the one in scan.ts. A line is written to make none, and
+ * where every way makes one ([[equivalent-written-out-first]]) the mutant takes a
  * precise `// mutation-equivalent` comment, which leaves out that mutant alone
  * ([[equivalent-has-its-comment]]). So each is held to that form,
  * each must leave out a mutant that Stryker makes there, what each file's

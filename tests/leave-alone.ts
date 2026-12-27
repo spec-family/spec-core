@@ -20,7 +20,7 @@
 
 import type { Entry } from './numbered-ids.js';
 
-/** The last commit whose rules stand in the numbered ADRs. A link to one of spec-core's ADRs, or to the table of where they went, shows it there. */
+/** The last commit that changed a numbered ADR. A link to one of spec-core's ADRs, or to the table of where they went, shows it there. */
 export const BASE = 'ad26cd8d38673a1e048352ea93a474b0866b6d7a';
 
 export const LIST: readonly Entry[] = [

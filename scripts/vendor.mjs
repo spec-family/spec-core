@@ -12,7 +12,7 @@
  * keeps `VENDOR.json` beside the copies: the commit they came from and the
  * SHA-256 of every file. The tool's own test recomputes the hashes, so an edit
  * made to a copy in place fails that tool's build rather than drifting from
- * every other copy. [[copied-and-verified-by-hash]]. spec-core's
+ * every other copy ([[copied-and-verified-by-hash]]). spec-core's
  * LICENSE goes beside them too: the tool's package carries the compiled
  * copies, so it ships that notice.
  *
