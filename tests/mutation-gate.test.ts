@@ -1138,6 +1138,30 @@ describe('the report', () => {
     expect(plain.summary['errors']).toHaveLength(1);
   });
 
+  it('fails either gate on a mutant left Pending, as on any error, where the plain report lists it', () => {
+    const left = { status: 'Pending', mutant: 'src/a.ts:2:18 ArithmeticOperator → 0', reason: null };
+    const gated = report(run([{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Pending' }]), '--gate');
+    expect(gated.status).toBe(1);
+    expect(gated.summary['verdict']).toBe('fails: 1 mutant(s) that ended in an error, with no verdict');
+    expect(gated.summary['errors']).toEqual([left]);
+    expect(gated.text).toContain('Pending src/a.ts:2:18 ArithmeticOperator → 0');
+    // No entry of a baseline holds it, a crash's or a clock's of its key among them.
+    const scheduled = run([{ m: at(2), status: 'Pending' }], { scope: 'full' });
+    const baseline = join(scheduled.plan, '..', 'mutation-baseline.json');
+    const entry = { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '2', replacement: '0', count: 1 };
+    writeFileSync(baseline, JSON.stringify({ schemaVersion: 2, entries: [{ ...entry, kind: 'crash' }, { ...entry, kind: 'clock' }] }));
+    const weekly = report(scheduled, '--baseline', baseline, '--gate-baseline');
+    expect(weekly.status).toBe(1);
+    expect(weekly.summary['verdict']).toBe('fails: 1 mutant(s) that ended in an error, with no verdict');
+    const plain = report(run([{ m: at(2), status: 'Pending' }]));
+    expect(plain.status).toBe(0);
+    expect(plain.summary['errors']).toEqual([left]);
+    // A planned mutant no shard reports is a problem of the run, and is named there alone.
+    const missing = report(run([{ m: at(1), status: 'Killed' }], { mutants: [at(1), at(2)] }), '--gate');
+    expect(missing.summary['verdict']).toBe('fails: the run does not stand');
+    expect(missing.summary['errors']).toEqual([]);
+  });
+
   it('passes a scope that holds no mutant', () => {
     expect(report(run([]), '--gate').status).toBe(0);
   });
@@ -1251,6 +1275,25 @@ describe('the report', () => {
       { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '1', replacement: '0', kind: 'unexplained', count: 1 },
       { file: 'src/a.ts', mutator: 'ArithmeticOperator', original: '2', replacement: '0', kind: 'crash', count: 1 },
     ]);
+  });
+
+  it("lists a worker's crash as read against no baseline where the file named is missing or cannot be read, and fails it all the same", () => {
+    const cases: Array<[string | undefined, string]> = [
+      [undefined, 'fails: 1 mutant(s) that ended in an error, with no verdict and 2 undetected mutant(s) new against the baseline, 1 of them worker crash(es)'],
+      ['{ "schemaVersion": 2 }', 'fails: the run does not stand'],
+    ];
+    for (const [text, verdict] of cases) {
+      const { dirs, baseline } = crashed([]);
+      if (text === undefined) rmSync(baseline);
+      else writeFileSync(baseline, text);
+      const weekly = report(dirs, '--baseline', baseline, '--gate-baseline');
+      expect(weekly.status, text).toBe(1);
+      expect(weekly.summary['verdict'], text).toBe(verdict);
+      expect(weekly.summary['crashes'], text).toEqual([{ ...crashAt2, held: null }]);
+      expect(weekly.summary['baseline'], text).toMatchObject({ present: false, known: 0 });
+      expect(weekly.text, text).toContain('no baseline read: src/a.ts:2:18 ArithmeticOperator → 0');
+      expect(weekly.text, text).not.toContain('not held');
+    }
   });
 
   it("merges the shards into one Stryker report, each test once and each mutant's tests mapped to it", () => {
@@ -1381,6 +1424,33 @@ describe('a stop on time alone', () => {
     expect(merged.files['src/a.ts']!.mutants[1]!['confirm']).toEqual({ first: { status: 'Timeout', statusReason: null }, factor: 4, outcome: 'rerun' });
     // No rerun report: a confirm pass stopped at its step's limit.
     expect(statuses(mergeConfirmed(first, undefined, set, CONFIRM_FACTOR))).toEqual([['0', 'Killed', undefined], ['1', 'Timeout', 'unfinished'], ['2', 'Timeout', 'unfinished']]);
+  });
+
+  it("names the rerun's tests as the shard's report lists them, though the confirm pass numbered them afresh", () => {
+    const test = (id: string, name: string, line: number) => ({ id, name, location: { start: { line, column: 3 } } });
+    const named = (report: StrykerReport, tests: Array<ReturnType<typeof test>>, mutants: Array<Record<string, unknown>>): StrykerReport => ({
+      ...report,
+      files: { 'src/a.ts': { ...report.files['src/a.ts']!, mutants: report.files['src/a.ts']!.mutants.map((m, n) => ({ ...m, ...mutants[n] })) } },
+      testFiles: { 'tests/a.test.ts': { tests } },
+    });
+    // Two rows of one table share a name and stand at two places; the confirm pass counts from the other end.
+    const first = named(shardReport([{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Timeout' }]), [test('0', 'row', 3), test('1', 'row', 5), test('2', 'other', 7)], [
+      { killedBy: ['0'], coveredBy: ['0', '1', '2'] },
+      { killedBy: [], coveredBy: ['1', '2'] },
+    ]);
+    const second = named(shardReport([{ m: at(1), status: 'Killed' }, { m: at(2), status: 'Killed' }]), [test('0', 'late', 9), test('1', 'other', 7), test('2', 'row', 5), test('3', 'row', 3)], [
+      { killedBy: ['3'], coveredBy: ['1', '2', '3'] },
+      { killedBy: ['2'], coveredBy: ['0', '1', '2', '3'] },
+    ]);
+    const merged = mergeConfirmed(first, second, confirmSet(first, new Set()), CONFIRM_FACTOR);
+    // The first pass's tests keep their ids, and the one only the confirm pass lists has one of its own.
+    expect(merged['testFiles']).toEqual({ 'tests/a.test.ts': { tests: [test('0', 'row', 3), test('1', 'row', 5), test('2', 'other', 7), test('3', 'late', 9)] } });
+    expect(merged.files['src/a.ts']!.mutants.map((m) => [m['id'], m['status'], m['killedBy'], m['coveredBy']])).toEqual([
+      ['0', 'Killed', ['0'], ['0', '1', '2']],
+      ['1', 'Killed', ['1'], ['3', '2', '1', '0']],
+    ]);
+    // With no confirm pass the report's tests stay as they were.
+    expect(mergeConfirmed(first, undefined, confirmSet(first, new Set()), CONFIRM_FACTOR)['testFiles']).toEqual(first['testFiles']);
   });
 
   it('counts each kill by what it rests on', () => {

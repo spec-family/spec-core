@@ -301,8 +301,9 @@ that two mutants of one key fail, and that the maintainer reads a change to
 
 **Status:** active  
 **Check:** `tests/mutation-gate.test.ts`, "the shards' tests merged", "the
-report"; not so in the tests named for a mutant that was rerun, which have the
-other run's numbers
+report", "a stop on time alone"; not so in the four tools until their next
+copy of the scripts, for the tests named for a mutant that was rerun, which
+have the other run's numbers
 
 - The report merges the shards and checks every planned mutant appears once,
   from its shard. It writes `summary.md` for the job's summary, `summary.json`
@@ -359,10 +360,11 @@ the gate runs"; unchecked: the run by hand before a tag
 
 **Status:** active  
 **Check:** `tests/mutation-gate.test.ts`, "a worker that crashed", "the
-comments the plan reads", "the report"; not so in two cases: a mutant left
-Pending is counted and fails no run, where the rule calls it an error (Stryker
-10.1.1 writes none into a finished report), and a crash is listed as
-`not held` where the baseline named is not there
+comments the plan reads", "the report"; not so in the four tools until their
+next copy of the scripts, in two cases: a mutant left `Pending` is counted and
+fails no run, where the rule calls it an error (Stryker 10.1.1 writes none
+into a finished report), and a crash is listed as `not held` where the
+baseline named is not there
 
 A vitest worker that the system kills, or that exits under a mutant, leaves
 that mutant a RuntimeError with no verdict. Stryker restarts the worker and

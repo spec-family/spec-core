@@ -7,6 +7,19 @@ copies a module names the spec-core commit in its own changelog.
 
 ### Changed
 
+- **The report of a mutation run says what its rules say, in three
+  places.** A mutant that was rerun names the tests that killed and cover it
+  (`killedBy`, `coveredBy`) as the shard's report lists them, where it had
+  the rerun's own numbers, which stood for other tests. A mutant left
+  `Pending` is an error with no verdict, listed in `errors`, and fails the
+  gate and a full run with `gate-baseline` as every error does; it was
+  counted and failed no run, and Stryker 10.1.1 writes none into a finished
+  report. A worker's crash is listed as `no baseline read`, and its `held` is
+  `null`, where the baseline named is missing or cannot be read, not as
+  `not held` and `false`. No flag, exit code or name of a field changes.
+  Development only: no module a tool ships changes. Upgrading: re-vendor
+  `mutation` and move the workflow pin with it.
+
 - **`records`: an `id` that repeats a file's name changes nothing unless
   the name took a foreign number**
   ([the record](docs/records/2026-12-13-one-grammar-for-record-names.md),
