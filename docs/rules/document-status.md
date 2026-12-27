@@ -251,8 +251,10 @@ that nothing is written anywhere else
   into a document.
 
   An answer that one tool keeps of another, to give it again while everything
-  it was made of reads the same, is state of the same kind: outside the
-  working tree, removed at any time with no answer changing.
+  it was made of reads the same
+  ([kept-answers-list-inputs](tool-output.md#kept-answers-list-inputs)), is
+  state of the same kind: outside the working tree, removed at any time with
+  no answer changing.
 
 ## lifecycle-words
 
