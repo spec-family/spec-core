@@ -48,6 +48,15 @@ which of them a patch may carry.
   the minor wins: a crash fixed so that the run now ends with another failing
   exit code, as 0.13.1's did, is a minor.
 
+  *Amended 2026-12-24*: **a security fix is the one exception to both
+  lists**: it goes out as a patch of the latest minor, even where a run that
+  passed then fails. Its entry stands under *Security* and ends with an
+  `Upgrading:` line that says what can now fail. So a patch that `^0.17.0`
+  takes can turn a run red for a security fix, and for nothing else; and of
+  the patches a repository reads what stands under *Security*. The same holds
+  after 1.0. A security fix that has a rule report more has no warning before
+  it, as any other fix that does.
+
 So `^0.17.0`, npm's default for an install, takes only releases that cannot
 turn a run red, and a minor is the one upgrade a user reads before taking.
 
@@ -78,9 +87,9 @@ turn a run red, and a minor is the one upgrade a user reads before taking.
 
   *Amended 2026-12-24*: **an entry opens with a bold sentence that says what
   changes for a user**; what a user needs for the upgrade follows, and the
-  rest is in the document it links to. An entry under *Breaking* or *Changed*
-  that asks something of a user ends with an `Upgrading:` line saying what to
-  do.
+  rest is in the document it links to. An entry under *Breaking*, *Changed*
+  or *Security* that asks something of a user ends with an `Upgrading:` line
+  saying what to do.
 
 - **spec-core has no versions.** It is not published (ADR-0001); its
   CHANGELOG says what a tool's next copy brings, and the tool's release that

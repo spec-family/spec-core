@@ -225,13 +225,69 @@ of the installed file.
 
 ## CI
 
-The jobs below are written for spec-guard 0.38.0, spec-brief 0.18.0,
-spec-graph 0.32.0 and spec-harness 0.30.0, all of 2026-12-22, and later
-ones; each tool's CHANGELOG says what an older release does otherwise.
+The jobs below are written for spec-harness 0.30.1 of 2026-12-27, spec-guard
+0.39.0 and spec-graph 0.32.1, both of 2026-12-23, spec-brief 0.18.0 of
+2026-12-22, and later ones; each tool's CHANGELOG says what an older release
+does otherwise.
 
 Each of the releases below can fail a run that passed under the one before
 it. Read those newer than the release you upgrade from:
 
+- **spec-harness 0.30.1**, a security fix. A ruling that no allowed signer had
+  written or approved could count, in every version from 0.1.0 to 0.30.0, where
+  the base branch has an allowed-signers file. Its
+  [CHANGELOG](https://github.com/spec-family/spec-harness/blob/main/CHANGELOG.md)
+  says how to check a round that is already merged, and has every case of what
+  follows.
+  - A ruling counts only where a signed commit holds its row and names it: a
+    line of the message begins with `ruling <id>: allow`, as in the command
+    that `rule` prints. Run `spec-harness rulings` on the branches in progress:
+    a ruling that no longer counts is listed with the reason, and `audit` fails
+    on a round that needed it. Read its row before you sign it again, since it
+    may be one that nobody signed. For a genuine one, change a word of its note
+    and commit the brief signed, with that line in the message.
+  - The hook holds a write where git gives it no answer, and says why; before,
+    the write went ahead. If you use Codex, Cursor, Gemini CLI or Devin, run
+    `spec-harness init --write` again, which writes their hook's line anew;
+    `doctor` names an old one. It fails a `PreToolUse` entry for Claude Code
+    whose `timeout` is 45 to 49 seconds: give it 60, as `init` does.
+  - `audit --base` measures a round by the configuration and the brief on the
+    base, no longer by the round's own copy. It fails where a setting that
+    measures the round differs, `harness-config-changed` and
+    `brief-config-changed`, where the branch names another brief on the base,
+    `brief-replaced`, and where the round changed a file that the brief on the
+    base protects, `archive/protected-file`. If the base changed since, take it
+    in. If the round did, merge that change first. A signed ruling allows a
+    protected file and either configuration as well, that of spec-brief only
+    where it is bound to the content, `rule --allow --bind`. Merge what
+    `spec-harness init --write` writes before the first round.
+  - `audit --if-round` no longer passes the branch that archived its brief
+    unread: what the round changed, its rulings and its dependencies can fail
+    it, as a live round's do.
+  - `audit` exits `2` where it cannot write to the checkout. It does so too
+    where a tag and the base branch have one name and are two commits, so name
+    the base in full, as `refs/remotes/origin/main`, and where the branch may
+    mean two briefs on the base, so name the brief with `--brief`.
+- **spec-guard 0.39.0** finds code that 0.38.0 took for part of a comment or a
+  string, so an absence, count or import rule can fail on it, and `cites` can
+  report an id in a comment it had missed. Remove what a rule finds or, where
+  it may stay, raise the `expected`, the `max` or the baseline entry that did
+  not count it. Correct an id that `cites` reports.
+  - A line comment ends where its language ends a line: at a lone CR in most
+    languages, at U+2028 and U+2029 too in JavaScript and TypeScript, and at
+    those and U+0085 in C#. Where the compilers of a language disagree, as
+    those of C, C++ and SQL do, the text after a lone CR counts as code. If
+    your compiler reads that text as comment, delete the character; do not
+    turn it into a line end, which makes the text code. Most editors do not
+    show U+0085, U+2028 and U+2029.
+  - A JavaScript string that a backslash continues over a CRLF is read to its
+    end, and the code after it is read as code.
+  - An apostrophe in a C# directive, as in `#region it's`, no longer hides
+    each `using` below it. Write the directive without the apostrophe: an
+    import rule over the file fails under `--strict` while it is there.
+  - A `min` or an `expected` fails where only a `#` comment in a script whose
+    `#!` line runs `php` met it, or an empty match after a lone CR that ends
+    the file. Lower the number, or name what the code has.
 - **spec-guard 0.38.0**, under either grammar.
   - A `<!-- @...` comment left open over a rule fails the run,
     `invalid-directive`, whatever its kind: an `@assert` rule,
@@ -346,26 +402,25 @@ The jobs below rely on that, and on `premises` writing a forge's format.
 
 `spec-harness audit` reports on the round as a whole: what spec-brief's
 archive would refuse, the brief's goals and premises run through spec-guard,
-the rulings whose signatures do not verify, and the dependencies and install
-scripts the round added. It measures them from the base, so its job fetches
-the base with its history - `fetch-depth: 0` on GitHub, `GIT_DEPTH: 0` on
-GitLab. The base and the allowed signers vouch for the round, so the round
-does not choose them: `--base` names the branch the change merges into, as
-the forge names it, and spec-harness reads the base and the signers from the
-configuration there, not from the round's own `.spec-harness.json`.
-`--require-measured` fails a run that could not measure the round, or
+the rulings that do not count, and the dependencies and install scripts the
+round added. It measures them from the base, so its job fetches the base with
+its history - `fetch-depth: 0` on GitHub, `GIT_DEPTH: 0` on GitLab. What
+measures the round is not for the round to choose: `--base` names the branch
+the change merges into, as the forge names it, and spec-harness reads the
+configuration, the allowed signers and the brief there, not in the round's own
+copy. `--require-measured` fails a run that could not measure the round, or
 measured it by what the round can change. The branch name goes through an
 environment variable, never into the command line, where a name could run as
-a command. A job that runs
-on every branch also runs where no round is: on the base, and on a branch
-that names no brief. `--if-round` passes that run, with one line and exit
-`0`, where `audit` alone exits `2` for want of a brief. It passes a round's
-last pull request the same way, whose branch archived the brief it names:
-`spec-brief archive` checked the round when it archived it
-([the tutorial, step 10](tutorial.md#10-archive-and-merge)). A branch that
-names any other brief is audited as it is without the flag, and one that
-names a brief spec-brief does not list, or archived before the branch, or
-more than one brief it lists, still exits `2`
+a command. A job that runs on every branch also runs where no round is: on the
+base, and on a branch that names no brief. `--if-round` passes that run, with
+one line and exit `0`, where `audit` alone exits `2` for want of a brief. A
+round's last pull request, whose branch archived the brief it names
+([the tutorial, step 10](tutorial.md#10-archive-and-merge)), is audited in
+part: the brief's assertions and open tasks are not looked at again, and what
+the round changed, its rulings and its dependencies are. A branch that names
+any other brief is audited as it is without the flag, and one that names a
+brief spec-brief does not list, or archived before the branch, or more than
+one brief it lists, still exits `2`
 ([spec-harness's reference](https://github.com/spec-family/spec-harness/blob/main/docs/reference/audit.md)).
 [`doctor`](#doctor-an-optional-step) has what each forge's checkout
 fetches.
@@ -637,12 +692,12 @@ a Premium feature.
 
 ### 3. Give the agent and the person different identities
 
-A ruling counts only when signed by a key in the base branch's allowed
-signers; keep the agent's account away from that key, or use a FIDO2 key
-(`ed25519-sk`) whose signature needs a touch. On the forge, the agent works
-from an account of its own that can push branches and open merge requests
-but not merge them: on GitLab the Developer role, on GitHub an account the
-branch protection above holds to pull requests.
+A ruling counts only where a commit signed by a key in the base branch's
+allowed signers names it; keep the agent's account away from that key, or use
+a FIDO2 key (`ed25519-sk`) whose signature needs a touch. On the forge, the
+agent works from an account of its own that can push branches and open merge
+requests but not merge them: on GitLab the Developer role, on GitHub an
+account the branch protection above holds to pull requests.
 
 ### 4. Keep the two human gates
 
@@ -652,14 +707,16 @@ agent's, and every step of it is checked.
 
 ### Merge settings that keep rulings
 
-A ruling counts while the commit that last changed its row carries the
-person's signature ([ADR-0006](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
-A merge that rewrites the round's commits drops it: the row then belongs to a
-commit the forge made, unsigned or signed with the forge's own key, which no
-allowed signers file lists. Rulings verify on the branch before the merge, so
-run `spec-harness audit` and `spec-brief archive` there, as the
-[tutorial](tutorial.md) does; after the merge they verify on the base branch
-only where the merge kept the commits.
+A ruling counts where a commit that carries the person's signature holds its
+row and names it, with a line of the message that begins with
+`ruling <id>: allow` ([ADR-0006](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0006-a-ruling-is-a-signed-commit.md)).
+A merge that rewrites the round's commits leaves that commit behind: the row
+then belongs to one the forge made, unsigned or signed with the forge's own
+key, which no allowed signers file lists. Rulings are verified on the branch
+before the merge, so run `spec-harness audit` and `spec-brief archive` there,
+as the [tutorial](tutorial.md) does. Only a merge that kept the commits leaves
+the signed ones in the base branch's history, where a ruling of a live brief
+still counts, and where the signatures of a closed round can be checked later.
 
 | Forge | Keeps the signature | Drops it |
 | --- | --- | --- |
@@ -673,8 +730,11 @@ only where the merge kept the commits.
   *Squash commits when merging* set to **Do not allow**, and *Enable automatic
   rebase prior to merge* off.
 
-A rebase on a workstation re-creates the commits too: the ruling counts again
-once the person signs the rewritten commit that holds its row.
+A rebase on a workstation writes the commits anew too: a ruling counts again
+once the person signs the new commit that holds its row and names it. For a
+squash, begin a line of the message with `ruling <id>: allow` yourself: the
+message git writes for `git merge --squash` indents that line, and an indented
+one names nothing.
 
 ## What the tools do not do
 

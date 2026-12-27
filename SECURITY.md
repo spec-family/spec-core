@@ -14,9 +14,11 @@ and it is fixed where those tools are fixed:
 | The latest minor release of each tool on npm (spec-brief, spec-graph, spec-guard, spec-harness) that copies the module | yes, in a patch release that copies the fix |
 | Any older minor of a tool | no |
 
-A tool's patch release cannot turn a passing run red under the family's
-[versions policy](docs/adr/0009-versions-before-1-0.md). Older minors get no
-fixes: to take one, upgrade the tool to its latest minor.
+A security fix goes out as a patch release even where it turns a passing run
+red, the one exception of the family's
+[versions policy](docs/adr/0009-versions-before-1-0.md); its entry in the
+tool's CHANGELOG says what can now fail. Older minors get no fixes: to take
+one, upgrade the tool to its latest minor.
 
 ## Reporting a vulnerability
 
