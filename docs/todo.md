@@ -560,26 +560,21 @@ then no longer says "not so in …", and this entry is deleted.
 
 [changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
 has the opening of a CHANGELOG promise nothing that its history does not keep.
-Three promises are not kept:
+Two promises are not kept:
 
 - Those of spec-brief, spec-graph and spec-harness say that a JSON field is
-  removed only after a release that warns of it. spec-brief 0.16.0, spec-graph
-  0.27.0 and spec-harness 0.27.0 removed fields without one.
+  announced a minor release before it is removed or renamed, and do not say
+  from which release on. spec-brief 0.16.0, spec-graph 0.27.0 and spec-harness
+  0.27.0 removed or renamed fields that no release had announced. None of the
+  three has removed or renamed a field since.
 - That of spec-guard says that each entry under *Changed* says what to do when
   upgrading. Eleven of them since 0.17.0 do not, nearly all because there is
   nothing to do.
-- Those of spec-brief, spec-graph and spec-guard say that no patch can turn a
-  run red. A security fix can
-  ([version-says-what-changes](rules/tool-releases.md#version-says-what-changes)).
-  `SECURITY.md` of spec-graph says the same as its CHANGELOG, and spec-guard's
-  `AGENTS.md`, `CONTRIBUTING.md` and
-  [record of its releases](https://github.com/spec-family/spec-guard/blob/636338afd3ee167ab53be04b481e769a0d35fe4b/docs/adr/0019-releases-are-staged-by-ci.md)
-  repeat the two lists without the exception.
 
-It is done when every place named in the third point has the exception, and
-the first three openings say of a JSON field what
+It is done when the first three openings say from which release on a JSON field
+goes only as
 [deprecated-before-removed](rules/tool-releases.md#deprecated-before-removed)
-says, and from which release on, and spec-guard's says of its entries what
+says, and spec-guard's says of its entries what
 [changelog-states-the-policy](rules/tool-releases.md#changelog-states-the-policy)
 says. The check of `changelog-states-the-policy` then no longer says "not so
 in …", and this entry is deleted.
@@ -986,46 +981,6 @@ or a record says why they stay fixed and those three say what was measured. The
 check of
 [clock-timeout-never-caught](rules/mutation-gate.md#clock-timeout-never-caught)
 then no longer says "not so in …", and this entry is deleted.
-
-## load-failure-is-an-error
-
-**Correct what two tools say of a test file that fails to load.**
-
-**Next:** when `AGENTS.md` or `CONTRIBUTING.md` of spec-guard or spec-graph next
-changes
-
-Stryker reports a mutant that stops a test file loading as an error since its
-10.1, and
-[load-failure-gets-a-test](rules/mutation-gate.md#load-failure-gets-a-test) no
-longer asks that a static survivor is written into the source by hand first. Two
-tools still say otherwise:
-
-- spec-guard: `AGENTS.md` and `CONTRIBUTING.md` say that a test file that fails
-  to load counts as a survivor. `docs/adr/0003-mutation-testing.md` has static
-  mutants verified by hand and not by a sweep, and so has the reason of its
-  `@assert-present` for `scripts/mutation-regex.mjs`.
-- spec-graph: `AGENTS.md` and `CONTRIBUTING.md` say that such a mutant reads as
-  survived, and `CONTRIBUTING.md` has whoever meets a survivor that Stryker
-  marks static write it in first.
-
-It is done when neither tool says so any more, but in a record of its day, and
-this entry is deleted.
-
-## mutation-scripts-next-copy
-
-**Take the note on the four tools out of two rules.**
-
-**Next:** when the last of the four tools takes its next copy of
-`scripts/mutation/`
-
-The checks of
-[report-counts-each-once](rules/mutation-gate.md#report-counts-each-once) and
-[worker-crash-allowlist](rules/mutation-gate.md#worker-crash-allowlist) say what
-is not so in the four tools until they copy the scripts again.
-
-It is done when spec-brief, spec-graph, spec-guard and spec-harness have that
-copy. The two checks then no longer say "not so in the four tools", and this
-entry is deleted.
 
 ## unread-baseline-in-the-summary
 

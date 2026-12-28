@@ -232,10 +232,10 @@ security fix.
 
 **Status:** active  
 **Check:** unchecked: the release review; not so in the openings: those of
-spec-brief, spec-graph and spec-harness promise a warning before a JSON field
-goes, and that of spec-guard that each entry under *Changed* says what to do;
-those of spec-brief, spec-graph and spec-guard say that no patch can turn a
-run red
+spec-brief, spec-graph and spec-harness promise that a JSON field is announced
+a minor release before it goes, without saying from which release on, and that
+of spec-guard promises that each entry under *Changed* says what to do when
+upgrading
 
 - **The CHANGELOG says so.** Each tool's CHANGELOG opens with the policy on
   versions ([version-says-what-changes](#version-says-what-changes)) in two or

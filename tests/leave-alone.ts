@@ -98,7 +98,7 @@ export const LIST: readonly Entry[] = [
   {
     why: "An ADR of another tool, named in a comment or a todo. It stands until that tool's own decisions have names.",
     ids: {
-      'docs/todo.md': 'ADR-0010, ADR-0004, adr/0003-mutation-testing',
+      'docs/todo.md': 'ADR-0010, ADR-0004',
       'scripts/mutation-unmeasured.mjs': 'ADR-0003',
       'src/jsonrpc/mcp.ts': 'ADR-0012',
       'src/markdown/registers.ts': 'ADR-0009',
