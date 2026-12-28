@@ -65,16 +65,12 @@ jobs:
       # resolves (spec-graph), and every record, rule or todo a code comment
       # cites as `[[name]]` is there, once (spec-guard). bash on every image:
       # in PowerShell a first command that fails does not end the step.
-      # The two configuration files take no comment, so what they leave out,
-      # and why, is here:
-      # - .spec-graph.json, `docs/adr/**`: the ten numbered ADRs cite the
-      #   tools' own ADRs by number, which no document here has. A link into
-      #   the folder is a warning, and its anchor is not checked.
-      # - .spec-guard.json, `tests/markdown/reference`: frozen copies of the
-      #   tools' scanners, never edited, whose comments write `[[...]]` as a
-      #   sample of Markdown.
-      # - .spec-guard.json, `dist`: what the step above builds from `src/`,
-      #   so the same comments again.
+      # .spec-guard.json takes no comment, so what it leaves out, and why, is
+      # here:
+      # - `tests/markdown/reference`: frozen copies of the tools' scanners,
+      #   never edited, whose comments write `[[...]]` as a sample of Markdown.
+      # - `dist`: what the step above builds from `src/`, so the same comments
+      #   again.
       - name: Links and cited names
         shell: bash
         run: |

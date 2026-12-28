@@ -156,9 +156,13 @@ topic, and those are in force. The decisions whose reasons still matter are in
 | [Tests and toolchain](docs/rules/tests-and-toolchain.md) | Verified against something outside the code, and latest is not newest |
 | [The mutation gate](docs/rules/mutation-gate.md) | Which mutants a pull request and the weekly full run answer for |
 
-They came from ten numbered documents. Those are no longer in force, and are
-kept as they were until they are deleted:
-[this table](docs/reconciliation.md) says where each section of them went.
+Until 2026-12-28 these decisions were ten numbered documents, and a text
+written before that may still name one by its number, as the tools' published
+changelogs do. [This table](https://github.com/spec-family/spec-core/blob/15d6e8d2a5920c3f271f294b757a4b71e6f7b15d/docs/reconciliation.md)
+says where each section of them went. Its links show the rules as they stood on
+that day, so look up what holds now in `docs/rules/`, by the rule's name.
+[The documents themselves](https://github.com/spec-family/spec-core/blob/15d6e8d2a5920c3f271f294b757a4b71e6f7b15d/docs/adr/README.md)
+can be read at the same commit.
 
 ## Security
 

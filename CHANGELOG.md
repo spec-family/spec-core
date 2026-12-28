@@ -449,7 +449,7 @@ copies a module names the spec-core commit in its own changelog.
   covers it, as `[[rule-name]]`, in every module but `path` and `records`, and
   in the scripts of `mutation`; a number that was a tool's own has the
   address of that decision at a commit. In this file each number links to the
-  decision as it was. `docs/reconciliation.md` says where each section of the
+  decision as it was. [`docs/reconciliation.md`](https://github.com/spec-family/spec-core/blob/15d6e8d2a5920c3f271f294b757a4b71e6f7b15d/docs/reconciliation.md) says where each section of the
   numbered documents went. Comments only: nothing reads differently, and no
   flag, exit code or name changes. Upgrading: the hash of each file with such
   a comment changes, and that of `scan.ts` in `records`, where a sample is

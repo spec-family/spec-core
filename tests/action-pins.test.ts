@@ -83,14 +83,14 @@ function faultOf(shown: string, here: string): string | null {
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
 
 /**
- * The Markdown a reader copies from: every file but the changelog and the
- * numbered documents, which say what was so on their date: a pin quoted
- * there is not an example to keep current.
+ * The Markdown a reader copies from: every file but the changelog, which says
+ * what was so on its date: a pin quoted there is not an example to keep
+ * current.
  */
 function guides(): string[] {
   const below = (directory: string): string[] =>
     readdirSync(join(ROOT, directory), { withFileTypes: true }).flatMap((entry) => {
-      if (entry.isDirectory()) return entry.name === 'adr' ? [] : below(`${directory}/${entry.name}`);
+      if (entry.isDirectory()) return below(`${directory}/${entry.name}`);
       return entry.name.endsWith('.md') ? [`${directory}/${entry.name}`] : [];
     });
   const top = readdirSync(ROOT).filter((name) => name.endsWith('.md') && name !== 'CHANGELOG.md');
