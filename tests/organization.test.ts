@@ -113,6 +113,7 @@ describe('reading a file for the old home named as present', () => {
     // A blank line ends the passage, and so does a heading or another item.
     expect(presentOf(`Until 2026-10-26 it was elsewhere.\n\nInstall @descent-vtt/spec-guard.`, 'move')).toHaveLength(1);
     expect(presentOf(`- Moved on 2026-10-26.\n- Install @descent-vtt/spec-guard.`, 'move')).toHaveLength(1);
+    expect(presentOf(`Until 2026-10-26 it was elsewhere.\n## Now\nInstall @descent-vtt/spec-guard.`, 'move')).toHaveLength(1);
   });
 
   it('keeps everything in the changelog but a link', () => {
