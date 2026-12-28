@@ -20,46 +20,16 @@
 
 import type { Entry } from './numbered-ids.js';
 
-/** The last commit that changed a numbered ADR. A link to one of spec-core's ADRs, or to the table of where they went, shows it there. */
+/** The last commit that changed a numbered ADR of spec-core. A link to one of them shows it there. */
 export const BASE = 'ad26cd8d38673a1e048352ea93a474b0866b6d7a';
 
 export const LIST: readonly Entry[] = [
-  {
-    why: 'The numbered documents, their index and the table of where each section went. The pull request that deletes them deletes this entry.',
-    until: 'docs/adr/',
-    whole: [
-      'docs/adr/0001-one-core-copied-by-hash.md',
-      'docs/adr/0002-pure-and-total.md',
-      'docs/adr/0003-glob-dialects.md',
-      'docs/adr/0004-markdown-structure.md',
-      'docs/adr/0005-the-family-contract.md',
-      'docs/adr/0006-five-tools-not-eleven.md',
-      'docs/adr/0007-verification.md',
-      'docs/adr/0008-toolchain.md',
-      'docs/adr/0009-versions-before-1-0.md',
-      'docs/adr/0010-the-family-mutation-gate.md',
-      'docs/adr/README.md',
-      'docs/reconciliation.md',
-    ],
-  },
   {
     why: 'This list, and the numbers that its test makes up.',
     whole: [
       'tests/leave-alone.ts',
       'tests/numbered-ids.test.ts',
     ],
-  },
-  {
-    why: "What names the folder docs/adr/ while it is there: a comment, an ignore, a test's special case. It goes with the folder.",
-    until: 'docs/adr/',
-    ids: {
-      '.github/workflows/ci.yml': 'adr, ADRs ×2',
-      '.spec-graph.json': 'adr',
-      'tests/action-pins.test.ts': 'adr',
-      'tests/names.test.ts': 'adr/0005-the-family-contract',
-      'tests/organization.test.ts': 'adr, adr/0001-one-core-copied-by-hash, adr/0005-the-family-contract ×2',
-      'tests/rule-names.test.ts': 'adr',
-    },
   },
   {
     why: 'Frozen copies of what a tool did before the shared core. They stay as they were, so that a test can compare with them.',
@@ -149,7 +119,6 @@ export const LIST: readonly Entry[] = [
       'tests/markdown/links.test.ts': '0007-thing ×3',
       'tests/markdown/registers.test.ts': 'ADR',
       'tests/numbered-ids.ts': 'ADR-0005 ×2, ADR ×6, ADRs, adr/0005-names, ADR-0007 ×2, adr, adr-tools',
-      'tests/organization.test.ts': 'ADR-0099',
       'tests/path.test.ts': 'adr/0001 ×10, adr/./0001, adr ×2, 0001, 002_x ×2, ADR ×2',
       'tests/pattern/glob.test.ts': 'adr ×13, adr/0001 ×2',
       'tests/pattern/regex.test.ts': 'adr ×10, adr/0001 ×8, ADR ×8, 0007 ×2, adr-000 ×2, ADR-0007, adr_0007, adr/0001-hand-written, bADR',

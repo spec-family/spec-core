@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Working agreements for this repository. The rules in `docs/rules/` carry the
-reasoning and are in force, and the numbered documents are not; those on [runs](docs/rules/tool-runs.md), [output](docs/rules/tool-output.md), [status](docs/rules/document-status.md) and [releases](docs/rules/tool-releases.md) are the contract every spec-* tool keeps.
+Working agreements for this repository. The rules in `docs/rules/` are in force
+and carry the reasoning; those on [runs](docs/rules/tool-runs.md), [output](docs/rules/tool-output.md), [status](docs/rules/document-status.md) and [releases](docs/rules/tool-releases.md) are the contract every spec-* tool keeps.
 
 ## Invariants
 

@@ -203,8 +203,8 @@ describe('the names of this repository', () => {
 });
 
 describe('what the other checks read', () => {
-  it('is every document for spec-graph, and of docs/ only the numbered decisions are left out', () => {
-    expect(json('.spec-graph.json')).toEqual({ patterns: ['*.md', 'docs/**/*.md'], ignore: ['docs/adr/**'] });
+  it('is every document for spec-graph, which leaves out nothing', () => {
+    expect(json('.spec-graph.json')).toEqual({ patterns: ['*.md', 'docs/**/*.md'] });
   });
 
   it('is every document for spec-guard, which leaves out nothing of docs/', () => {

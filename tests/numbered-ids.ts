@@ -2,10 +2,10 @@
  * Every numbered id in a text, and what of it is not on a list.
  *
  * Decisions here have names. A number that still cites one, `ADR-0005` in a
- * comment, a title or a workflow, names a file that is gone or will be. So
- * nothing asks how a citation looks: every way to write such a number counts,
- * wherever it stands, and what may stay is written down beforehand, as a shape
- * below or as an entry of the list in `leave-alone.ts`.
+ * comment, a title or a workflow, names a file that is gone. So nothing asks
+ * how a citation looks: every way to write such a number counts, wherever it
+ * stands, and what may stay is written down beforehand, as a shape below or as
+ * an entry of the list in `leave-alone.ts`.
  *
  * A numbered id is one of three things, in a text whose characters have been
  * folded and whose shapes have been taken out:
