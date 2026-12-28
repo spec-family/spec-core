@@ -2,9 +2,6 @@
 
 What holds today, one rule under each name.
 
-The ADRs in `docs/adr/` are still in force: where this document differs from
-them, they win.
-
 ## checked-against-something-else
 
 **Every module is checked against something it did not write.**
@@ -289,11 +286,14 @@ in each `ci.yml` then names `macos-26` without a Node version.
 **One required check needs every other job.**
 
 **Status:** active  
-**Check:** `tests/ci-legs.test.ts`, "`all green`"; in each tool
-`tests/mutation-gate.test.ts`, which names the jobs it needs; unchecked: in
-the four tools a new job, that a job is skipped only on purpose and none has
-`continue-on-error`, `always()`, and what the step accepts; the ruleset on
-main
+**Check:** `tests/ci-legs.test.ts`, "`all green`", which holds the jobs of
+spec-core's `ci.yml` line for line; in each tool
+`tests/mutation-gate.test.ts`, which names the jobs it needs; unchecked: here
+the commit an action is pinned to, what npm and its scripts do in a job, and a
+change that skips every job that runs this test; in the four tools a new job,
+that a job is skipped only on purpose and none has `continue-on-error`,
+`always()`, what the steps of each job run, and what the step of `all green`
+accepts; the ruleset on main
 
 One more job, `all green`, needs every other job in `ci.yml` and fails unless
 each passed or was skipped on purpose. A main ruleset that requires checks

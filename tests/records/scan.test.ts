@@ -1,6 +1,7 @@
 /**
  * Templates and the citation scanner: every refusal with its witness, the
- * three answers an inner text gets, and P4 to P7 with fuzz.
+ * three answers an inner text gets, and with fuzz the round trip, soundness,
+ * completeness and any template the constructor accepts.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -159,7 +160,7 @@ function malformedOf(rand: Rand): string {
   return pick(rand, ['X-y', 'x_y-z', 'x--y', '-x-y', 'x-y-', '2026-02-30-x', '\uff58-y', 'x-y|l', ' x-y', 'x-y\t', `a-${'b'.repeat(99)}`, '1-a', '2026-12-13']);
 }
 
-describe('P4 to P6: round trip, soundness and completeness', () => {
+describe('round trip, soundness and completeness', () => {
   it('finds each name and each malformed attempt put between delimiters in noise, exactly once, and nothing else', () => {
     const rand = random(4);
     for (let i = 0; i < 4_000; i += 1) {
@@ -223,9 +224,9 @@ describe('P4 to P6: round trip, soundness and completeness', () => {
 });
 
 /**
- * The scanner as \u00a74 states it, a prefix occurrence at a time and with no
- * cache: the reference P7 holds the scanner to. Quadratic, and only for
- * short texts.
+ * The scanner as the comment over `scanNameCitations` states it, a prefix
+ * occurrence at a time and with no cache: the reference the scanner is held to
+ * below. Quadratic, and only for short texts.
  */
 function reference(text: string, t: { prefix: string; suffix: string }): string[] {
   const nameCharacter = /^[\p{L}\p{N}_-]$/u;
@@ -253,8 +254,8 @@ function reference(text: string, t: { prefix: string; suffix: string }): string[
 
 const spans = (found: readonly NameScan[]): string[] => found.map((s) => `${s.kind} ${s.start} ${s.end} ${s.kind === 'citation' ? s.record.name : s.why}`);
 
-describe('P7: templates', () => {
-  // The guarantee the constructor gives, and so what P7 holds: a delimiter
+describe('any template the constructor accepts', () => {
+  // The guarantee the constructor gives, and so what is held here: a delimiter
   // never runs into a name, and a prefix that opens with a name character
   // never runs on from one. On a template it accepts, the scanner answers as
   // the reference does, on text made of its own delimiters right beside

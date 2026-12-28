@@ -17,7 +17,7 @@
  * A site is a place, not a mutant: a mutator makes one to three of each. Main
  * had 35 under 33 expressions on 2026-10-12, most of them the arithmetic of an
  * index read, and each was rewritten so that the cast stands on a name, or is
- * no cast (ADR-0007, 2026-10-12). `LEFT` is how many the tree is known to
+ * no cast ([[nothing-measured-under-as]]). `LEFT` is how many the tree is known to
  * keep, and a count above it fails: the weekly full run's `unmeasured` job
  * runs this on the merged report (.github/workflows/mutation-full.yml), and
  * `tests/mutation-unmeasured.test.ts` on the tree.
@@ -291,14 +291,14 @@ export function verdict(measured, left = LEFT, report = undefined) {
   const passed = measured.sites <= left;
   const message = passed
     ? `${measured.sites} under an \`as\`, and ${left} recorded as left.`
-    : `${measured.sites} under an \`as\`, and ${left} recorded as left: a mutation run does not mutate the ${measured.sites - left} more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (ADR-0007, 2026-10-12).`;
+    : `${measured.sites} under an \`as\`, and ${left} recorded as left: a mutation run does not mutate the ${measured.sites - left} more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (the rule nothing-measured-under-as in docs/rules/mutation-gate.md).`;
   return { passed, lines, message };
 }
 
 /**
  * `io` is what a run reads and writes besides the console, so that a test
- * can hand it a report and take the summary without a file: no test in this
- * repository writes to disk (ADR-0007).
+ * can hand it a report and take the summary without a file: this script's
+ * own tests write none.
  */
 export async function main(argv, io = {}) {
   const { read = (file) => readFileSync(file, 'utf8'), append = appendFileSync } = io;

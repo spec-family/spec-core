@@ -1,6 +1,6 @@
 /**
  * spec-guard's own line table and mask, against this library's, which is
- * the reference for every tool (ADR-0001, amended 2026-11-12).
+ * the reference for every tool but spec-brief ([[one-way-to-count-lines]]).
  *
  * spec-guard counts a line feed alone as a line's end: its `src/text.ts` at
  * ad46b21, the copy in `markdown/reference/spec-guard/text.ts`, whose three

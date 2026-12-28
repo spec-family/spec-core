@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   # Each tool keeps a copy of the modules it uses and the commit it came from
-  # (ADR-0001). A copy that falls behind main ships a module spec-core has
+  # ([[copied-and-verified-by-hash]]). A copy that falls behind main ships a module spec-core has
   # since fixed, and nothing else says so. This reads each tool's main and
   # fails where its copy differs from spec-core's main, naming the files and
   # the command that copies them again (scripts/vendor.mjs --check).

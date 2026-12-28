@@ -14,8 +14,8 @@
  * sandbox carries every mutant at once, and it loads the instrumenter, which
  * every static mutant that survives would wait for. Adapted from
  * @spec-family/spec-guard's; 36 defects put one at a time into the script,
- * the sweep's configuration and the workflow each failed it (ADR-0007,
- * 2026-10-12).
+ * the sweep's configuration and the workflow each failed it
+ * (https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#2026-10-12-nothing-the-sweep-reads-stands-under-an-as).
  */
 
 import { readFileSync } from 'node:fs';
@@ -214,7 +214,7 @@ describe('the gate', () => {
     const over = verdict(measured, TOTAL - 1);
     expect(over.passed).toBe(false);
     expect(over.message).toBe(
-      `${TOTAL} under an \`as\`, and ${TOTAL - 1} recorded as left: a mutation run does not mutate the 1 more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (ADR-0007, 2026-10-12).`,
+      `${TOTAL} under an \`as\`, and ${TOTAL - 1} recorded as left: a mutation run does not mutate the 1 more. Write \`x!\` for a lookup that cannot miss, put the cast on a name, or say the type on the declaration or with \`satisfies\` (the rule nothing-measured-under-as in docs/rules/mutation-gate.md).`,
     );
     expect(over.lines[0]).toBe(`2 sources, 11 \`as\` expressions and enums, outermost only; 9 of them stand over ${TOTAL} places a mutator applies.`);
     // The most first, so the expression that hides the most is the first read.
@@ -355,14 +355,14 @@ describe('this repository', () => {
 /**
  * A mark, `// Stryker disable next-line <Mutator>: <why>`, has a mutation run leave
  * the mutants of the mutators it names on the line under it out, reported as
- * ignored and in no score. One is written only where every way of writing
- * the line makes an equivalent mutant: a test whose only work is to shape
- * the work, a first value nothing reads (ADR-0007, 2026-11-08). It leaves out
+ * ignored and in no score. One is only for a mutant that cannot have a
+ * verdict, such as one that keeps the test files from loading. It leaves out
  * every mutant of its mutators on its line, killed ones too, so the line is
- * written to make none but the equivalent ones, and it names one mutator: a
- * mutant whose replacement can be written takes a precise
- * `// mutation-equivalent` comment instead, which leaves out that mutant alone
- * (ADR-0010). So each is held to that form,
+ * written to make no other, and it names one mutator. An equivalent mutant
+ * has no mark, but for the one in scan.ts. A line is written to make none, and
+ * where every way makes one ([[equivalent-written-out-first]]) the mutant takes a
+ * precise `// mutation-equivalent` comment, which leaves out that mutant alone
+ * ([[equivalent-has-its-comment]]). So each is held to that form,
  * each must leave out a mutant that Stryker makes there, what each file's
  * marks leave out is listed, so that a killed mutant joining them fails here,
  * and the marks are counted, so that one joins on purpose.

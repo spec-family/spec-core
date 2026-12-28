@@ -12,11 +12,11 @@
  * keeps `VENDOR.json` beside the copies: the commit they came from and the
  * SHA-256 of every file. The tool's own test recomputes the hashes, so an edit
  * made to a copy in place fails that tool's build rather than drifting from
- * every other copy. docs/adr/0001-one-core-copied-by-hash.md. spec-core's
+ * every other copy ([[copied-and-verified-by-hash]]). spec-core's
  * LICENSE goes beside them too: the tool's package carries the compiled
  * copies, so it ships that notice.
  *
- * A script module, `mutation`, is the family's mutation gate (ADR-0010): Node
+ * A script module, `mutation`, is the family's mutation gate ([[one-copy-of-the-scripts]]): Node
  * scripts, not pure source, so it stands under `scripts/mutation/` rather than
  * `src/`, takes its `.mjs` and `.d.mts` files and none of its tests, and
  * is copied on its own, into a directory of its own:
@@ -27,8 +27,8 @@
  * 2 for arguments it cannot read or a directory with no `VENDOR.json`, which
  * holds no copy to check: a wrong path or a copy moved elsewhere fails rather
  * than passing a job that runs it on a schedule. This is spec-core's own
- * maintenance script, not one of the family's tools, so the contract's exit
- * codes (ADR-0005) and the freeze on them do not cover it.
+ * maintenance script, not one of the family's tools, so the tools' exit
+ * codes ([[three-exit-codes]]) and what 1.0 asks of them ([[what-stable-takes]]) do not cover it.
  *
  * Nothing here runs at install or build time in any tool; it is run by a
  * person, and its result is a diff that person commits.

@@ -15,7 +15,7 @@
  * So every command this repository writes for `npx`, `npm exec` or another
  * package manager's equivalent gives the package's full name, and this file
  * reads the repository for one that does not
- * (docs/adr/0005-the-family-contract.md, Names).
+ * ([[full-package-names]]).
  */
 
 import { readdirSync, readFileSync } from 'node:fs';

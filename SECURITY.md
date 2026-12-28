@@ -4,7 +4,7 @@
 
 spec-core is not published on its own: each spec-* tool carries a copy of the
 modules it uses, held to spec-core's bytes by hash
-([ADR-0001](docs/adr/0001-one-core-copied-by-hash.md)). A vulnerability in
+([copied-and-verified-by-hash](docs/rules/shared-core.md#copied-and-verified-by-hash)). A vulnerability in
 spec-core is therefore a vulnerability in every tool that copies the module,
 and it is fixed where those tools are fixed:
 
@@ -16,7 +16,7 @@ and it is fixed where those tools are fixed:
 
 A security fix goes out as a patch release even where it turns a passing run
 red, the one exception of the family's
-[versions policy](docs/adr/0009-versions-before-1-0.md); its entry in the
+[versions policy](docs/rules/tool-releases.md#version-says-what-changes); its entry in the
 tool's CHANGELOG says what can now fail. Older minors get no fixes: to take
 one, upgrade the tool to its latest minor.
 

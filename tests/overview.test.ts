@@ -6,7 +6,7 @@
  * score, mutants, commit and run, copied from the sweeps of main on one day.
  * Every release moved one of them and nothing moved the copy, so the page a
  * newcomer reads first was the one most likely to be wrong. Each figure is
- * now where it is measured - a tool's README, an ADR's record, the workflow's
+ * now where it is measured - a tool's README, a numbered document's record, the workflow's
  * runs, the registry's manifests - and this test fails a copy that comes back.
  */
 
@@ -76,7 +76,7 @@ describe('what the test counts as a figure', () => {
   it.each([
     'the sweeps of main, the newest first',
     'the workflow named `mutation (full)`',
-    '[ADR-0007](adr/0007-verification.md#record)',
+    '[the old *Record*](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#record)',
     'Node 22 or later',
   ])('passes %s', (text) => {
     expect(figuresIn(text)).toEqual([]);

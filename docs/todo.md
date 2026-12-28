@@ -129,29 +129,6 @@ no test asks for that.
 It is done when each of these has a test that fails without it. The checks of
 the two rules then no longer name the three tools, and this entry is deleted.
 
-## guard-lone-cr-in-source
-
-**Have spec-guard end a line of source at a lone `\r`, as everywhere else.**
-
-**Next:** when spec-guard next changes how it reads comments or imports
-
-A lone `\r` ends a line comment in JavaScript, TypeScript, C#, Java, Python
-and some others, and not in Go, Rust or the shell. spec-guard reads the
-comment on to the next `\n` in all of them. Where the language ends it sooner,
-spec-guard takes the code between the two for a comment: `@assert-absence`
-passes where that code has what it forbids, and so does
-`@assert-import-absence` in the languages whose imports it reads.
-
-[one-way-to-count-lines](rules/shared-core.md#one-way-to-count-lines) has
-every tool but spec-brief end a line at a lone `\r`. spec-guard's reader of
-imports for JavaScript and TypeScript ends one at `\n` alone, so a rule about
-imports names a wrong line in a file with a lone `\r`. For a match in such a
-file, spec-guard names the right line and shows the text up to the next `\n`.
-
-It is done when spec-guard has a test of each that fails without it. The
-rule's check then no longer says "not so in spec-guard", and this entry is
-deleted.
-
 ## harness-lone-cr-in-signers
 
 **Have spec-harness number the lines of allowed signers as everywhere else.**
@@ -596,7 +573,7 @@ Three promises are not kept:
   ([version-says-what-changes](rules/tool-releases.md#version-says-what-changes)).
   `SECURITY.md` of spec-graph says the same as its CHANGELOG, and spec-guard's
   `AGENTS.md`, `CONTRIBUTING.md` and
-  [record of its releases](https://github.com/spec-family/spec-guard/blob/main/docs/adr/0019-releases-are-staged-by-ci.md)
+  [record of its releases](https://github.com/spec-family/spec-guard/blob/636338afd3ee167ab53be04b481e769a0d35fe4b/docs/adr/0019-releases-are-staged-by-ci.md)
   repeat the two lists without the exception.
 
 It is done when every place named in the third point has the exception, and
@@ -698,7 +675,7 @@ the `id` itself. The two tools differ in this:
 
 The documents of both tools say something else than the rules. spec-brief's
 reference, a hint and its
-[decision on claims and rows](https://github.com/spec-family/spec-brief/blob/main/docs/adr/0012-a-brief-names-the-claims-it-raises.md)
+[decision on claims and rows](https://github.com/spec-family/spec-brief/blob/c941d0902c154061e383c5fce85acaa1372759c8/docs/adr/0012-a-brief-names-the-claims-it-raises.md)
 have the column of the status after that of the key. spec-graph's reference
 names the item below an annotation first, also for one indented under another
 item.
@@ -883,10 +860,11 @@ record's to measure.
 It is done when the gates of all five repositories run on the new image, and
 [runner-images-named](rules/tests-and-toolchain.md#runner-images-named),
 [pull-request-legs](rules/tests-and-toolchain.md#pull-request-legs) and the
-`AGENTS.md` of each repository name it, and as long as the ADRs are in force a
-dated paragraph of `docs/adr/0008-toolchain.md` too. The two full runs of each
-repository, by their addresses, and what they read stand in its pull request,
-and a record says it when a condition was not met. This entry is then deleted.
+`AGENTS.md` of each repository name it.
+The two full runs of each repository, by their addresses, and what they read
+stand in its pull request, and a record says it when a condition was not met.
+This entry is then deleted, and with it the three comments that name it, one
+in `ci.yml` and two in `tests/runner-images.test.ts`.
 
 ## test-order-record-goes
 

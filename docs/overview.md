@@ -23,7 +23,7 @@ dependencies
 runs on Node 22 or later, calls no model, needs no account and makes no
 network request. A tool's exit code means one thing: `0` clean, `1` found
 something, `2` the result cannot be trusted
-([ADR-0005](adr/0005-the-family-contract.md)).
+([three-exit-codes](rules/tool-runs.md#three-exit-codes)).
 
 ## Which document do you want to keep true?
 
@@ -320,7 +320,7 @@ the two run side by side.
   spec-brief's archive measure everything the round changed, whatever wrote
   it, so they find it; so does the pre-commit hook, unless the commit skips
   it with `--no-verify`, and the end-of-turn report where it is turned on
-  ([ADR-0005](https://github.com/spec-family/spec-harness/blob/main/docs/adr/0005-a-guard-is-a-guardrail.md)).
+  ([ADR-0005](https://github.com/spec-family/spec-harness/blob/7c9ecb730ff12475fc6ef6198f321c2214567749/docs/adr/0005-a-guard-is-a-guardrail.md)).
 - **A ruling proves the agent did not sign it, not that two people
   reviewed.** It counts when a key the base branch's allowed signers list
   signed a commit that holds it and names it. One person may write the brief,
@@ -347,13 +347,13 @@ the two run side by side.
 - **Status words are read in English.** A document may be written in any
   language and gives its status in English, except for words that the
   repository names itself in spec-brief's `status` setting
-  ([ADR-0005](adr/0005-the-family-contract.md#documents-and-state)).
+  ([status-words-in-english](rules/document-status.md#status-words-in-english)).
 - **The output is not frozen.** The tools are before 1.0: a minor release may
   change JSON fields and exit codes, and its CHANGELOG says so. A new rule
   arrives first as a warning or behind an option
-  ([ADR-0009](adr/0009-versions-before-1-0.md)). Since round 30 the JSON
+  ([version-says-what-changes](rules/tool-releases.md#version-says-what-changes) and [new-rules-warn-first](rules/tool-releases.md#new-rules-warn-first)). Since round 30 the JSON
   documents of the four tools open with the same fields
-  ([ADR-0005](adr/0005-the-family-contract.md#findings-and-output)).
+  ([one-json-envelope](rules/tool-output.md#one-json-envelope)).
 
 ## Measured
 
@@ -364,19 +364,23 @@ than repeating it, so that a release cannot leave a copy behind.
   manifest on the registry, linked at the top of this page.
 - **Published by CI, with provenance**: each release on npm carries npm's
   provenance attestation (`dist.attestations` in the same manifests).
-- **Mutation testing**: each repository runs a full Stryker sweep in GitHub
-  Actions, and a score below the repository's floor fails it. Each tool's
-  README gives the score a recent sweep measured and links the ADR that says
-  how the sweep is run and where its floor stands, and the workflow's runs
-  on main are the sweeps themselves, the newest first.
+- **Mutation testing**: each repository runs every mutant with Stryker in
+  GitHub Actions every Monday, and a tool before each release too. Such a run
+  fails for an undetected mutant that the repository's baseline does not hold
+  ([full-run-weekly](rules/mutation-gate.md#full-run-weekly)). A pull request
+  fails for a mutant of a line it changes that is undetected and unexplained
+  ([changed-lines-gated](rules/mutation-gate.md#changed-lines-gated)). The
+  score is reported and fails nothing. Each tool's README gives the one a
+  recent run measured and links the tool's own decision on it. The last column
+  lists the full runs, the newest first.
 
-| Repository | The score | The sweeps of main |
+| Repository | The score | The full runs of main |
 | --- | --- | --- |
-| spec-core | [ADR-0007, *Record*](adr/0007-verification.md#record): spec-core is published nowhere, and its README gives none | [mutation (full)](https://github.com/spec-family/spec-core/actions/workflows/mutation-full.yml?query=branch%3Amain), the `full` job, every Monday; a pull request runs the mutants of its own lines, in [CI](https://github.com/spec-family/spec-core/actions/workflows/ci.yml) |
-| spec-brief | [README, *Design*](https://github.com/spec-family/spec-brief/blob/main/README.md#design) | [Mutation](https://github.com/spec-family/spec-brief/actions/workflows/mutation.yml?query=branch%3Amain), the `full` job, on every push |
-| spec-graph | [README, *Design*](https://github.com/spec-family/spec-graph/blob/main/README.md#design) | [Mutation](https://github.com/spec-family/spec-graph/actions/workflows/mutation.yml?query=branch%3Amain), the `mutation score` job, on every push |
-| spec-guard | [README, *spec-guard checks itself*](https://github.com/spec-family/spec-guard/blob/main/README.md#spec-guard-checks-itself) | [Mutation](https://github.com/spec-family/spec-guard/actions/workflows/mutation.yml?query=branch%3Amain), the `mutation score (full)` job, on every push |
-| spec-harness | [README, *Verified*](https://github.com/spec-family/spec-harness/blob/main/README.md#verified) | [Mutation](https://github.com/spec-family/spec-harness/actions/workflows/mutation.yml?query=branch%3Amain), the `mutation (full)` job, on a push that changes what only the full sweep reads and every Monday; the core sweep of its pure modules runs on every push, in [CI](https://github.com/spec-family/spec-harness/actions/workflows/ci.yml?query=branch%3Amain) |
+| spec-core | in the report of each run; older ones in [the old *Record*](https://github.com/spec-family/spec-core/blob/ad26cd8d38673a1e048352ea93a474b0866b6d7a/docs/adr/0007-verification.md#record): spec-core is published nowhere, and its README gives none | [mutation (full)](https://github.com/spec-family/spec-core/actions/workflows/mutation-full.yml?query=branch%3Amain) |
+| spec-brief | [README, *Design*](https://github.com/spec-family/spec-brief/blob/main/README.md#design) | [Mutation](https://github.com/spec-family/spec-brief/actions/workflows/mutation.yml?query=branch%3Amain) |
+| spec-graph | [README, *Design*](https://github.com/spec-family/spec-graph/blob/main/README.md#design) | [Mutation](https://github.com/spec-family/spec-graph/actions/workflows/mutation.yml?query=branch%3Amain) |
+| spec-guard | [README, *spec-guard checks itself*](https://github.com/spec-family/spec-guard/blob/main/README.md#spec-guard-checks-itself) | [Mutation](https://github.com/spec-family/spec-guard/actions/workflows/mutation.yml?query=branch%3Amain) |
+| spec-harness | [README, *Verified*](https://github.com/spec-family/spec-harness/blob/main/README.md#verified) | [Mutation](https://github.com/spec-family/spec-harness/actions/workflows/mutation.yml?query=branch%3Amain) |
 
 ## Where next
 

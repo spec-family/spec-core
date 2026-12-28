@@ -1,6 +1,6 @@
 name: mutation
 
-# The family's mutation gate, as a workflow the tools call (docs/adr/0010-the-family-mutation-gate.md).
+# The family's mutation gate, as a workflow the tools call ([[one-copy-of-the-scripts]]).
 # It runs in the caller's repository, on the caller's checkout, with the scripts the caller vendors
 # from spec-core's scripts/mutation/ (`node scripts/vendor.mjs --into <tool> --modules mutation
 # --dir scripts/vendor/spec-core`); each caller pins this file by the commit its copy came from,

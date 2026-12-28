@@ -2,9 +2,6 @@
 
 What holds today, one rule under each name.
 
-The ADRs in `docs/adr/` are still in force: where this document differs from
-them, they win.
-
 ## three-exit-codes
 
 **0 clean, 1 found something, 2 cannot be trusted.**

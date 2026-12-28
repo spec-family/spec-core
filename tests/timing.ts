@@ -64,10 +64,10 @@ function perRun(span: number, run: () => unknown): number {
  * over `stretches` stretches of each taken in turn, after one of each that is
  * not counted.
  *
- * This is the reading past a stall of ADR-0007, amended 2026-10-19. A busy
+ * This is the reading past a stall of [[cost-is-a-ratio]]. A busy
  * machine only adds time, so the fastest stretch is the nearest to what the
  * work costs, and a reading is spoiled only where every stretch of one size
- * was slowed and none of the other was. The amendment has twenty or more
+ * was slowed and none of the other was. The rule has twenty or more
  * stretches of a few milliseconds and a second reading before a ratio over
  * the bound fails, and then no fixed allowance.
  */

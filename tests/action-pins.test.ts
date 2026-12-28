@@ -83,8 +83,8 @@ function faultOf(shown: string, here: string): string | null {
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
 
 /**
- * The Markdown a reader copies from: every file but the records. The
- * changelog and the ADRs say what was so on their date, and a pin quoted
+ * The Markdown a reader copies from: every file but the changelog and the
+ * numbered documents, which say what was so on their date: a pin quoted
  * there is not an example to keep current.
  */
 function guides(): string[] {

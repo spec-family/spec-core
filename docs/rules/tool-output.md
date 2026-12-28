@@ -2,9 +2,6 @@
 
 What holds today, one rule under each name.
 
-The ADRs in `docs/adr/` are still in force: where this document differs from
-them, they win.
-
 ## finding-and-hint
 
 **One defect, one finding, with a hint that names the next action.**

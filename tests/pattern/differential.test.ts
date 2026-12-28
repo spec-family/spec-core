@@ -3,7 +3,7 @@
  *
  * Each tool's matcher, copied verbatim from its main branch into
  * `reference/`, answers the same questions as the dialect that replaces it.
- * Every answer that differs must fall into a category ADR-0003 names - a
+ * Every answer that differs must fall into a category this file names ([[checked-against-something-else]]) - a
  * defect fixed or a dialect unified - or the test fails and prints it. So the
  * behaviour changes each tool's users will see are exactly the ones written
  * down, and none arrives unexplained.
@@ -92,10 +92,10 @@ const CONTENTS = /(?:\*\*\/?|\/)$/;
 const WHOLE_GLOBSTAR = /(?:^|\/)\*\*(?:\/|$)/;
 
 /**
- * Differences every dialect shares with every legacy engine, by ADR-0003: a
+ * Differences every dialect shares with every legacy engine, by [[dot-segments-dropped]] and [[contents-exclude-the-directory]]: a
  * `.` segment names nothing, a pattern that names no path or climbs out of
- * its root is an error, and a directory's contents do not include the
- * directory.
+ * its root is an error, and what `dir/**` matches does not include
+ * `dir` itself.
  */
 function shared(pattern: string, legacy: Answer, core: Answer): Category | null {
   if (core === 'error' && GLOBSTAR_IN_SEGMENT.test(pattern)) return 'a globstar inside a name is refused';
@@ -155,7 +155,7 @@ function guarded(create: (patterns: readonly string[]) => (path: string) => bool
 }
 
 describe('spec-brief, against the path dialect', () => {
-  it('differs only where ADR-0003 says it does', () => {
+  it('differs only in a category this file names', () => {
     const result = compare(
       (pattern) => {
         const parsed = brief.parseGlob(pattern);
@@ -185,7 +185,7 @@ describe('spec-brief, against the path dialect', () => {
 });
 
 describe('spec-graph, against the path dialect', () => {
-  it('differs only where ADR-0003 says it does', () => {
+  it('differs only in a category this file names', () => {
     const result = compare(guarded(graph.createGlobMatcher), { dialect: 'path', caseSensitive: true, literal: 'either' }, (pattern, path, legacy, core) => {
       const common = shared(pattern, legacy, core);
       if (common !== null) return common;
@@ -219,7 +219,7 @@ function guardExplain(pattern: string, path: string, legacy: Answer, core: Answe
 }
 
 describe('spec-guard glob=, against the ripgrep dialect', () => {
-  it('differs only where ADR-0003 says it does', () => {
+  it('differs only in a category this file names', () => {
     const result = compare(guarded(guard.createGlobMatcher), { dialect: 'ripgrep', caseSensitive: true }, guardExplain);
     expect(result.unexplained, `unexplained:\n${report(result.unexplained)}`).toEqual([]);
     expect(result.categories.get('malformed is an error')).toBeGreaterThan(0);
@@ -227,13 +227,13 @@ describe('spec-guard glob=, against the ripgrep dialect', () => {
 });
 
 describe('spec-guard exclude=, against the gitignore dialect', () => {
-  it('differs only where ADR-0003 says it does', () => {
+  it('differs only in a category this file names', () => {
     const result = compare(guarded(guard.createExcludeMatcher), { dialect: 'gitignore', caseSensitive: true }, guardExplain);
     expect(result.unexplained, `unexplained:\n${report(result.unexplained)}`).toEqual([]);
   });
 });
 
-describe('the table ADR-0001 opens with, now one answer per dialect', () => {
+describe('the paths the three engines disagreed on, now one answer per dialect', () => {
   const answer = (pattern: string, path: string, options: GlobOptions): boolean => {
     const parsed = parseGlob(pattern, options);
     if (!parsed.ok) throw new Error(parsed.error);

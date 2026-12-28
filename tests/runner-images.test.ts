@@ -8,7 +8,7 @@
  * timings measured on one image, and a score read on two is two scores. So a
  * job names its image, as it names its actions by commit
  * (tests/action-pins.test.ts), and an image moves by an edit made on purpose:
- * ADR-0008 has the labels and the steps.
+ * [[runner-images-named]] and [[image-moves-on-purpose]] have the labels and the steps.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ const IMAGES: readonly string[] = ['ubuntu-24.04', 'ubuntu-26.04', 'windows-2025
 
 /**
  * Where every job but the suite's matrix runs: the image the mutation runs'
- * timings and the coverage floors were measured on. Moving it is ADR-0008's
+ * timings and the coverage floors were measured on. Moving it is [[move-gates-image]]'s
  * procedure.
  */
 const GATES = 'ubuntu-24.04';
@@ -67,7 +67,7 @@ function labelsOf(text: string, file: string): Label[] {
 /** What is wrong with a label, if anything. */
 function faultOf(label: string): string | null {
   if (IMAGES.includes(label)) return null;
-  return /-latest(?:-|$)/.test(label) ? 'is a label GitHub moves' : 'is not an image ADR-0008 names';
+  return /-latest(?:-|$)/.test(label) ? 'is a label GitHub moves' : 'is not an image that runner-images-named lists';
 }
 
 /**
@@ -105,8 +105,8 @@ describe('the image a job runs on', () => {
     ['    runs-on: [self-hosted, linux]', 2],
     // An expression other than the matrix's names nothing this file can read.
     ['    runs-on: ${{ inputs.os }}', 1],
-  ])('is not one ADR-0008 names, as %j names it', (text, count) => {
-    expect(faults(text)).toEqual(Array.from({ length: count }, () => 'is not an image ADR-0008 names'));
+  ])('is not one that runner-images-named lists, as %j names it', (text, count) => {
+    expect(faults(text)).toEqual(Array.from({ length: count }, () => 'is not an image that runner-images-named lists'));
   });
 
   it.each([
@@ -171,12 +171,12 @@ describe('the workflows here', () => {
     expect(workflows.flatMap(([name, text]) => movingIn(text, name))).toEqual([]);
   });
 
-  it('run every job on an image ADR-0008 names', () => {
+  it('run every job on an image that runner-images-named lists', () => {
     expect(shown(labels.filter(({ label }) => faultOf(label) !== null))).toEqual([]);
   });
 
   it('run everything but the matrix on the one image the mutation runs and the coverage were measured on', () => {
-    // A gate on another image is another measurement: ADR-0008 says what
+    // A gate on another image is another measurement: [[move-gates-image]] says what
     // moving one takes, and this constant moves with it.
     expect(labels.filter(({ matrix, label }) => !matrix && label !== GATES).map(({ where, label }) => `${where}: ${label}, where the gates run on ${GATES}`)).toEqual([]);
   });
